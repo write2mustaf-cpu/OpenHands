@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.47.2] - 2026-11-27
+
+### Added
+
+- Signed Android release APK for phones and tablets, with a branded launcher
+  icon, adaptive icon, and dark splash screen.
+- Android build, install, and local-server documentation in `README.android.md`.
+
+### Improved
+
+- Android launcher and splash artwork now use the Agent Canvas icon instead of
+  the default Capacitor assets.
+
 ## [1.47.1] - 2026-11-27
 
 ### Added

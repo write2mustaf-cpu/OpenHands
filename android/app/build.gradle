@@ -13,8 +13,8 @@ android {
         applicationId "dev.openhands.agentcanvas"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 14616
-        versionName "1.46.16"
+        versionCode 14702
+        versionName "1.47.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

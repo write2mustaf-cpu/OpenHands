@@ -86,6 +86,10 @@ Linux users can download the AppImage or Debian package from the
 [latest release](https://github.com/write2mustaf-cpu/OpenHands/releases/latest);
 see [README.linux.md](./README.linux.md) for FUSE and installation notes.
 
+Android users can download the APK from the
+[latest release](https://github.com/write2mustaf-cpu/OpenHands/releases/latest);
+see [README.android.md](./README.android.md) for installation and server notes.
+
 ### Option 2: With a Docker Sandbox
 
 Install Docker Desktop on macOS/Windows, or Docker Engine/Docker Desktop on Linux.
