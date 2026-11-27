@@ -18,19 +18,12 @@ import {
   type PythonProjectAnalysis,
   type PythonServiceHealth,
 } from "#/api/python-service/python-project-service.api";
-
-const SERVICE_URL_STORAGE_KEY = "openhands.pythonServiceUrl";
-
-function storedServiceUrl(): string {
-  try {
-    return (
-      window.localStorage.getItem(SERVICE_URL_STORAGE_KEY) ??
-      DEFAULT_PYTHON_SERVICE_URL
-    );
-  } catch {
-    return DEFAULT_PYTHON_SERVICE_URL;
-  }
-}
+import {
+  getPythonServiceToken,
+  getStoredPythonServiceUrl,
+  setPythonServiceToken,
+  setStoredPythonServiceUrl,
+} from "#/api/python-service/python-service-config";
 
 function errorMessage(error: unknown): string {
   if (error instanceof PythonServiceError) return error.message;
@@ -56,8 +49,8 @@ export function NativeRuntimeSettings() {
   const [isRefreshing, setIsRefreshing] = React.useState(false);
   const [keepAwake, setKeepAwake] = React.useState(false);
 
-  const [serviceUrl, setServiceUrl] = React.useState(storedServiceUrl);
-  const [serviceToken, setServiceToken] = React.useState("");
+  const [serviceUrl, setServiceUrl] = React.useState(getStoredPythonServiceUrl);
+  const [serviceToken, setServiceToken] = React.useState(getPythonServiceToken);
   const [workspacePath, setWorkspacePath] = React.useState("");
   const [health, setHealth] = React.useState<PythonServiceHealth | null>(null);
   const [analysis, setAnalysis] = React.useState<PythonProjectAnalysis | null>(
@@ -93,11 +86,12 @@ export function NativeRuntimeSettings() {
 
   const saveServiceUrl = (value: string) => {
     setServiceUrl(value);
-    try {
-      window.localStorage.setItem(SERVICE_URL_STORAGE_KEY, value);
-    } catch {
-      // The URL still applies for this session.
-    }
+    setStoredPythonServiceUrl(value);
+  };
+
+  const saveServiceToken = (value: string) => {
+    setServiceToken(value);
+    setPythonServiceToken(value);
   };
 
   const testService = async () => {
@@ -296,7 +290,7 @@ export function NativeRuntimeSettings() {
             type="password"
             label={t(I18nKey.AUTOMATIONS$GIT_SYNC$FIELD_TOKEN)}
             value={serviceToken}
-            onChange={setServiceToken}
+            onChange={saveServiceToken}
             inputDir="ltr"
             showOptionalTag
           />

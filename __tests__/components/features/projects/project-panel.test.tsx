@@ -53,6 +53,9 @@ describe("ProjectPanel", () => {
     expect(screen.getByTestId("project-panel-tab-prs")).toHaveTextContent(
       "PROJECTS$PRS · 3",
     );
+    expect(
+      screen.getByTestId("project-panel-tab-intelligence"),
+    ).toHaveTextContent("PROJECTS$INTELLIGENCE");
     // The conversations live in the sidebar now.
     expect(screen.queryByTestId("project-panel-tab-conversations")).toBeNull();
   });

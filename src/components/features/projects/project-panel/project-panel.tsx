@@ -8,9 +8,10 @@ import {
 import { pullRequestRef } from "#/hooks/query/use-pull-request-status";
 import { cn } from "#/utils/utils";
 import { ProjectPanelFiles } from "./project-panel-files";
+import { ProjectPanelIntelligence } from "./project-panel-intelligence";
 import { ProjectPanelPullRequests } from "./project-panel-prs";
 
-type ProjectPanelView = "files" | "prs";
+type ProjectPanelView = "files" | "prs" | "intelligence";
 
 /**
  * What the project made, beside a conversation that belongs to it: the files
@@ -18,7 +19,13 @@ type ProjectPanelView = "files" | "prs";
  * conversations are in the sidebar; managing the project (resolve, remove,
  * delete files, memory) stays on the project page.
  */
-export function ProjectPanel({ projectId }: { projectId: string }) {
+export function ProjectPanel({
+  projectId,
+  workingDir,
+}: {
+  projectId: string;
+  workingDir?: string;
+}) {
   const { t } = useTranslation("openhands");
   const { data: artifacts } = useProjectArtifacts(projectId);
   const { data: board } = useProjectConversations(projectId);
@@ -38,6 +45,10 @@ export function ProjectPanel({ projectId }: { projectId: string }) {
       label: counted(t(I18nKey.PROJECTS$FILES), artifacts?.length),
     },
     { id: "prs", label: counted(t(I18nKey.PROJECTS$PRS), pullRequestCount) },
+    {
+      id: "intelligence",
+      label: t(I18nKey.PROJECTS$INTELLIGENCE),
+    },
   ];
 
   return (
@@ -72,8 +83,8 @@ export function ProjectPanel({ projectId }: { projectId: string }) {
         ))}
       </div>
 
-      {/* Both views stay mounted, so folded groups and an open preview
-          survive a switch to the other view and back. */}
+      {/* Every view stays mounted, so folded groups and an open preview
+          survive a switch to another view and back. */}
       <div
         id="project-panel-view"
         role="tabpanel"
@@ -85,6 +96,12 @@ export function ProjectPanel({ projectId }: { projectId: string }) {
         </div>
         <div hidden={view !== "prs"}>
           <ProjectPanelPullRequests projectId={projectId} />
+        </div>
+        <div hidden={view !== "intelligence"}>
+          <ProjectPanelIntelligence
+            workingDir={workingDir}
+            isActive={view === "intelligence"}
+          />
         </div>
       </div>
     </div>
