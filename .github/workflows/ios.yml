@@ -5,6 +5,14 @@ name: iOS
 # Apple signing identity; they are not App Store or TestFlight builds.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ios.yml
+      - ios/**
+      - capacitor.config.ts
+      - package.json
+      - package-lock.json
 
 permissions:
   contents: read
