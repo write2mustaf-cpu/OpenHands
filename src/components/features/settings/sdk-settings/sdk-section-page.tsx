@@ -23,6 +23,7 @@ import {
 } from "#/utils/custom-toast-handlers";
 import { retrieveAxiosErrorMessage } from "#/utils/retrieve-axios-error-message";
 import {
+  AI_TUNING_KEYS,
   buildInitialSettingsFormValues,
   buildSdkSettingsPayload,
   buildSdkSettingsPayloadForView,
@@ -39,6 +40,11 @@ import {
   type SettingsView,
 } from "#/utils/sdk-settings-schema";
 import { FIELD_FULL_WIDTH_KEYS, SchemaField } from "./schema-field";
+import {
+  AI_TUNING_TEMPERATURE_KEY,
+  AI_TUNING_TOP_P_KEY,
+  AiTuningPanel,
+} from "./ai-tuning-panel";
 import { ViewToggle } from "./view-toggle";
 
 const EMPTY_EXCLUDE_KEYS = new Set<string>();
@@ -782,34 +788,58 @@ export function SdkSectionPage({
             view,
             src.excludeKeys ?? EMPTY_EXCLUDE_KEYS,
           );
-          return visibleSections.map((section) => (
-            <section
-              key={`${src.settingsSource}:${section.key}`}
-              className="flex flex-col gap-4"
-            >
-              <div className="grid gap-4 xl:grid-cols-2">
-                {section.fields.map((field) => (
-                  <div
-                    key={field.key}
-                    className={
-                      FIELD_FULL_WIDTH_KEYS.has(field.key)
-                        ? "xl:col-span-2"
-                        : undefined
-                    }
-                  >
-                    <SchemaField
-                      field={field}
-                      value={sourceValues[field.key]}
-                      isDisabled={isReadOnly}
-                      onChange={(nextValue) =>
-                        handleFieldChange(field.key, nextValue)
-                      }
-                    />
+          return visibleSections.map((section) => {
+            const sourceSection = src.filteredSchema?.sections.find(
+              (candidate) => candidate.key === section.key,
+            );
+            const temperatureField = sourceSection?.fields.find(
+              (field) => field.key === AI_TUNING_TEMPERATURE_KEY,
+            );
+            const topPField = sourceSection?.fields.find(
+              (field) => field.key === AI_TUNING_TOP_P_KEY,
+            );
+            const gridFields = section.fields.filter(
+              (field) => !AI_TUNING_KEYS.has(field.key),
+            );
+
+            return (
+              <section
+                key={`${src.settingsSource}:${section.key}`}
+                className="flex flex-col gap-4"
+              >
+                <AiTuningPanel
+                  temperatureField={temperatureField}
+                  topPField={topPField}
+                  values={{ ...flatValues, ...sourceValues }}
+                  isDisabled={isReadOnly}
+                  onChange={handleFieldChange}
+                />
+                {gridFields.length > 0 ? (
+                  <div className="grid gap-4 xl:grid-cols-2">
+                    {gridFields.map((field) => (
+                      <div
+                        key={field.key}
+                        className={
+                          FIELD_FULL_WIDTH_KEYS.has(field.key)
+                            ? "xl:col-span-2"
+                            : undefined
+                        }
+                      >
+                        <SchemaField
+                          field={field}
+                          value={sourceValues[field.key]}
+                          isDisabled={isReadOnly}
+                          onChange={(nextValue) =>
+                            handleFieldChange(field.key, nextValue)
+                          }
+                        />
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </section>
-          ));
+                ) : null}
+              </section>
+            );
+          });
         })}
 
         {!isReadOnly && !hideSaveButton ? (

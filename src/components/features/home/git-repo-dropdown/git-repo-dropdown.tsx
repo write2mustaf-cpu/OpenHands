@@ -11,6 +11,7 @@ import { Provider } from "#/types/settings";
 import { GitRepository } from "#/types/git";
 import { useDebounce } from "#/hooks/use-debounce";
 import { cn } from "#/utils/utils";
+import { matchesSearchText } from "#/utils/search-normalization";
 import { formControlFieldClassName } from "#/utils/form-control-classes";
 
 import { ClearButton } from "../shared/clear-button";
@@ -123,7 +124,7 @@ export function GitRepoDropdown({
       : inputValue;
 
     return providerFilteredRepos.filter((repo) =>
-      repo.full_name.toLowerCase().includes(filterText.toLowerCase()),
+      matchesSearchText(repo.full_name, filterText),
     );
   }, [
     storedRecentRepositories,
@@ -166,7 +167,7 @@ export function GitRepoDropdown({
         : inputValue;
 
       baseRepositories = repositories.filter((repo) =>
-        repo.full_name.toLowerCase().includes(filterText.toLowerCase()),
+        matchesSearchText(repo.full_name, filterText),
       );
     }
 

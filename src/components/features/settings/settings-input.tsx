@@ -51,6 +51,8 @@ interface SettingsInputProps {
   onBlur?: () => void;
   /** Extra classes merged onto the `<input>` element. */
   inputClassName?: string;
+  /** Text direction for values that must stay LTR in an RTL interface. */
+  inputDir?: "ltr" | "rtl" | "auto";
 }
 
 export const SettingsInput = forwardRef<HTMLInputElement, SettingsInputProps>(
@@ -84,6 +86,7 @@ export const SettingsInput = forwardRef<HTMLInputElement, SettingsInputProps>(
       hint,
       onBlur,
       inputClassName,
+      inputDir,
     },
     ref,
   ) {
@@ -111,6 +114,7 @@ export const SettingsInput = forwardRef<HTMLInputElement, SettingsInputProps>(
         <input
           ref={ref}
           data-testid={testId}
+          dir={inputDir}
           onChange={(e) => onChange?.(e.target.value)}
           onKeyDown={onKeyDown}
           onBlur={onBlur}

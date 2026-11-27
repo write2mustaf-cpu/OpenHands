@@ -8,6 +8,7 @@ import {
 } from "#/utils/git-provider-option";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
+import { matchesSearchText } from "#/utils/search-normalization";
 import { DropdownItem } from "../shared/dropdown-item";
 import { GenericDropdownMenu } from "../shared/generic-dropdown-menu";
 import { ToggleButton } from "../shared/toggle-button";
@@ -72,7 +73,7 @@ export function GitProviderDropdown({
 
     // Filter providers based on input
     return options.filter((option) =>
-      option.label.toLowerCase().includes(inputValue.toLowerCase()),
+      matchesSearchText(option.label, inputValue),
     );
   }, [options, inputValue, localSelectedItem]);
 

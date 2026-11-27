@@ -1,7 +1,7 @@
 import React from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Plus } from "lucide-react";
+import { GitFork, Plus } from "lucide-react";
 import { I18nKey } from "#/i18n/declaration";
 import { BrandButton } from "#/components/features/settings/brand-button";
 import { NavigationLink } from "#/components/shared/navigation-link";
@@ -16,6 +16,8 @@ import type { Project } from "#/api/projects-service/projects-service.api";
 import { useNavigation } from "#/context/navigation-context";
 import { settingsLikeMainScrollClassName } from "#/utils/settings-like-page-layout-classes";
 import { projectPath } from "#/utils/project-paths";
+import { getRepositoryFusionCopy } from "#/components/features/repositories/repository-fusion-copy";
+import { cn } from "#/utils/utils";
 
 /** One project in the list, with how many of its conversations need the user. */
 function ProjectRow({ project }: { project: Project }) {
@@ -51,7 +53,8 @@ function ProjectRow({ project }: { project: Project }) {
 
 /** /projects: the active backend's projects, and New project. */
 export default function ProjectsPage() {
-  const { t } = useTranslation("openhands");
+  const { t, i18n } = useTranslation("openhands");
+  const copy = getRepositoryFusionCopy(i18n?.language ?? "en");
   const enabled = useProjectsEnabled();
   const { data: projects, isLoading, isError } = useProjects();
   const { navigate } = useNavigation();
@@ -109,17 +112,29 @@ export default function ProjectsPage() {
                 {t(I18nKey.PROJECTS$DESCRIPTION)}
               </p>
             </div>
-            {enabled ? (
-              <BrandButton
-                testId="new-project-button"
-                type="button"
-                variant="primary"
-                startContent={<Plus width={16} height={16} />}
-                onClick={() => setIsCreating(true)}
+            <div className="flex flex-wrap items-center gap-2">
+              <NavigationLink
+                to="/projects/fusion"
+                data-testid="repository-fusion-link"
+                className={cn(
+                  "flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-contrast transition-colors hover:bg-surface-raised",
+                )}
               >
-                {t(I18nKey.PROJECTS$NEW)}
-              </BrandButton>
-            ) : null}
+                <GitFork width={16} height={16} aria-hidden />
+                {copy.openFusion}
+              </NavigationLink>
+              {enabled ? (
+                <BrandButton
+                  testId="new-project-button"
+                  type="button"
+                  variant="primary"
+                  startContent={<Plus width={16} height={16} />}
+                  onClick={() => setIsCreating(true)}
+                >
+                  {t(I18nKey.PROJECTS$NEW)}
+                </BrandButton>
+              ) : null}
+            </div>
           </div>
           {body}
         </div>

@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { useSaveSettings } from "#/hooks/mutation/use-save-settings";
 import { useSettings } from "#/hooks/query/use-settings";
-import { AvailableLanguages } from "#/i18n";
+import i18n, { AvailableLanguages } from "#/i18n";
 import { DEFAULT_SETTINGS } from "#/services/settings";
 import { setTelemetryConsent } from "#/services/telemetry";
 import { BrandButton } from "#/components/features/settings/brand-button";
@@ -151,14 +151,27 @@ function AppSettingsForm() {
   };
 
   const checkIfLanguageInputHasChanged = (value: string) => {
-    const selectedLanguage = AvailableLanguages.find(
+    const selected = AvailableLanguages.find(
       ({ label: langValue }) => langValue === value,
-    )?.label;
+    );
+    const selectedLanguage = selected?.label;
     const currentLanguage = AvailableLanguages.find(
       ({ value: langValue }) => langValue === settings?.language,
     )?.label;
 
     setLanguageInputHasChanged(selectedLanguage !== currentLanguage);
+    // Apply the choice immediately so the UI (and its direction) switches
+    // before Save, and remember it on this device even when the backend
+    // settings call is unavailable (e.g. a fresh Android install).
+    if (selected) {
+      void i18n.changeLanguage(selected.value);
+      try {
+        window.localStorage.setItem("i18nextLng", selected.value);
+        window.localStorage.setItem("openhands.language", selected.value);
+      } catch {
+        // Language still applies for this session.
+      }
+    }
   };
 
   const checkIfAnalyticsSwitchHasChanged = (checked: boolean) => {

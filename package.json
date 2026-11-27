@@ -1,6 +1,6 @@
 {
   "name": "@openhands/agent-canvas",
-  "version": "1.46.0",
+  "version": "1.46.16",
   "description": "Agent Canvas UI for OpenHands - run AI coding agents with a visual interface",
   "license": "MIT",
   "private": false,
@@ -20,6 +20,8 @@
     "node": ">=24"
   },
   "dependencies": {
+    "@capacitor/app": "7.1.2",
+    "@capacitor/core": "7.6.10",
     "@heroui/react": "3.2.7",
     "@heroui/styles": "3.2.7",
     "@microlink/react-json-view": "1.31.51",
@@ -134,6 +136,8 @@
     ]
   },
   "devDependencies": {
+    "@capacitor/android": "7.6.10",
+    "@capacitor/cli": "7.6.10",
     "@eslint/eslintrc": "3.3.7",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.1",

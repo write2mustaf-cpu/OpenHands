@@ -61,6 +61,7 @@ import {
   COLOR_THEME_BOOTSTRAP_SCRIPT,
   readPersistedColorTheme,
 } from "#/themes/color-themes";
+import { TEXT_DIRECTION_BOOTSTRAP_SCRIPT } from "#/i18n/text-direction";
 
 /** Applies the persisted palette before paint; useEffect lands a frame late. */
 function ColorThemeApplier() {
@@ -101,7 +102,7 @@ const BackendFormModal = React.lazy(() =>
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta
@@ -110,6 +111,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         />
         <Meta />
         <Links />
+        <script
+          dangerouslySetInnerHTML={{ __html: TEXT_DIRECTION_BOOTSTRAP_SCRIPT }}
+        />
         <script
           dangerouslySetInnerHTML={{ __html: COLOR_THEME_BOOTSTRAP_SCRIPT }}
         />

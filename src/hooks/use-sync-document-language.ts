@@ -1,5 +1,6 @@
 import React from "react";
 import i18n from "#/i18n";
+import { getTextDirection } from "#/i18n/text-direction";
 
 /**
  * Mirrors the active UI language onto `<html lang>` and `<html dir>` so
@@ -11,7 +12,7 @@ export function useSyncDocumentLanguage() {
     const applyLanguage = (language: string) => {
       const root = document.documentElement;
       root.lang = language;
-      root.dir = i18n.dir(language);
+      root.dir = getTextDirection(language);
     };
 
     if (i18n.language) {

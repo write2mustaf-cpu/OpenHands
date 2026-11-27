@@ -55,12 +55,13 @@ describe("vitest environment projects", () => {
     const nodeProject = findProject(await getProjects(), "node");
 
     expect(nodeProject?.environment).toBe("node");
-    // The pilot suites are pure functions: no DOM, no Web Storage, no MSW.
+    // The pilot suites are DOM-free: pure functions and Node-only services.
     expect(nodeProject?.setupFiles).toEqual([]);
     expect(nodeProject?.include).toEqual([
       "__tests__/utils/file-language.test.ts",
       "__tests__/utils/format-model-name.test.ts",
       "__tests__/utils/parse-terminal-output.test.ts",
+      "scripts/telegram/telegram-bot.test.mjs",
     ]);
   });
 

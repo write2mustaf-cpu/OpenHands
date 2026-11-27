@@ -189,7 +189,7 @@ export function ChatInterface({
   const { curAgentState: recoveryAgentState } = useAgentState(
     conversationWebSocket?.recoveryConversationId,
   );
-  const { handleBuildPlanClick } = useHandleBuildPlanClick();
+  const { handleBuildPlanClick, isBuildAvailable } = useHandleBuildPlanClick();
 
   // Cloud conversations whose sandbox is MISSING or ERROR are read-only:
   // the sandbox is gone and cannot be resumed, so we hide the chat input
@@ -222,7 +222,8 @@ export function ChatInterface({
       isAgentRunning ||
       curAgentState === AgentState.AWAITING_USER_CONFIRMATION ||
       conversationMode !== "plan" ||
-      !planContent
+      !planContent ||
+      !isBuildAvailable
     ) {
       return undefined;
     }
@@ -257,6 +258,7 @@ export function ChatInterface({
     planContent,
     handleBuildPlanClick,
     scrollDomToBottom,
+    isBuildAvailable,
   ]);
 
   const { conversationId } = useOptionalConversationId();

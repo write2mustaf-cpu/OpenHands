@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useCombobox } from "downshift";
 import { cn } from "#/utils/utils";
+import { matchesSearchText } from "#/utils/search-normalization";
 import { DropdownOption } from "./types";
 import { dropdownTriggerShellClassName } from "#/utils/dropdown-classes";
 import { LoadingSpinner } from "./loading-spinner";
@@ -83,7 +84,7 @@ export function Dropdown({
   );
 
   const filteredOptions = options.filter((option) =>
-    option.label.toLowerCase().includes(searchTerm.toLowerCase()),
+    matchesSearchText(option.label, searchTerm),
   );
 
   const {

@@ -12,6 +12,7 @@ const useActiveBackendMock = vi.fn<
   backend: { kind: "local" },
   orgId: null,
 }));
+const isNativePlatformMock = vi.fn(() => false);
 const useActiveAgentProfileMock = vi.fn<
   () => { activeProfile: { agent_kind: string; name: string } | null }
 >(() => ({ activeProfile: null }));
@@ -30,6 +31,10 @@ vi.mock("#/contexts/active-backend-context", () => ({
 
 vi.mock("#/hooks/use-active-agent-profile", () => ({
   useActiveAgentProfile: () => useActiveAgentProfileMock(),
+}));
+
+vi.mock("#/lib/native-platform", () => ({
+  isNativePlatform: () => isNativePlatformMock(),
 }));
 
 const createConfig = (
@@ -61,6 +66,7 @@ describe("useSettingsNavItems", () => {
       orgId: null,
     });
     useActiveAgentProfileMock.mockReturnValue({ activeProfile: null });
+    isNativePlatformMock.mockReturnValue(false);
   });
 
   afterEach(() => {
@@ -92,14 +98,32 @@ describe("useSettingsNavItems", () => {
     const { result } = renderHook(() => useSettingsNavItems());
 
     // Agent profiles are available on cloud too (OpenHands #15060), so every
-    // OSS item is present except Experimental (experimental features live on a local
-    // agent server); the `/settings` LLM-Profiles rename stays local-only, so
-    // on cloud every other item is passed through unchanged.
+    // OSS item is present except the local-only Experimental and Telegram
+    // pages; the `/settings` LLM-Profiles rename stays local-only, so on cloud
+    // every other item is passed through unchanged.
     expect(result.current).toEqual(
-      OSS_NAV_ITEMS.filter((item) => item.to !== "/settings/experimental").map(
-        (item) => ({ type: "item", item }),
-      ),
+      OSS_NAV_ITEMS.filter(
+        (item) =>
+          item.to !== "/settings/experimental" &&
+          item.to !== "/settings/telegram",
+      ).map((item) => ({ type: "item", item })),
     );
+  });
+
+  it("keeps the in-app Telegram receiver reachable on native Cloud builds", () => {
+    useConfigMock.mockReturnValue({ data: createConfig() });
+    useActiveBackendMock.mockReturnValue({
+      backend: { kind: "cloud" },
+      orgId: "org-123",
+    });
+    isNativePlatformMock.mockReturnValue(true);
+
+    const { result } = renderHook(() => useSettingsNavItems());
+    const paths = result.current
+      .filter((item) => item.type === "item")
+      .map((item) => (item.type === "item" ? item.item.to : null));
+
+    expect(paths).toContain("/settings/telegram");
   });
 
   it("shows a single Agent item (the profile library) on both local and cloud", () => {

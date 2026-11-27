@@ -8,6 +8,7 @@ import { isSettingsPageHidden } from "#/utils/settings-utils";
 import { I18nKey } from "#/i18n/declaration";
 import { useActiveBackend } from "#/contexts/active-backend-context";
 import { getLockedCloudHost } from "#/api/agent-server-config";
+import { isNativePlatform } from "#/lib/native-platform";
 
 export type SettingsNavRenderedItem =
   | {
@@ -20,7 +21,10 @@ export type SettingsNavRenderedItem =
 // Locally each agent profile owns these settings.
 const PROFILE_OWNED_SETTINGS_PATHS = new Set(["/settings/condenser"]);
 // Experimental features live on a local agent server; Cloud has none yet.
-const LOCAL_ONLY_SETTINGS_PATHS = new Set(["/settings/experimental"]);
+const LOCAL_ONLY_SETTINGS_PATHS = new Set([
+  "/settings/experimental",
+  "/settings/telegram",
+]);
 
 export function useSettingsNavItems(): SettingsNavRenderedItem[] {
   const { data: config } = useConfig();
@@ -29,6 +33,9 @@ export function useSettingsNavItems(): SettingsNavRenderedItem[] {
   // Locked-to-Cloud (SaaS / self-hosted OHE) lists only the Application page;
   // the OHE settings shell behind "All Cloud Settings" owns the rest (OHE-3168).
   const isLockedToCloud = getLockedCloudHost() !== null;
+  // The in-app Telegram receiver works on Android with either backend, so the
+  // page must stay reachable there even when the backend is Cloud.
+  const nativeTelegram = isNativePlatform();
 
   return OSS_NAV_ITEMS.filter(
     (item) =>
@@ -36,7 +43,9 @@ export function useSettingsNavItems(): SettingsNavRenderedItem[] {
       (!isLockedToCloud || item.to === LOCKED_CLOUD_SETTINGS_NAV_PATH) &&
       (backend.kind === "cloud" ||
         !PROFILE_OWNED_SETTINGS_PATHS.has(item.to)) &&
-      (backend.kind === "local" || !LOCAL_ONLY_SETTINGS_PATHS.has(item.to)),
+      (backend.kind === "local" ||
+        !LOCAL_ONLY_SETTINGS_PATHS.has(item.to) ||
+        (nativeTelegram && item.to === "/settings/telegram")),
   ).map((item) => {
     const renamedItem =
       item.to === "/settings"

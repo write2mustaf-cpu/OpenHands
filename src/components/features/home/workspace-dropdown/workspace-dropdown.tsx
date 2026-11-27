@@ -3,6 +3,7 @@ import { useCombobox } from "downshift";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "#/utils/utils";
+import { matchesSearchText } from "#/utils/search-normalization";
 import {
   dropdownFooterActionClassName,
   dropdownMenuListClassName,
@@ -71,12 +72,9 @@ export function WorkspaceDropdown({
   const keepOpenForFooterFocusRef = useRef(false);
 
   const filteredWorkspaces = useMemo(() => {
-    const trimmed = inputValue.trim().toLowerCase();
-    if (!trimmed) return workspaces;
-    return workspaces.filter(
-      (w) =>
-        w.name.toLowerCase().includes(trimmed) ||
-        w.path.toLowerCase().includes(trimmed),
+    if (!inputValue.trim()) return workspaces;
+    return workspaces.filter((w) =>
+      matchesSearchText([w.name, w.path], inputValue),
     );
   }, [workspaces, inputValue]);
 

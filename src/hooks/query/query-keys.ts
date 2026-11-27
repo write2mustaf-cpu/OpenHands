@@ -64,6 +64,11 @@ export const LOCAL_WORKSPACES_QUERY_KEYS = {
   all: ["local-workspaces"] as const,
 } as const;
 
+export const TELEGRAM_QUERY_KEYS = {
+  all: ["telegram"] as const,
+  state: (backendId: string) => ["telegram", "state", backendId] as const,
+} as const;
+
 export const PLUGINS_QUERY_KEYS = {
   /** Dynamic marketplace catalog (used by `use-plugins-marketplace`). */
   marketplace: ["plugins-marketplace"] as const,

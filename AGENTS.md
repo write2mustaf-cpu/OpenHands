@@ -11,6 +11,13 @@
 - Removing an i18n key: delete the whole locale block from translation.json,
   then `make-i18n`, then remove any test-mock entries (tests inline a
   `translations` map in the `useTranslation` vi.mock).
+- Arabic/RTL: user-facing search must fold both sides with
+  `matchesSearchText` from `src/utils/search-normalization.ts` (handles
+  tashkeel, alef/yeh/teh-marbuta variants, Arabic-Indic digits) instead of
+  `toLowerCase().includes()`. `<html lang/dir>` is set before paint by
+  `TEXT_DIRECTION_BOOTSTRAP_SCRIPT` (`src/i18n/text-direction.ts`) and kept in
+  sync by `useSyncDocumentLanguage`. Use Tailwind `rtl:` variants for
+  directional layout; `dir="rtl"` already flips flex/grid order.
 
 ## Commit messages
 - The persistent shell can garble long multi-line `commit -m` bodies (echo
@@ -131,3 +138,19 @@ When reproducing release E2E locally, unset `OH_AGENT_SERVER_LOCAL_PATH` and
 versions rather than developer checkouts. Confirm the package versions in the
 runtime log. On a running Canvas host, use isolated backend/automation/ingress
 ports and a dedicated state directory; never stop the host stack to free ports.
+
+## Android build
+
+- The Capacitor shell lives in `android/` and packages the same `build/`
+  output as the web and Windows apps. Change `src/`, run `npm run build:app`,
+  then `npx cap sync android`; do not fork UI code into the Android project.
+- Capacitor packages are pinned to 7.6.10 (`@capacitor/core`,
+  `@capacitor/cli`, `@capacitor/android`) with `@capacitor/app` 7.1.2.
+- Release signing reads `ANDROID_KEYSTORE_PROPERTIES` (path to a
+  `keystore.properties` kept outside the repo). Without it the release build
+  is unsigned. Keystores and `keystore.properties` are gitignored.
+- `android/local.properties` holds the SDK path and is gitignored.
+- The manifest enables cleartext traffic for local HTTP agent-servers and uses
+  `adjustResize` so the keyboard does not cover the chat composer.
+- `src/lib/native-platform.ts` handles the Android hardware back button and
+  loads `@capacitor/app` only on native platforms.

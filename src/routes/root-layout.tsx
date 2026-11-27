@@ -17,6 +17,8 @@ import {
 import { SidebarMobileMenuBar } from "#/components/features/sidebar/sidebar-mobile-menu-bar";
 import { LicenseBanner } from "#/components/features/alerts/license-banner";
 import { useSettings } from "#/hooks/query/use-settings";
+import { useActiveBackend } from "#/contexts/active-backend-context";
+import { isNoBackend } from "#/api/backend-registry/active-store";
 import { useEnsureActiveProfile } from "#/hooks/use-ensure-active-profile";
 import { useMigrateDefaultAgentProfile } from "#/hooks/use-migrate-default-agent-profile";
 import { useMigrateEnabledSkills } from "#/hooks/use-migrate-enabled-skills";
@@ -39,6 +41,16 @@ import { CanvasExtensionsRuntimeProvider } from "#/components/features/canvas-ex
 import { isMacDesktopShell } from "#/utils/desktop-shell";
 import { useDesktopFullScreen } from "#/hooks/use-desktop-full-screen";
 import { cn } from "#/utils/utils";
+
+function readLocalLanguagePreference(): string | null {
+  try {
+    return typeof window === "undefined"
+      ? null
+      : window.localStorage.getItem("openhands.language");
+  } catch {
+    return null;
+  }
+}
 
 const EnvironmentSwitchOverlay = React.lazy(
   () => import("#/components/features/backends/environment-switch-overlay"),
@@ -161,6 +173,8 @@ function DocumentTitle() {
 function MainAppContent() {
   const location = useLocation();
   const { data: settings } = useSettings();
+  const { backend } = useActiveBackend();
+  const noBackend = isNoBackend(backend);
   const config = useConfig();
   const showTitleBarBand = useShowTitleBarBand();
 
@@ -176,10 +190,17 @@ function MainAppContent() {
   useMigrateDefaultAgentProfile();
 
   React.useEffect(() => {
-    if (settings?.language) {
-      i18n.changeLanguage(settings.language);
+    // Without a backend, `useSettings` falls back to defaults whose language
+    // is English. Keep the language detected from the device/local preference
+    // instead so a fresh Android install still opens in Arabic when the device
+    // is Arabic.
+    const language =
+      readLocalLanguagePreference() ||
+      (noBackend ? i18n.language || settings?.language : settings?.language);
+    if (language) {
+      i18n.changeLanguage(language);
     }
-  }, [settings?.language]);
+  }, [settings?.language, noBackend]);
   useSyncDocumentLanguage();
 
   if (config.isLoading) {

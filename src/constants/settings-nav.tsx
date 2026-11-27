@@ -3,7 +3,10 @@ import {
   Brain,
   Container,
   FlaskConical,
+  Gauge,
+  Heart,
   Route as RouteIcon,
+  Send,
   Shield,
 } from "lucide-react";
 import KeyIcon from "#/icons/key.svg?react";
@@ -77,6 +80,12 @@ export const OSS_NAV_ITEMS: SettingsNavItem[] = [
     subtitle: "SETTINGS$PAGE_APPLICATION_SUBLINE",
   },
   {
+    icon: <Gauge className="size-4" strokeWidth={2} aria-hidden />,
+    to: "/settings/quotas",
+    text: "SETTINGS$NAV_QUOTAS",
+    subtitle: "SETTINGS$PAGE_QUOTAS_SUBLINE",
+  },
+  {
     icon: <KeyIcon width={16} height={16} />,
     to: "/settings/secrets",
     text: "SETTINGS$NAV_SECRETS",
@@ -88,6 +97,18 @@ export const OSS_NAV_ITEMS: SettingsNavItem[] = [
     to: "/settings/experimental",
     text: "SETTINGS$NAV_EXPERIMENTAL",
     subtitle: "SETTINGS$PAGE_EXPERIMENTAL_SUBLINE",
+  },
+  {
+    icon: <Send className="size-4" strokeWidth={2} aria-hidden />,
+    to: "/settings/telegram",
+    text: "SETTINGS$NAV_TELEGRAM",
+    subtitle: "SETTINGS$PAGE_TELEGRAM_SUBLINE",
+  },
+  {
+    icon: <Heart className="size-4" strokeWidth={2} aria-hidden />,
+    to: "/settings/support",
+    text: "SETTINGS$NAV_SUPPORT",
+    subtitle: "SETTINGS$PAGE_SUPPORT_SUBLINE",
   },
 ];
 

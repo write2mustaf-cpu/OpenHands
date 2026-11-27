@@ -4,6 +4,15 @@ import { useSendMessage } from "#/hooks/use-send-message";
 import { createChatMessage } from "#/services/chat-service";
 import { useOptimisticUserMessageStore } from "#/stores/optimistic-user-message-store";
 import { useOptionalConversationId } from "#/hooks/use-conversation-id";
+import { useQuota } from "#/hooks/use-quota";
+import { useQuotaCopy } from "#/components/features/settings/quotas/quota-copy";
+import {
+  commitQuota,
+  newQuotaOperationId,
+  releaseQuota,
+  reserveQuota,
+} from "#/services/quota-service";
+import { displayErrorToast } from "#/utils/custom-toast-handlers";
 
 /**
  * Custom hook that encapsulates the logic for handling the Build button click.
@@ -12,6 +21,9 @@ import { useOptionalConversationId } from "#/hooks/use-conversation-id";
  * @returns An object containing handleBuildClick function
  */
 export const useHandleBuildPlanClick = () => {
+  const quotaCopy = useQuotaCopy();
+  const quota = useQuota();
+  const isBuildAvailable = !quota.ready || quota.build.remaining > 0;
   const { setConversationMode } = useConversationStore();
   const { send } = useSendMessage();
   const { conversationId } = useOptionalConversationId();
@@ -23,9 +35,27 @@ export const useHandleBuildPlanClick = () => {
   );
 
   const handleBuildPlanClick = useCallback(
-    (event?: React.MouseEvent<HTMLButtonElement> | KeyboardEvent) => {
+    async (event?: React.MouseEvent<HTMLButtonElement> | KeyboardEvent) => {
       event?.preventDefault();
       event?.stopPropagation();
+
+      if (!isBuildAvailable) {
+        displayErrorToast(quotaCopy.buildLimitReached);
+        return;
+      }
+
+      const operationId = conversationId ? newQuotaOperationId() : null;
+      if (operationId) {
+        const reservation = await reserveQuota("build", operationId);
+        if (!reservation.ok) {
+          displayErrorToast(
+            reservation.reason === "unavailable"
+              ? quotaCopy.quotaUnavailable
+              : quotaCopy.buildLimitReached,
+          );
+          return;
+        }
+      }
 
       // Switch to code mode
       setConversationMode("code");
@@ -44,12 +74,20 @@ export const useHandleBuildPlanClick = () => {
             timestamp,
           })
         : null;
-      send(createChatMessage(buildPrompt, [], [], timestamp)).catch((error) => {
+      try {
+        await send(createChatMessage(buildPrompt, [], [], timestamp));
+        if (operationId) {
+          await commitQuota("build", operationId).catch(() => undefined);
+        }
+      } catch (error) {
+        if (operationId) {
+          await releaseQuota("build", operationId).catch(() => undefined);
+        }
         if (!pendingId) return;
         const errorMessage =
           error instanceof Error ? error.message : "Failed to send message";
         markPendingMessageError(pendingId, errorMessage);
-      });
+      }
     },
     [
       setConversationMode,
@@ -57,8 +95,10 @@ export const useHandleBuildPlanClick = () => {
       conversationId,
       enqueuePendingMessage,
       markPendingMessageError,
+      isBuildAvailable,
+      quotaCopy.buildLimitReached,
     ],
   );
 
-  return { handleBuildPlanClick };
+  return { handleBuildPlanClick, isBuildAvailable };
 };

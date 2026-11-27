@@ -6,6 +6,7 @@ import { useActiveBackend } from "#/contexts/active-backend-context";
 import { useLlmProfiles } from "#/hooks/query/use-llm-profiles";
 import { useFreeModels } from "#/hooks/query/use-free-models";
 import { formatModelNameForDisplay } from "#/utils/format-model-name";
+import { matchesSearchText } from "#/utils/search-normalization";
 
 export type SlashCommandSkill = SkillInfo;
 
@@ -104,12 +105,11 @@ export const useSlashCommand = (
     const sourceItems =
       completionKind === "model-profile" ? modelProfileItems : slashItems;
     if (!filterText) return sourceItems;
-    const lower = filterText.toLowerCase();
-    return sourceItems.filter(
-      (item) =>
-        item.command.toLowerCase().includes(lower) ||
-        item.skill.name.toLowerCase().includes(lower) ||
-        item.skill.content?.toLowerCase().includes(lower),
+    return sourceItems.filter((item) =>
+      matchesSearchText(
+        [item.command, item.skill.name, item.skill.content ?? ""],
+        filterText,
+      ),
     );
   }, [completionKind, modelProfileItems, slashItems, filterText]);
 

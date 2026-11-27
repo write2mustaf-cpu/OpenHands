@@ -14,6 +14,15 @@ import { useMetaProfiles } from "#/hooks/query/use-meta-profiles";
 import { useTracking } from "#/hooks/use-tracking";
 import { useActiveBackend } from "#/contexts/active-backend-context";
 import { launchConversation } from "#/hooks/mutation/resolve-conversation-launch";
+import { useQuotaCopy } from "#/components/features/settings/quotas/quota-copy";
+import {
+  QuotaExceededError,
+  QuotaUnavailableError,
+  commitQuota,
+  newQuotaOperationId,
+  releaseQuota,
+  reserveQuota,
+} from "#/services/quota-service";
 
 export const useNewConversationCommand = () => {
   const queryClient = useQueryClient();
@@ -24,6 +33,7 @@ export const useNewConversationCommand = () => {
   const { data: metaProfiles } = useMetaProfiles();
   const { trackConversationCreated } = useTracking();
   const { backend, orgId } = useActiveBackend();
+  const quotaCopy = useQuotaCopy();
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -31,36 +41,52 @@ export const useNewConversationCommand = () => {
         throw new Error("No active conversation");
       }
 
-      // /new reuses the parent conversation's sandbox (matches OpenHands
-      // cloud behavior); it is NOT a sub-conversation, so parent_conversation_id
-      // and agent_type stay undefined.
-      const startTask = await launchConversation(
-        {
-          queryClient,
-          backendId: backend.id,
-          orgId,
-          isCloud: backend.kind === "cloud",
-        },
-        {
-          sandboxId: conversation.sandbox_id ?? undefined,
-          // Cloud only; a local launch reads the toggle itself and gates it
-          // on the launched profile's router. The active meta-profile gates
-          // the suffix: no router attached means no route-at-start
-          // instruction.
-          ...(settings?.run_router_at_conversation_start
-            ? {
-                runRouterAtConversationStart: true,
-                hasActiveMetaProfile: !!metaProfiles?.active_meta_profile,
-              }
-            : {}),
-        },
-      );
-
-      if (startTask.status === "ERROR") {
-        throw new Error(
-          startTask.detail || "Failed to create new conversation",
-        );
+      const quotaOperationId = newQuotaOperationId();
+      const reservation = await reserveQuota("create", quotaOperationId);
+      if (!reservation.ok) {
+        throw reservation.reason === "unavailable"
+          ? new QuotaUnavailableError("create", quotaCopy.quotaUnavailable)
+          : new QuotaExceededError("create", quotaCopy.createLimitReached);
       }
+
+      let startTask: Awaited<ReturnType<typeof launchConversation>>;
+      try {
+        // /new reuses the parent conversation's sandbox (matches OpenHands
+        // cloud behavior); it is NOT a sub-conversation, so parent_conversation_id
+        // and agent_type stay undefined.
+        startTask = await launchConversation(
+          {
+            queryClient,
+            backendId: backend.id,
+            orgId,
+            isCloud: backend.kind === "cloud",
+          },
+          {
+            sandboxId: conversation.sandbox_id ?? undefined,
+            // Cloud only; a local launch reads the toggle itself and gates it
+            // on the launched profile's router. The active meta-profile gates
+            // the suffix: no router attached means no route-at-start
+            // instruction.
+            ...(settings?.run_router_at_conversation_start
+              ? {
+                  runRouterAtConversationStart: true,
+                  hasActiveMetaProfile: !!metaProfiles?.active_meta_profile,
+                }
+              : {}),
+          },
+        );
+
+        if (startTask.status === "ERROR") {
+          throw new Error(
+            startTask.detail || "Failed to create new conversation",
+          );
+        }
+      } catch (error) {
+        await releaseQuota("create", quotaOperationId).catch(() => undefined);
+        throw error;
+      }
+
+      await commitQuota("create", quotaOperationId).catch(() => undefined);
 
       // Cloud returns a WORKING task (no app_conversation_id yet);
       // navigate to /conversations/task-{id} so useTaskPolling drives it
@@ -106,6 +132,10 @@ export const useNewConversationCommand = () => {
     },
     onError: (error) => {
       toast.dismiss("clear-conversation");
+      if (error instanceof QuotaExceededError) {
+        displayErrorToast(error.message);
+        return;
+      }
       let clearError = t(I18nKey.CONVERSATION$CLEAR_UNKNOWN_ERROR);
       if (error instanceof Error) {
         clearError = error.message;

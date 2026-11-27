@@ -21,6 +21,7 @@ import {
   type AutomationRunsResponse,
 } from "#/types/automation";
 import { getAutomationRunDisplay } from "#/utils/automation-run-display";
+import { matchesSearchText } from "#/utils/search-normalization";
 import type {
   DashboardCreatedByValue,
   DashboardSortValue,
@@ -156,16 +157,16 @@ export function matchesAutomationSearch(
   automation: Automation,
   query: string,
 ): boolean {
-  const q = query.toLowerCase();
-  if (!q) return true;
-  return (
-    automation.name.toLowerCase().includes(q) ||
-    (automation.prompt ?? "").toLowerCase().includes(q) ||
-    (automation.repositories ?? []).some(({ url }) =>
-      url.toLowerCase().includes(q),
-    ) ||
-    automation.repository?.toLowerCase().includes(q) === true ||
-    automation.model?.toLowerCase().includes(q) === true
+  if (!query.trim()) return true;
+  return matchesSearchText(
+    [
+      automation.name,
+      automation.prompt ?? "",
+      ...(automation.repositories ?? []).map(({ url }) => url),
+      automation.repository ?? "",
+      automation.model ?? "",
+    ],
+    query,
   );
 }
 

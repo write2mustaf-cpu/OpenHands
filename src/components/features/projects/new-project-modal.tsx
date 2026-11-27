@@ -12,16 +12,30 @@ import ProjectsService, {
 import { useAgentProfiles } from "#/hooks/query/use-agent-profiles";
 import { useActiveBackend } from "#/contexts/active-backend-context";
 import { projectsQueryRoot } from "#/hooks/query/use-projects";
-import { displayApiErrorToast } from "#/utils/custom-toast-handlers";
+import {
+  displayApiErrorToast,
+  displayErrorToast,
+} from "#/utils/custom-toast-handlers";
 import {
   formControlFieldClassName,
   formControlMultilineFieldClassName,
 } from "#/utils/form-control-classes";
 import { cn } from "#/utils/utils";
+import { statusToneBannerClassName } from "#/utils/status-tone-classes";
 import { useLocalWorkspaces } from "#/hooks/query/use-local-workspaces";
 import { resolveNewConversationWorkspace } from "#/api/conversation-workspace";
 import { buildConversationLaunchPolicies } from "#/api/agent-server-adapter";
 import SettingsService from "#/api/settings-service/settings-service.api";
+import { useQuotaCopy } from "#/components/features/settings/quotas/quota-copy";
+import { useQuota } from "#/hooks/use-quota";
+import {
+  QuotaExceededError,
+  QuotaUnavailableError,
+  commitQuota,
+  newQuotaOperationId,
+  releaseQuota,
+  reserveQuota,
+} from "#/services/quota-service";
 
 interface NewProjectModalProps {
   onClose: () => void;
@@ -36,6 +50,8 @@ interface NewProjectModalProps {
 export function NewProjectModal({ onClose, onCreated }: NewProjectModalProps) {
   const { t } = useTranslation("openhands");
   const queryClient = useQueryClient();
+  const quotaCopy = useQuotaCopy();
+  const quota = useQuota();
   const { backend } = useActiveBackend();
   const { data: profiles } = useAgentProfiles();
   const [name, setName] = React.useState("");
@@ -46,40 +62,61 @@ export function NewProjectModal({ onClose, onCreated }: NewProjectModalProps) {
 
   const { mutate: create, isPending } = useMutation({
     mutationFn: async () => {
+      const operationId = newQuotaOperationId();
+      const reservation = await reserveQuota("create", operationId);
+      if (!reservation.ok) {
+        throw reservation.reason === "unavailable"
+          ? new QuotaUnavailableError("create", quotaCopy.quotaUnavailable)
+          : new QuotaExceededError("create", quotaCopy.createLimitReached);
+      }
+
       // The coordinator is a normal conversation, so it needs a workspace:
       // the one picked, or a new folder like any new conversation gets.
       // It also asks for approval as the user's settings say, like any chat;
       // the workers it starts inherit that from it.
-      const [{ workingDir }, settings] = await Promise.all([
-        resolveNewConversationWorkspace({
-          conversationId: randomUUID(),
-          workingDir: workspace || undefined,
-        }),
-        SettingsService.getSettings(),
-      ]);
-      return ProjectsService.createProject({
-        name: name.trim(),
-        description: goal.trim(),
-        coordinator: {
-          working_dir: workingDir,
-          title: name.trim(),
-          ...buildConversationLaunchPolicies(settings),
-        },
-        ...(workerProfileId
-          ? { worker_agent_profile_id: workerProfileId }
-          : {}),
-      });
+      try {
+        const [{ workingDir }, settings] = await Promise.all([
+          resolveNewConversationWorkspace({
+            conversationId: randomUUID(),
+            workingDir: workspace || undefined,
+          }),
+          SettingsService.getSettings(),
+        ]);
+        const project = await ProjectsService.createProject({
+          name: name.trim(),
+          description: goal.trim(),
+          coordinator: {
+            working_dir: workingDir,
+            title: name.trim(),
+            ...buildConversationLaunchPolicies(settings),
+          },
+          ...(workerProfileId
+            ? { worker_agent_profile_id: workerProfileId }
+            : {}),
+        });
+        await commitQuota("create", operationId).catch(() => undefined);
+        return project;
+      } catch (error) {
+        await releaseQuota("create", operationId).catch(() => undefined);
+        throw error;
+      }
     },
     meta: { disableToast: true },
     onSuccess: (project) => {
       queryClient.invalidateQueries({ queryKey: projectsQueryRoot(backend) });
       onCreated(project);
     },
-    onError: (error) =>
-      displayApiErrorToast(error, t(I18nKey.PROJECTS$CREATE_FAILED)),
+    onError: (error) => {
+      if (error instanceof QuotaExceededError) {
+        displayErrorToast(error.message);
+        return;
+      }
+      displayApiErrorToast(error, t(I18nKey.PROJECTS$CREATE_FAILED));
+    },
   });
 
-  const canCreate = name.trim().length > 0 && !isPending;
+  const createExhausted = quota.ready && quota.create.remaining === 0;
+  const canCreate = name.trim().length > 0 && !isPending && !createExhausted;
 
   return (
     <ModalBackdrop onClose={onClose} aria-label={t(I18nKey.PROJECTS$NEW)}>
@@ -171,6 +208,18 @@ export function NewProjectModal({ onClose, onCreated }: NewProjectModalProps) {
           <p className="text-xs text-muted">
             {t(I18nKey.PROJECTS$COORDINATOR_CREATED_HINT)}
           </p>
+          {createExhausted ? (
+            <p
+              data-testid="new-project-quota-exhausted"
+              role="alert"
+              className={cn(
+                statusToneBannerClassName.danger,
+                "rounded-lg border px-3 py-2 text-xs",
+              )}
+            >
+              {quotaCopy.createLimitReached}
+            </p>
+          ) : null}
           <div className="flex justify-end gap-2">
             <BrandButton type="button" variant="secondary" onClick={onClose}>
               {t(I18nKey.BUTTON$CANCEL)}

@@ -1385,3 +1385,65 @@ it.each(["boolean", "string"] as const)(
     ).toBe("advanced");
   },
 );
+
+describe("AI tuning fields", () => {
+  const criticalField = getMockField({
+    key: "llm.critical",
+    default: "openai/gpt-4o",
+    prominence: "critical",
+  });
+  const temperatureField = getMockField({
+    key: "llm.temperature",
+    value_type: "number",
+    default: null,
+    prominence: "minor",
+  });
+  const topPField = getMockField({
+    key: "llm.top_p",
+    value_type: "number",
+    default: null,
+    prominence: "minor",
+  });
+  const otherMinorField = getMockField({
+    key: "llm.other",
+    value_type: "number",
+    default: 1,
+    prominence: "minor",
+  });
+
+  it("keeps temperature and Top P visible in the basic view", () => {
+    const schema = getMockSchema([
+      criticalField,
+      temperatureField,
+      topPField,
+      otherMinorField,
+    ]);
+
+    const [section] = getVisibleSettingsSections(schema, {}, "basic");
+
+    expect(section.fields.map((field) => field.key)).toEqual([
+      "llm.critical",
+      "llm.temperature",
+      "llm.top_p",
+    ]);
+  });
+
+  it("preserves a dirty tuning value when saving from the basic view", () => {
+    const schema = getMockSchema([
+      criticalField,
+      temperatureField,
+      otherMinorField,
+    ]);
+
+    const payload = buildSdkSettingsPayloadForView(
+      schema,
+      { "llm.critical": "openai/gpt-4o", "llm.temperature": "0.3" },
+      { "llm.temperature": true },
+      "basic",
+    );
+
+    expect(payload).toEqual({
+      llm: { temperature: 0.3, other: 1 },
+    });
+  });
+});

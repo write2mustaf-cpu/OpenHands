@@ -58,7 +58,7 @@ export function ConversationTabs({
   const projectId = useConversationProjectId();
   const { backend } = useActiveBackend();
 
-  const { handleBuildPlanClick } = useHandleBuildPlanClick();
+  const { handleBuildPlanClick, isBuildAvailable } = useHandleBuildPlanClick();
   const { curAgentState } = useAgentState();
   const { isPlanningAgentRunning } = usePlanningAgentState();
 
@@ -198,7 +198,7 @@ export function ConversationTabs({
     curAgentState === AgentState.RUNNING ||
     curAgentState === AgentState.LOADING ||
     isPlanningAgentRunning;
-  const isBuildDisabled = isAgentRunning || !planContent;
+  const isBuildDisabled = isAgentRunning || !planContent || !isBuildAvailable;
 
   const tabsRowInnerRef = useRef<HTMLDivElement>(null);
   const measureRowRef = useRef<HTMLDivElement>(null);

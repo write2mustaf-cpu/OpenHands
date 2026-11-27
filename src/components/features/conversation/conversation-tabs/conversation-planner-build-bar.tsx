@@ -21,7 +21,7 @@ export function ConversationPlannerBuildBar({
   const { t } = useTranslation("openhands");
   const planContent = useConversationStore((state) => state.planContent);
   const { isTabActive } = useSelectConversationTab();
-  const { handleBuildPlanClick } = useHandleBuildPlanClick();
+  const { handleBuildPlanClick, isBuildAvailable } = useHandleBuildPlanClick();
   const { curAgentState } = useAgentState();
   const { isPlanningAgentRunning } = usePlanningAgentState();
 
@@ -31,7 +31,7 @@ export function ConversationPlannerBuildBar({
     curAgentState === AgentState.RUNNING ||
     curAgentState === AgentState.LOADING ||
     isPlanningAgentRunning;
-  const isBuildDisabled = isAgentRunning || !planContent;
+  const isBuildDisabled = isAgentRunning || !planContent || !isBuildAvailable;
 
   return (
     <div

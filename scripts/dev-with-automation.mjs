@@ -113,6 +113,8 @@ const DEFAULT_AUTOMATION_VERSION = SHARED_DEFAULTS.versions.automation;
 const DEFAULT_AUTOMATION_SDK_VERSION = SHARED_DEFAULTS.versions.agentServer;
 const DEFAULT_BACKEND_PORT = SHARED_DEFAULTS.ports.agentServer;
 const DEFAULT_AUTOMATION_PORT = SHARED_DEFAULTS.ports.automation;
+const DEFAULT_TELEGRAM_PORT = SHARED_DEFAULTS.ports.telegram || 18002;
+const TELEGRAM_ROUTE_PREFIX = "/api/telegram";
 const DEFAULT_POSTHOG_API_KEY = SHARED_DEFAULTS.telemetry.posthogApiKey;
 const DEFAULT_POSTHOG_HOST = SHARED_DEFAULTS.telemetry.posthogHost;
 
@@ -481,7 +483,10 @@ async function buildConfig(args, env = process.env) {
     parseInt(env.OH_CANVAS_SAFE_BACKEND_PORT, 10) || DEFAULT_BACKEND_PORT;
   const preferredAutomationPort =
     parseInt(env.OH_CANVAS_SAFE_AUTOMATION_PORT, 10) || DEFAULT_AUTOMATION_PORT;
+  const preferredTelegramPort =
+    parseInt(env.OH_CANVAS_SAFE_TELEGRAM_PORT, 10) || DEFAULT_TELEGRAM_PORT;
   const preferredVitePort = parseInt(env.OH_CANVAS_SAFE_VITE_PORT, 10) || 3001;
+  const launchTelegram = launchAgentServer;
 
   // Fail fast if any preferred port for a service in this mode is already in
   // use, so a second agent-canvas instance is detected (#16904).
@@ -491,6 +496,9 @@ async function buildConfig(args, env = process.env) {
   }
   if (launchAutomation) {
     requiredPorts.push({ name: "automation", port: preferredAutomationPort });
+  }
+  if (launchTelegram) {
+    requiredPorts.push({ name: "telegram", port: preferredTelegramPort });
   }
 
   logStep("ports", "Checking ports...");
@@ -571,6 +579,8 @@ async function buildConfig(args, env = process.env) {
     // Service ports (internal)
     agentServerPort: preferredBackendPort,
     autoBackendPort: preferredAutomationPort,
+    telegramPort: preferredTelegramPort,
+    launchTelegram,
     vitePort,
     vscodePort,
     // Prefix the editor is served under on the ingress origin. Carried on the
@@ -850,6 +860,14 @@ function getAgentServerBaseUrl(config) {
 function getLocalServiceRoutes(config) {
   const routes = [];
 
+  // More specific than /api, so the bot control API wins over the agent-server.
+  if (config.launchTelegram) {
+    routes.push([
+      TELEGRAM_ROUTE_PREFIX,
+      `http://127.0.0.1:${config.telegramPort}`,
+    ]);
+  }
+
   // These services bind to IPv4 loopback, but localhost can resolve to ::1.
   if (config.launchAutomation) {
     routes.push([
@@ -920,6 +938,9 @@ function getRejectPrefixes(config) {
   const prefixes = [];
   if (!config.launchAutomation) {
     prefixes.push(AUTOMATION_ROUTE_PREFIX);
+  }
+  if (!config.launchTelegram) {
+    prefixes.push(TELEGRAM_ROUTE_PREFIX);
   }
   if (!config.launchAgentServer) {
     for (const prefix of AGENT_SERVER_ROUTE_PREFIXES) {
@@ -1249,6 +1270,38 @@ export function buildAutomationCorsOrigins(config) {
   return [config.ingressPort, config.vitePort]
     .flatMap((port) => [`http://localhost:${port}`, `http://127.0.0.1:${port}`])
     .join(",");
+}
+
+/**
+ * The Telegram sidecar. It binds loopback only; the ingress is the sole public
+ * entry point and the sidecar requires the stack's session key on every
+ * mutating route. The token is passed through the environment, never argv, so
+ * it cannot leak into a process listing.
+ */
+function startTelegramBot(config) {
+  logService(
+    "telegram",
+    `Starting on port ${config.telegramPort}...`,
+    c.cyan,
+  );
+  const telegramScript = join(projectRoot, "scripts", "telegram-bot.mjs");
+  return spawnService("telegram", "node", [telegramScript], {
+    cwd: projectRoot,
+    color: c.cyan,
+    env: {
+      TELEGRAM_PORT: config.telegramPort.toString(),
+      TELEGRAM_HOST: "127.0.0.1",
+      TELEGRAM_STATE_DIR: join(config.stateDir, "telegram"),
+      TELEGRAM_AGENT_SERVER_URL: getAgentServerBaseUrl(config),
+      TELEGRAM_SESSION_API_KEY: config.sessionApiKey,
+      ...(config.secretKey ? { TELEGRAM_SECRET_KEY: config.secretKey } : {}),
+      TELEGRAM_APP_URL: `http://localhost:${config.ingressPort}`,
+      TELEGRAM_LOG_LEVEL: config.verbose ? "debug" : "info",
+      ...(process.env.TELEGRAM_API_BASE_URL
+        ? { TELEGRAM_API_BASE_URL: process.env.TELEGRAM_API_BASE_URL }
+        : {}),
+    },
+  });
 }
 
 function startAutomationBackend(config) {
@@ -2010,7 +2063,34 @@ async function main(options = {}) {
     );
   }
 
-  // 3. Start automation backend
+  // 3. Start the Telegram sidecar (idle until a token is saved in Settings).
+  //    It needs the agent-server for task execution, so skip it if that backend
+  //    never became ready rather than leaving a broken control page.
+  if (config.launchTelegram && agentServerReady) {
+    const telegramProc = startTelegramBot(config);
+    void waitForService(
+      "telegram",
+      `http://127.0.0.1:${config.telegramPort}/health`,
+      15_000,
+      telegramProc,
+    ).then((ready) => {
+      if (!ready) {
+        logService(
+          "telegram",
+          "Control API did not become ready; the settings page will show it offline.",
+          c.yellow,
+        );
+      }
+    });
+  } else if (config.launchTelegram) {
+    logService(
+      "telegram",
+      "Skipping Telegram bot - agent-server not ready",
+      c.yellow,
+    );
+  }
+
+  // 4. Start automation backend
   const automationProc = config.launchAutomation
     ? startAutomationBackend(config)
     : null;
@@ -2145,6 +2225,7 @@ export {
   getNoReferrerPrefixArgs,
   getRejectPrefixes,
   getVSCodeAdvertiseArgs,
+  startTelegramBot,
   main,
   registerShutdownHook,
   spawnService,

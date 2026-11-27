@@ -54,6 +54,7 @@ const ACTIONS_GROUP_KEY = "COMMAND_MENU$GROUP_ACTIONS";
 const AUTOMATIONS_TITLE_KEY = getInterfaceCopy().commandMenuTitle;
 const NEW_CHAT_TITLE_KEY = "COMMAND_MENU$NEW_CHAT_TITLE";
 const SECRETS_TITLE_KEY = "COMMAND_MENU$SECRETS_SETTINGS_TITLE";
+const TELEGRAM_TITLE_KEY = /NAV_TELEGRAM/;
 const TOGGLE_SIDEBAR_TITLE_KEY = "COMMAND_MENU$TOGGLE_SIDEBAR_TITLE";
 const APPLE_SHORTCUT_KEY = "COMMAND_MENU$SHORTCUT";
 const CTRL_SHORTCUT_KEY = "COMMAND_MENU$SHORTCUT_CTRL";
@@ -136,6 +137,9 @@ describe("CommandMenu", () => {
     expect(
       screen.queryByRole("option", { name: new RegExp(condenser) }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: TELEGRAM_TITLE_KEY }),
+    ).toBeInTheDocument();
 
     act(() => setActiveSelection({ backendId: "cloud", orgId: "qa-org" }));
     expect(
@@ -144,6 +148,9 @@ describe("CommandMenu", () => {
     expect(
       await screen.findByRole("option", { name: new RegExp(condenser) }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("option", { name: TELEGRAM_TITLE_KEY }),
+    ).not.toBeInTheDocument();
 
     act(() => setActiveSelection({ backendId: "local", orgId: null }));
     expect(
@@ -152,6 +159,9 @@ describe("CommandMenu", () => {
     expect(
       screen.queryByRole("option", { name: new RegExp(condenser) }),
     ).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole("option", { name: TELEGRAM_TITLE_KEY }),
+    ).toBeInTheDocument();
   });
 
   it("opens from the global command-k shortcut and closes with escape", async () => {
@@ -537,7 +547,7 @@ describe("CommandMenu", () => {
       name: SEARCH_LABEL_KEY,
     });
     expect(reopenedInput).toHaveValue("");
-    expect(screen.getAllByRole("option")).toHaveLength(15);
+    expect(screen.getAllByRole("option")).toHaveLength(18);
     expect(screen.getAllByRole("option")[0]).toHaveAttribute(
       "aria-selected",
       "true",

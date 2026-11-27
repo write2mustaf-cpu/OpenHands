@@ -76,6 +76,7 @@ import {
 import { useMetaProfiles } from "#/hooks/query/use-meta-profiles";
 import { flattenMcpConfig } from "#/utils/mcp-installed-servers";
 import { parseMcpConfig } from "#/utils/mcp-config";
+import { matchesSearchText } from "#/utils/search-normalization";
 import {
   agentProfileSupportsSecretRefs,
   agentProfileSupportsInstructions,
@@ -553,11 +554,11 @@ export function AgentSettingsScreen({
   );
   const [skillQuery, setSkillQuery] = useState("");
   const visibleSkills = React.useMemo(() => {
-    const query = skillQuery.trim().toLowerCase();
-    if (!skillCatalog || !query) return skillCatalog;
+    if (!skillCatalog || !skillQuery.trim()) return skillCatalog;
     return skillCatalog.filter((skill) =>
-      [skill.name, skill.description ?? "", ...(skill.triggers ?? [])].some(
-        (text) => text.toLowerCase().includes(query),
+      matchesSearchText(
+        [skill.name, skill.description ?? "", ...(skill.triggers ?? [])],
+        skillQuery,
       ),
     );
   }, [skillCatalog, skillQuery]);

@@ -7,6 +7,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.46.16] - 2026-11-27
+
+### Added
+
+- **Repository Fusion** workspace for cloning a base and source repository, analyzing
+  features, files, symbols, imports, and dependencies, previewing changes, and applying
+  selected features into the base checkout.
+- Feature discovery for nested source containers such as `src/features`, `src/modules`,
+  `src/services`, `src/engines`, `src/pages`, and `src/routes`.
+- Per-file conflict overwrite selection with automatic backups and full rollback when a
+  copy or dependency merge fails.
+- Repository Git controls for status, history, remotes, branches, ahead/behind state,
+  working-tree diff, checkout, fetch, pull, push, commit, branch creation, and merge.
+- Markdown export of the fusion analysis, selected features, conflicts, applied files,
+  backups, and verification results.
+- Arabic language support with right-to-left layout, text-direction helpers, Arabic
+  translations, and RTL-aware controls across the application.
+- Daily usage quotas with separate limits for project creation and build operations,
+  plus a dedicated Quotas settings page.
+- Telegram bot integration, Telegram settings, mobile message formatting, and a mobile
+  receiver bridge.
+- AI tuning panel and expanded SDK settings controls.
+- Support settings page and support links.
+- Capacitor Android application source with a release APK versioned as `1.46.16`
+  (`versionCode` `14616`).
+
+### Improved
+
+- Repository analysis now resolves internal imports, detects shared symbols and files,
+  reports dependency version conflicts, and reuses a single Python interpreter.
+- File preview and apply operations run with bounded concurrency, with deterministic
+  rollback after partial failures.
+- Dependency installation and build verification detect npm, pnpm, yarn, and bun.
+- Settings navigation, command menu, conversation tabs, sidebar layout, workspace
+  dropdowns, project creation, and chat plan controls were refined.
+- Search normalization and text-direction utilities improve Arabic and mixed-language
+  search and display.
+- Android packaging, Capacitor configuration, and runtime path handling were added
+  alongside the existing web and Windows workflows.
+
+### Fixed
+
+- Prevented unsafe repository paths, invalid branch names, credential leakage in command
+  output, and pull operations over dirty checkouts.
+- Restored the base checkout when a selected file copy fails.
+- Improved hydration-safe persistence of repository fusion inputs.
+- Corrected semantic status styling and several accessibility and empty-state issues.
+
+### Tests
+
+- Added repository fusion engine and analyzer tests, including per-file overwrite,
+  rollback, Git state, and package-manager verification coverage.
+- Added coverage for Arabic text direction, search normalization, quotas, Telegram
+  settings, support settings, and AI tuning.
+
 ## [1.0.0-alpha.2] - 2025-05-11
 
 ### Added
@@ -25,5 +80,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - TypeScript type declarations
 - GitHub Actions workflow for automated npm publishing (OIDC trusted publishing)
 
-[Unreleased]: https://github.com/OpenHands/agent-canvas/compare/v1.0.0-alpha.2...HEAD
+[Unreleased]: https://github.com/write2mustaf-cpu/OpenHands/compare/v1.46.16...HEAD
+[1.46.16]: https://github.com/write2mustaf-cpu/OpenHands/releases/tag/v1.46.16
 [1.0.0-alpha.2]: https://github.com/OpenHands/agent-canvas/releases/tag/v1.0.0-alpha.2

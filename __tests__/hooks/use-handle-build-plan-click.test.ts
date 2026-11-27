@@ -63,29 +63,29 @@ describe("useHandleBuildPlanClick", () => {
     useOptimisticUserMessageStore.getState().clearPendingMessages();
   });
 
-  it("should switch conversation mode to code when handleBuildPlanClick is called", () => {
+  it("should switch conversation mode to code when handleBuildPlanClick is called", async () => {
     // Arrange
     useConversationStore.setState({ conversationMode: "plan" });
     const { result } = renderHook(() => useHandleBuildPlanClick());
 
     // Act
-    act(() => {
-      result.current.handleBuildPlanClick();
+    await act(async () => {
+      await result.current.handleBuildPlanClick();
     });
 
     // Assert
     expect(useConversationStore.getState().conversationMode).toBe("code");
   });
 
-  it("should send build prompt message when handleBuildPlanClick is called", () => {
+  it("should send build prompt message when handleBuildPlanClick is called", async () => {
     // Arrange
     const { result } = renderHook(() => useHandleBuildPlanClick());
     const expectedPrompt =
       "Execute the plan based on the .agents_tmp/PLAN.md file.";
 
     // Act
-    act(() => {
-      result.current.handleBuildPlanClick();
+    await act(async () => {
+      await result.current.handleBuildPlanClick();
     });
 
     // Assert
@@ -107,7 +107,7 @@ describe("useHandleBuildPlanClick", () => {
     );
   });
 
-  it("should enqueue a pending user message when handleBuildPlanClick is called", () => {
+  it("should enqueue a pending user message when handleBuildPlanClick is called", async () => {
     // Arrange
     useOptimisticUserMessageStore.getState().clearPendingMessages();
     const { result } = renderHook(() => useHandleBuildPlanClick());
@@ -115,8 +115,8 @@ describe("useHandleBuildPlanClick", () => {
       "Execute the plan based on the .agents_tmp/PLAN.md file.";
 
     // Act
-    act(() => {
-      result.current.handleBuildPlanClick();
+    await act(async () => {
+      await result.current.handleBuildPlanClick();
     });
 
     // Assert
@@ -126,7 +126,7 @@ describe("useHandleBuildPlanClick", () => {
     expect(pending[0].status).toBe("sending");
   });
 
-  it("should prevent default and stop propagation when event is provided", () => {
+  it("should prevent default and stop propagation when event is provided", async () => {
     // Arrange
     const { result } = renderHook(() => useHandleBuildPlanClick());
     const mockEvent = {
@@ -135,8 +135,8 @@ describe("useHandleBuildPlanClick", () => {
     } as unknown as React.MouseEvent<HTMLButtonElement>;
 
     // Act
-    act(() => {
-      result.current.handleBuildPlanClick(mockEvent);
+    await act(async () => {
+      await result.current.handleBuildPlanClick(mockEvent);
     });
 
     // Assert
@@ -144,15 +144,15 @@ describe("useHandleBuildPlanClick", () => {
     expect(mockEvent.stopPropagation).toHaveBeenCalledTimes(1);
   });
 
-  it("should handle call without event parameter", () => {
+  it("should handle call without event parameter", async () => {
     // Arrange
     useConversationStore.setState({ conversationMode: "plan" });
     useOptimisticUserMessageStore.getState().clearPendingMessages();
     const { result } = renderHook(() => useHandleBuildPlanClick());
 
     // Act & Assert - should not throw
-    act(() => {
-      result.current.handleBuildPlanClick();
+    await act(async () => {
+      await result.current.handleBuildPlanClick();
     });
 
     // Assert all expected behaviors still occur
@@ -165,7 +165,7 @@ describe("useHandleBuildPlanClick", () => {
     );
   });
 
-  it("should handle keyboard event", () => {
+  it("should handle keyboard event", async () => {
     // Arrange
     useConversationStore.setState({ conversationMode: "plan" });
     const { result } = renderHook(() => useHandleBuildPlanClick());
@@ -175,8 +175,8 @@ describe("useHandleBuildPlanClick", () => {
     } as unknown as KeyboardEvent;
 
     // Act
-    act(() => {
-      result.current.handleBuildPlanClick(mockKeyboardEvent);
+    await act(async () => {
+      await result.current.handleBuildPlanClick(mockKeyboardEvent);
     });
 
     // Assert

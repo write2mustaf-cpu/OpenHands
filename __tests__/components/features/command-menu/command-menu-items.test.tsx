@@ -66,8 +66,11 @@ describe("the command menu settings group", () => {
       "verification-settings",
       "runtime-settings",
       "app-settings",
+      "quotas-settings",
       "secrets-settings",
       "experimental-settings",
+      "telegram-settings",
+      "support-settings",
     ]);
   });
 

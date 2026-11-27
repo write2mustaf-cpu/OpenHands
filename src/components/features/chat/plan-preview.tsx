@@ -39,7 +39,7 @@ export function PlanPreview({
 }: PlanPreviewProps) {
   const { t } = useTranslation("openhands");
   const { navigateToTab } = useSelectConversationTab();
-  const { handleBuildPlanClick } = useHandleBuildPlanClick();
+  const { handleBuildPlanClick, isBuildAvailable } = useHandleBuildPlanClick();
   const { scrollDomToBottom } = useScrollContext();
 
   const handleViewClick = () => {
@@ -120,10 +120,10 @@ export function PlanPreview({
         <button
           type="button"
           onClick={handleBuildClick}
-          disabled={isBuildDisabled}
+          disabled={isBuildDisabled || !isBuildAvailable}
           className={cn(
             "bg-contrast flex items-center justify-center h-6.5 px-2 rounded-sm w-23.25 transition-opacity",
-            isBuildDisabled
+            isBuildDisabled || !isBuildAvailable
               ? "opacity-50 cursor-not-allowed"
               : "hover:opacity-90 cursor-pointer",
           )}

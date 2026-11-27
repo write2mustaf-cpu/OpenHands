@@ -17,6 +17,7 @@ import { BackNavButton } from "#/components/shared/buttons/back-nav-button";
 import { ErrorAlert } from "#/components/shared/error-alert";
 import { ConfirmationModal } from "#/components/shared/modals/confirmation-modal";
 import { useActiveBackendContext } from "#/contexts/active-backend-context";
+import { matchesSearchText } from "#/utils/search-normalization";
 import { MARS_QUERY_KEYS } from "#/hooks/query/query-keys";
 import {
   useMarsAgents,
@@ -66,7 +67,7 @@ interface ManagedAgentsViewProps {
 }
 
 function matchesQuery(text: string | null | undefined, query: string) {
-  return (text ?? "").toLowerCase().includes(query);
+  return matchesSearchText(text ?? "", query);
 }
 
 /**

@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { SecretsService } from "#/api/secrets-service";
 import { CustomSecretWithoutValue } from "#/api/secrets-service.types";
 import { useActiveBackend } from "#/contexts/active-backend-context";
+import { matchesSearchText } from "#/utils/search-normalization";
 
 interface UseSearchSecretsOptions {
   nameContains?: string;
@@ -30,9 +31,8 @@ export const useSearchSecrets = (options: UseSearchSecretsOptions = {}) => {
   const filteredSecrets = useMemo(() => {
     if (!query.data) return [];
     if (!nameContains) return query.data;
-    const lowerFilter = nameContains.toLowerCase();
     return query.data.filter((secret) =>
-      secret.name.toLowerCase().includes(lowerFilter),
+      matchesSearchText(secret.name, nameContains),
     );
   }, [query.data, nameContains]);
 

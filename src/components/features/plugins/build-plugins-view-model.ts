@@ -4,6 +4,7 @@ import type {
   PluginBundledSkill,
 } from "#/api/plugins-service";
 import type { InstalledPluginInfo } from "#/api/plugins-management-service";
+import { matchesSearchText } from "#/utils/search-normalization";
 
 export type PluginStatusFilter = "all" | "installed" | "available" | "local";
 
@@ -134,8 +135,7 @@ export function matchesPluginSearch(
   plugin: PluginViewModel,
   query: string,
 ): boolean {
-  const trimmed = query.trim().toLowerCase();
-  if (!trimmed) return true;
+  if (!query.trim()) return true;
   const haystacks = [
     plugin.name,
     plugin.description ?? "",
@@ -143,7 +143,7 @@ export function matchesPluginSearch(
     plugin.repoPath ?? "",
     plugin.ref ?? "",
   ];
-  return haystacks.some((value) => value.toLowerCase().includes(trimmed));
+  return matchesSearchText(haystacks, query);
 }
 
 /** True when the plugin matches the install-state filter. */

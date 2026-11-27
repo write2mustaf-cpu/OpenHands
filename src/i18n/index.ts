@@ -33,6 +33,25 @@ export const AvailableLanguages = [
 
 const initializationPromises = new WeakMap<I18nInstance, Promise<unknown>>();
 
+const SUPPORTED_LANGUAGE_CODES = new Set<string>(
+  AvailableLanguages.map((language) => language.value),
+);
+
+/**
+ * Android WebView often reports a regional tag such as `ar-EG` or `en-GB`.
+ * The app ships base files (`ar`, `en`), and `nonExplicitSupportedLngs` is
+ * off, so normalize the detected tag before i18next resolves it.
+ */
+export function normalizeDetectedLanguage(language: string): string {
+  const lower = language.trim().toLowerCase();
+  if (SUPPORTED_LANGUAGE_CODES.has(lower)) return lower;
+  if (lower.startsWith("zh-tw") || lower.startsWith("zh-hk")) return "zh-TW";
+  if (lower.startsWith("zh")) return "zh-CN";
+  if (lower.startsWith("ko")) return "ko-KR";
+  const base = lower.split("-")[0];
+  return SUPPORTED_LANGUAGE_CODES.has(base) ? base : "en";
+}
+
 const initializeI18n = (instance: I18nInstance) => {
   if (!initializationPromises.has(instance)) {
     const initPromise = instance
@@ -42,6 +61,9 @@ const initializeI18n = (instance: I18nInstance) => {
       .init({
         fallbackLng: "en",
         debug: import.meta.env.NODE_ENV === "development",
+        detection: {
+          convertDetectedLanguage: normalizeDetectedLanguage,
+        },
         supportedLngs: AvailableLanguages.map((lang) => lang.value),
         nonExplicitSupportedLngs: false,
         ns: [OPENHANDS_I18N_NAMESPACE],

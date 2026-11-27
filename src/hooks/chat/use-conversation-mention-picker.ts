@@ -8,6 +8,7 @@ import {
   CONVERSATION_MENTIONS_FEATURE_KEY,
   conversationMention,
 } from "#/components/features/markdown/conversation-mention";
+import { matchesSearchText } from "#/utils/search-normalization";
 
 export interface ConversationMentionItem {
   id: string;
@@ -60,17 +61,13 @@ export const useConversationMentionPicker = (
   const rangeRef = useRef<{ start: number; end: number } | null>(null);
 
   const items = useMemo<ConversationMentionItem[]>(() => {
-    const words = filterText.toLowerCase().split(/\s+/).filter(Boolean);
     return (data?.items ?? [])
       .filter(
         (c) =>
           !c.broken_reason &&
           (!conversationId || !sameId(c.id, conversationId)),
       )
-      .filter((c) => {
-        const title = (c.title ?? "").toLowerCase();
-        return words.every((word) => title.includes(word));
-      })
+      .filter((c) => matchesSearchText(c.title ?? "", filterText))
       .slice(0, MAX_ITEMS)
       .map((c) => ({ id: c.id, title: c.title }));
   }, [data, filterText, conversationId]);

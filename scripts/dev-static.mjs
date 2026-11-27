@@ -72,6 +72,7 @@ import {
   getLocalServiceRoutes,
   getNoReferrerPrefixArgs,
   getVSCodeAdvertiseArgs,
+  startTelegramBot,
 } from "./dev-with-automation.mjs";
 import { applySessionKeyPolicy, bindHostArgs } from "./bind-host.mjs";
 
@@ -328,6 +329,7 @@ function buildLocalServiceRouteArgs(config) {
       ...config,
       launchAgentServer: true,
       launchAutomation: true,
+      launchTelegram: true,
     }),
   );
 }
@@ -683,6 +685,14 @@ async function main() {
   await waitForService(
     "agent-server",
     `${getAgentServerBaseUrl(config)}/server_info`,
+  );
+
+  const telegramProc = startTelegramBot(config);
+  void waitForService(
+    "telegram",
+    `http://127.0.0.1:${config.telegramPort}/health`,
+    15_000,
+    telegramProc,
   );
 
   startAutomationBackend(config);

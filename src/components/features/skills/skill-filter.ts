@@ -12,6 +12,7 @@ import {
   type SkillScope,
 } from "#/utils/skill-scope";
 import { isRecommendedSkill } from "#/utils/skill-enablement";
+import { matchesSearchText } from "#/utils/search-normalization";
 import { getSkillCardDescription } from "./get-skill-card-description";
 
 export const SKILL_FILTER_QUERY_PARAM = "q";
@@ -244,8 +245,7 @@ export function toSkillFilterSearchParams(
 }
 
 function matchesQuery(skill: SkillInfo, query: string): boolean {
-  const trimmed = query.trim();
-  if (!trimmed) return true;
+  if (!query.trim()) return true;
 
   const haystacks = [
     skill.name,
@@ -258,8 +258,7 @@ function matchesQuery(skill: SkillInfo, query: string): boolean {
     ...(skill.allowed_tools ?? []),
   ];
 
-  const lowered = trimmed.toLowerCase();
-  return haystacks.some((value) => value.toLowerCase().includes(lowered));
+  return matchesSearchText(haystacks, query);
 }
 
 /**

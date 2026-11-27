@@ -52,6 +52,7 @@ const mockHandleBuildPlanClick = vi.fn();
 vi.mock("#/hooks/use-handle-build-plan-click", () => ({
   useHandleBuildPlanClick: () => ({
     handleBuildPlanClick: mockHandleBuildPlanClick,
+    isBuildAvailable: true,
   }),
 }));
 

@@ -10,6 +10,14 @@ import {
   getStoredConversationMetadata,
   removeStoredConversationMetadata,
 } from "#/api/conversation-metadata-store";
+import {
+  QUOTA_LIMITS,
+  commitQuota,
+  initializeQuotaStore,
+  reserveQuota,
+  resetQuotaStoreForTests,
+  setQuotaEnforcementForTests,
+} from "#/services/quota-service";
 
 const mockNavigate = vi.fn();
 
@@ -113,6 +121,9 @@ describe("useNewConversationCommand", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     removeStoredConversationMetadata("new-conv-999");
+    setQuotaEnforcementForTests(false);
+    window.localStorage.clear();
+    resetQuotaStoreForTests();
   });
 
   const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -135,6 +146,29 @@ describe("useNewConversationCommand", () => {
       expect(createSpy).toHaveBeenCalled();
       expect(mockNavigate).toHaveBeenCalledWith("/conversations/new-conv-999");
     });
+  });
+
+  it("blocks /new when the daily creation budget is exhausted", async () => {
+    setQuotaEnforcementForTests(true);
+    window.localStorage.clear();
+    resetQuotaStoreForTests();
+    await initializeQuotaStore();
+    for (let index = 0; index < QUOTA_LIMITS.create; index += 1) {
+      const id = `create-${index}`;
+      await reserveQuota("create", id);
+      await commitQuota("create", id);
+    }
+    const createSpy = vi.spyOn(
+      AgentServerConversationService,
+      "createConversation",
+    );
+
+    const { result } = renderHook(() => useNewConversationCommand(), {
+      wrapper,
+    });
+
+    await expect(result.current.mutateAsync()).rejects.toThrow();
+    expect(createSpy).not.toHaveBeenCalled();
   });
 
   it("throws when the start task ends in ERROR", async () => {

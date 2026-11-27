@@ -14,6 +14,7 @@ import { useCommandMenuStore } from "#/stores/command-menu-store";
 import { useSidebarStore } from "#/stores/sidebar-store";
 import { cn } from "#/utils/utils";
 import { buildAgentCanvasPath } from "#/utils/base-path";
+import { matchesSearchText } from "#/utils/search-normalization";
 import {
   COMMAND_MENU_GROUP_LABELS,
   COMMAND_MENU_GROUP_ORDER,
@@ -47,21 +48,13 @@ function matchesQuery({
   query: string;
   translate: (key: I18nKey) => string;
 }) {
-  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-
-  if (terms.length === 0) {
-    return true;
-  }
-
   const searchableText = [
     commandMenuItemCopy(item.title, item.titleKey, translate),
     commandMenuItemCopy(item.description, item.descriptionKey, translate),
     commandMenuItemCopy(item.keywords, item.keywordsKey, translate),
-  ]
-    .join(" ")
-    .toLocaleLowerCase();
+  ].join(" ");
 
-  return terms.every((term) => searchableText.includes(term));
+  return matchesSearchText(searchableText, query);
 }
 
 export function CommandMenu() {

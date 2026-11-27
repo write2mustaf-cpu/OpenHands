@@ -100,7 +100,7 @@ describe("LLM profile creation with the real embedded form", () => {
     // Act: create a profile, keeping its displayed temperature unchanged.
     await user.click(await screen.findByTestId("add-llm-profile"));
     await user.click(await screen.findByTestId("sdk-section-all-toggle"));
-    expect(screen.getByTestId("sdk-settings-llm.temperature")).toHaveValue(0.4);
+    expect(screen.getByTestId("ai-tuning-temperature")).toHaveValue("0.4");
     expect(screen.getByTestId("llm-api-key-input")).toHaveValue("");
     expect(screen.getByTestId("base-url-input")).toHaveValue("");
     expect(

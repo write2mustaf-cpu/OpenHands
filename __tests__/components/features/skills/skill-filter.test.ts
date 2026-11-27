@@ -156,6 +156,21 @@ describe("applySkillFilters", () => {
     ).toEqual(["deno"]);
   });
 
+  it("matches Arabic descriptions regardless of diacritics and alef form", () => {
+    const arabicSkills = [
+      buildSkill({ name: "arabic-skill", description: "إنشاء التقارير" }),
+      buildSkill({ name: "other-skill", description: "unrelated" }),
+    ];
+
+    expect(
+      applySkillFilters(
+        arabicSkills,
+        isEnabled,
+        stateWith({ query: "انشاء التقارير" }),
+      ).map((s) => s.name),
+    ).toEqual(["arabic-skill"]);
+  });
+
   it("returns everything when no facet is selected", () => {
     expect(
       applySkillFilters(skills, isEnabled, EMPTY_SKILL_FILTER_STATE),

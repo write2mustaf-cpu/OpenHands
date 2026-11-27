@@ -8,9 +8,12 @@ import {
   KeyRound,
   ListTodo,
   FlaskConical,
+  Gauge,
+  Heart,
   PanelsTopLeft,
   Route,
   Search,
+  Send,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -44,8 +47,11 @@ export const COMMAND_MENU_ROUTE = {
   verificationSettings: "/settings/verification",
   runtimeSettings: "/settings/runtime",
   appSettings: "/settings/app",
+  quotasSettings: "/settings/quotas",
   secretsSettings: "/settings/secrets",
   experimentalSettings: "/settings/experimental",
+  telegramSettings: "/settings/telegram",
+  supportSettings: "/settings/support",
 } as const;
 
 export type CommandMenuGroupId = "navigation" | "settings" | "actions";
@@ -63,8 +69,11 @@ export type CommandMenuItemId =
   | "verification-settings"
   | "runtime-settings"
   | "app-settings"
+  | "quotas-settings"
   | "secrets-settings"
   | "experimental-settings"
+  | "telegram-settings"
+  | "support-settings"
   | "toggle-sidebar";
 
 export interface CommandMenuItemDefinition {
@@ -262,6 +271,14 @@ export const createCommandMenuItems = ({
       to: COMMAND_MENU_ROUTE.appSettings,
     },
     {
+      id: "quotas-settings",
+      group: "settings",
+      titleKey: I18nKey.SETTINGS$NAV_QUOTAS,
+      descriptionKey: I18nKey.SETTINGS$PAGE_QUOTAS_SUBLINE,
+      icon: <Gauge size={ICON_SIZE} />,
+      to: COMMAND_MENU_ROUTE.quotasSettings,
+    },
+    {
       id: "secrets-settings",
       group: "settings",
       titleKey: I18nKey.COMMAND_MENU$SECRETS_SETTINGS_TITLE,
@@ -279,6 +296,22 @@ export const createCommandMenuItems = ({
       icon: <FlaskConical size={ICON_SIZE} />,
       to: COMMAND_MENU_ROUTE.experimentalSettings,
     },
+    {
+      id: "telegram-settings",
+      group: "settings",
+      titleKey: I18nKey.SETTINGS$NAV_TELEGRAM,
+      descriptionKey: I18nKey.SETTINGS$PAGE_TELEGRAM_SUBLINE,
+      icon: <Send size={ICON_SIZE} />,
+      to: COMMAND_MENU_ROUTE.telegramSettings,
+    },
+    {
+      id: "support-settings",
+      group: "settings",
+      titleKey: I18nKey.SETTINGS$NAV_SUPPORT,
+      descriptionKey: I18nKey.SETTINGS$PAGE_SUPPORT_SUBLINE,
+      icon: <Heart size={ICON_SIZE} />,
+      to: COMMAND_MENU_ROUTE.supportSettings,
+    },
     ...(includeDesktopSidebarToggle ? [desktopSidebarToggleItem] : []),
   ];
 
@@ -291,8 +324,9 @@ export const createCommandMenuItems = ({
   return items.filter(
     (item) =>
       (isCloud || item.to !== COMMAND_MENU_ROUTE.condenserSettings) &&
-      // Experimental features live on a local agent server.
+      // Experimental features and the Telegram sidecar live on a local stack.
       (!isCloud || item.to !== COMMAND_MENU_ROUTE.experimentalSettings) &&
+      (!isCloud || item.to !== COMMAND_MENU_ROUTE.telegramSettings) &&
       (!isLockedToCloud ||
         item.group !== "settings" ||
         item.to === COMMAND_MENU_ROUTE.settings ||

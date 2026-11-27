@@ -438,10 +438,18 @@ export function buildSdkSettingsPayload(
   return payload as SdkSettingsPayload;
 }
 
+/**
+ * LLM sampling parameters rendered by the dedicated AI tuning panel instead of
+ * the generic field grid. They stay visible in every view tier so saving from
+ * the Basic or Advanced tab cannot reset a tuned value to its schema default.
+ */
+export const AI_TUNING_KEYS = new Set(["llm.temperature", "llm.top_p"]);
+
 function isFieldVisibleInView(
   field: SettingsFieldSchema,
   view: SettingsView,
 ): boolean {
+  if (AI_TUNING_KEYS.has(field.key)) return true;
   return VIEW_PROMINENCES[view].has(field.prominence);
 }
 

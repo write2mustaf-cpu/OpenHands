@@ -44,6 +44,32 @@ For a static frontend build (better for slow networks, remote access, tunnels):
 npm run dev:static
 ```
 
+## Telegram bot sidecar
+
+Both local launchers (`npm run dev` and `npm run dev:static`) start a
+loopback-only Telegram sidecar on port `18002` (override with
+`OH_CANVAS_SAFE_TELEGRAM_PORT`). The stack ingress forwards
+`/api/telegram/*` to it, so the Canvas settings page can configure the bot
+without a second port or origin.
+
+Open **Settings → Telegram Bot**, paste a token from
+[@BotFather](https://t.me/BotFather), and save. The sidecar validates the
+token with `getMe` before storing it, encrypts it with AES-256-GCM in the local
+state directory, and only exposes `hasToken` to the browser. It long-polls
+Telegram for authorized users, creates Agent Server conversations in their own
+workspaces, streams task progress back to the chat, and returns generated files
+(while skipping `.env`, keys, credentials, and build directories).
+
+Access control, runtime limits, pairing codes, task history, cancellation,
+retry, broadcast, and activity logs live on the same settings page. The bot is
+local-only; Cloud backends hide the page and the command-menu entry.
+
+The sidecar integration test runs under the Node Vitest project:
+
+```sh
+npx vitest run scripts/telegram/telegram-bot.test.mjs --project node
+```
+
 The published `agent-canvas` binary also supports partial-stack modes when you want to run the frontend and backend processes separately:
 
 ```sh
