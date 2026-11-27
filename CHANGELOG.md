@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.47.0] - 2026-11-27
+
+### Added
+
+- iPhone and iPad app project built with Capacitor, including a shared Xcode
+  scheme, app icon, dark launch screen, and local-network access for an Agent
+  Server.
+- Unsigned IPA CI workflow for macOS runners, with the IPA published as a
+  release asset for sideloading.
+- iOS build, sideload, and local-server documentation in `README.ios.md`.
+
 ## [1.46.17] - 2026-11-27
 
 ### Added

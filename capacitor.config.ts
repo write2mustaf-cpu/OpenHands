@@ -16,6 +16,12 @@ const config: CapacitorConfig = {
     adjustMarginsForEdgeToEdge: "auto",
     zoomEnabled: false,
   },
+  ios: {
+    backgroundColor: "#0b0e14",
+    contentInset: "always",
+    scheme: "OpenHands",
+    limitsNavigationsToAppBoundDomains: false,
+  },
   server: {
     androidScheme: "https",
     cleartext: true,
