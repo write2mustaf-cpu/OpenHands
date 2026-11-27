@@ -5,10 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.46.17] - 2026-11-27
 
 ### Added
 
+- Windows x64 desktop distribution with a native NSIS installer and portable
+  ZIP, including bundled Node.js and uv runtimes.
 - Restore individual or all overwritten files from their recorded fusion backups.
 - Surface unresolved Git conflict files in the repository fusion Git panel.
 
@@ -92,6 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - TypeScript type declarations
 - GitHub Actions workflow for automated npm publishing (OIDC trusted publishing)
 
-[Unreleased]: https://github.com/write2mustaf-cpu/OpenHands/compare/v1.46.16...HEAD
+[Unreleased]: https://github.com/write2mustaf-cpu/OpenHands/compare/v1.46.17...HEAD
+[1.46.17]: https://github.com/write2mustaf-cpu/OpenHands/releases/tag/v1.46.17
 [1.46.16]: https://github.com/write2mustaf-cpu/OpenHands/releases/tag/v1.46.16
 [1.0.0-alpha.2]: https://github.com/OpenHands/agent-canvas/releases/tag/v1.0.0-alpha.2

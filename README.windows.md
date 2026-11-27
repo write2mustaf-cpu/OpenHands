@@ -1,8 +1,23 @@
 # Windows quickstart (PowerShell)
 
-This doc contains **Windows-specific** command syntax for running Agent Canvas with the **Docker sandbox**.
+This doc covers the **Windows desktop app** and **Windows-specific** command syntax for running Agent Canvas with the **Docker sandbox**.
 
 For the main install options and overall context, see [README.md](./README.md).
+
+## Option 1: Windows Desktop App
+
+Download the Windows x64 desktop build from the
+[latest release](https://github.com/write2mustaf-cpu/OpenHands/releases/latest):
+
+- `OpenHands-Agent-Canvas-Setup-<version>.exe` — NSIS installer with Start menu
+  and desktop shortcuts.
+- `OpenHands-Agent-Canvas-<version>-portable.exe` — single-file portable build
+  that does not require installation.
+
+Windows 10 or later on x64 is required. The desktop build bundles its own Node.js
+and uv runtimes, so a separate Node.js installation is not needed to start the
+app. No code-signing certificate is configured for this fork; Windows SmartScreen
+may show an unrecognized-app warning.
 
 ## Option 2: With a Docker Sandbox (Windows)
 
@@ -16,7 +31,7 @@ For the main install options and overall context, see [README.md](./README.md).
 > no Linux `chmod` commands are needed for this PowerShell quickstart.
 
 ```powershell
-docker pull ghcr.io/openhands/agent-canvas:1.46.16 # x-release-please-version
+docker pull ghcr.io/openhands/agent-canvas:1.46.17 # x-release-please-version
 
 $env:PROJECTS_PATH = Join-Path $HOME "projects"  # directory containing your project folders
 New-Item -ItemType Directory -Force -Path $env:PROJECTS_PATH, (Join-Path $env:USERPROFILE ".openhands") | Out-Null
@@ -26,7 +41,7 @@ docker run -it --rm `
   -e AGENT_CANVAS_ALLOW_LAN_SESSION_KEY=true `
   -v "$($env:USERPROFILE)\.openhands:/home/openhands/.openhands" `
   -v "$($env:PROJECTS_PATH):/projects" `
-  ghcr.io/openhands/agent-canvas:1.46.16 # x-release-please-version
+  ghcr.io/openhands/agent-canvas:1.46.17 # x-release-please-version
 ```
 
 Open [http://localhost:8000/canvas](http://localhost:8000/canvas) in your browser.
