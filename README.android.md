@@ -52,6 +52,27 @@ cd android
 The debug APK is signed with the Android debug key and is not suitable for
 public distribution.
 
+## Native bridge and Python project intelligence
+
+The Android app includes a Kotlin Capacitor bridge (`AgentCanvasNative`) used
+by **Settings → Native & Python**. It exposes read-only device and network
+details, text/file sharing through Android's chooser, a safe http/https link
+opener, app settings, and a keep-screen-on toggle. The plugin is registered in
+`MainActivity` and only accepts app-private files for sharing.
+
+The same settings page can connect to the optional Python project service. It
+is a dependency-free, read-only HTTP service that indexes languages, manifests,
+stack, Git status, and search results without sending project contents to an
+LLM. Start it on the machine that holds the workspace:
+
+```bash
+npm run service:python
+```
+
+Then enter `http://127.0.0.1:8765` (or the computer's LAN address from a phone)
+and the workspace path. See [`python/README.md`](./python/README.md) for
+authentication, allowed roots, and the API.
+
 ## Local Agent Server
 
 The WebView origin is `https://localhost`; cleartext HTTP and mixed content are

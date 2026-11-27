@@ -35,6 +35,7 @@ export default [
       route("verification", "routes/verification-settings.tsx"),
       route("runtime", "routes/runtime-settings.tsx"),
       route("app", "routes/app-settings.tsx"),
+      route("native", "routes/native-settings.tsx"),
       route("quotas", "routes/quotas-settings.tsx"),
       route("experimental", "routes/experimental-settings.tsx"),
       route("secrets", "routes/secrets-settings.tsx"),

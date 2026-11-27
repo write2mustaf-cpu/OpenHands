@@ -8,6 +8,7 @@ import {
   Route as RouteIcon,
   Send,
   Shield,
+  Smartphone,
 } from "lucide-react";
 import KeyIcon from "#/icons/key.svg?react";
 import MemoryIcon from "#/icons/memory_icon.svg?react";
@@ -78,6 +79,12 @@ export const OSS_NAV_ITEMS: SettingsNavItem[] = [
     to: "/settings/app",
     text: "SETTINGS$NAV_APPLICATION",
     subtitle: "SETTINGS$PAGE_APPLICATION_SUBLINE",
+  },
+  {
+    icon: <Smartphone className="size-4" strokeWidth={2} aria-hidden />,
+    to: "/settings/native",
+    text: "SETTINGS$NAV_NATIVE",
+    subtitle: "SETTINGS$PAGE_NATIVE_SUBLINE",
   },
   {
     icon: <Gauge className="size-4" strokeWidth={2} aria-hidden />,
