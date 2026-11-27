@@ -353,6 +353,69 @@ describe("RepositoryFusionEngine", () => {
     ).toContain("return 1");
   });
 
+  it("restores an overwritten file from its recorded backup", async () => {
+    const { run } = createRunner();
+    const fileClient = createFileClient();
+    const engine = new RepositoryFusionEngine(
+      run,
+      fileClient,
+      "workspace/project",
+    );
+    const analysis = await engine.analyze({
+      baseUrl: "https://github.com/example/base.git",
+      sourceUrl: "https://github.com/example/source.git",
+    });
+    fileClient.files.set(
+      `${analysis.baseDir}/src/feature/index.ts`,
+      "export function run() { return 0; }\n",
+    );
+    fileClient.files.set(
+      `${analysis.sourceDir}/src/feature/index.ts`,
+      "export function run() { return 1; }\n",
+    );
+
+    const result = await engine.apply({
+      analysis,
+      baseUrl: "https://github.com/example/base.git",
+      sourceUrl: "https://github.com/example/source.git",
+      features: analysis.features,
+      options: {
+        overwriteExisting: false,
+        overwriteFiles: ["src/feature/index.ts"],
+        mergeDependencies: false,
+        overwriteDependencyVersions: false,
+        verifyBuild: false,
+      },
+    });
+
+    expect(result.backupFiles).toEqual({
+      "src/feature/index.ts": `.openhands/fusion/${analysis.session}/backup/src/feature/index.ts`,
+    });
+    await engine.restoreBackups(analysis, result.backupFiles);
+    expect(
+      fileClient.files.get(`${analysis.baseDir}/src/feature/index.ts`),
+    ).toContain("return 0");
+  });
+
+  it("rejects a backup path outside the fusion session", async () => {
+    const { run } = createRunner();
+    const engine = new RepositoryFusionEngine(
+      run,
+      createFileClient(),
+      "workspace/project",
+    );
+    const analysis = await engine.analyze({
+      baseUrl: "https://github.com/example/base.git",
+      sourceUrl: "https://github.com/example/source.git",
+    });
+
+    await expect(
+      engine.restoreBackups(analysis, {
+        "src/feature/index.ts": "/tmp/secret",
+      }),
+    ).rejects.toThrow("Invalid backup path");
+  });
+
   it("collects branches, upstream state, and the working diff", async () => {
     const { run, commands } = createRunner();
     const engine = new RepositoryFusionEngine(
@@ -375,6 +438,10 @@ describe("RepositoryFusionEngine", () => {
     expect(
       commands.some((command) => command.includes("diff --no-color")),
     ).toBe(true);
+    expect(
+      commands.some((command) => command.includes("--diff-filter=U")),
+    ).toBe(true);
+    expect(state.conflictFiles).toEqual([]);
   });
 
   it("restores the base checkout on demand", async () => {

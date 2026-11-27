@@ -88,6 +88,8 @@ export interface FusionApplyResult {
   applied: string[];
   skipped: string[];
   backups: string[];
+  /** Relative file path -> backup path created before overwriting it. */
+  backupFiles: Record<string, string>;
   dependenciesAdded: Record<string, string>;
   dependencyConflicts: Array<{
     name: string;
@@ -122,6 +124,7 @@ export interface FusionGitState {
   branches: string;
   aheadBehind: string;
   diff: string;
+  conflictFiles: string[];
 }
 
 export interface FusionRunCommand {

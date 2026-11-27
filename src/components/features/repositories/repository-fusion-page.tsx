@@ -532,6 +532,19 @@ export default function RepositoryFusionPage() {
     [excludedFiles, selectedFeatures],
   );
 
+  const branchSuggestions = useMemo(() => {
+    if (!gitState?.branches) return [];
+    const seen = new Set<string>();
+    for (const line of gitState.branches.split(/\r?\n/)) {
+      const name = line
+        .replace(/^\*\s*/, "")
+        .trim()
+        .replace(/^remotes\/[^/]+\//, "");
+      if (name && name !== "HEAD" && !name.includes("->")) seen.add(name);
+    }
+    return [...seen].sort();
+  }, [gitState]);
+
   const visibleFeatures = useMemo(() => {
     if (!analysis) return [];
     const query = search.trim().toLowerCase();
@@ -696,6 +709,43 @@ export default function RepositoryFusionPage() {
       setGitOutput(copy.reportExported);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : copy.error);
+    }
+  };
+
+  const handleRestoreBackups = async (files: Record<string, string>) => {
+    if (!analysis || Object.keys(files).length === 0) return;
+    const allBackups = result?.backupFiles ?? {};
+    const confirmation =
+      Object.keys(files).length === Object.keys(allBackups).length &&
+      Object.keys(files).length > 1
+        ? copy.confirmRestoreAllBackups
+        : copy.confirmRestoreBackup;
+    if (!window.confirm(confirmation)) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const restored = await engine.restoreBackups(analysis, files);
+      const restoredSet = new Set(restored);
+      const restoredBackups = new Set(Object.values(files));
+      setResult((previous) => {
+        if (!previous) return previous;
+        const backupFiles = { ...previous.backupFiles };
+        for (const file of restoredSet) delete backupFiles[file];
+        return {
+          ...previous,
+          backupFiles,
+          backups: previous.backups.filter(
+            (backup) => !restoredBackups.has(backup),
+          ),
+          applied: previous.applied.filter((file) => !restoredSet.has(file)),
+        };
+      });
+      setGitOutput(`${copy.backupsRestored}\n${restored.join("\n")}`.trim());
+      await refreshGit();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : copy.error);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -1182,6 +1232,51 @@ export default function RepositoryFusionPage() {
                   >
                     {result.diffStat}
                   </pre>
+                  {Object.keys(result.backupFiles).length > 0 ? (
+                    <div className="rounded-xl border border-border bg-base-secondary/40 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="font-medium text-contrast">
+                          {copy.backups}
+                        </p>
+                        <BrandButton
+                          type="button"
+                          variant="tertiary"
+                          isDisabled={busy}
+                          onClick={() =>
+                            void handleRestoreBackups(result.backupFiles)
+                          }
+                        >
+                          {copy.restoreAllBackups}
+                        </BrandButton>
+                      </div>
+                      <ul className="mt-2 space-y-2">
+                        {Object.entries(result.backupFiles).map(
+                          ([file, backup]) => (
+                            <li
+                              key={file}
+                              className="flex flex-wrap items-center justify-between gap-2 text-xs"
+                            >
+                              <span className="break-all font-mono text-muted">
+                                {file}
+                              </span>
+                              <BrandButton
+                                type="button"
+                                variant="tertiary"
+                                isDisabled={busy}
+                                onClick={() =>
+                                  void handleRestoreBackups({
+                                    [file]: backup,
+                                  })
+                                }
+                              >
+                                {copy.restoreBackup}
+                              </BrandButton>
+                            </li>
+                          ),
+                        )}
+                      </ul>
+                    </div>
+                  ) : null}
                   <BrandButton
                     type="button"
                     variant="tertiary"
@@ -1229,6 +1324,20 @@ export default function RepositoryFusionPage() {
                         {gitState.aheadBehind || "—"}
                       </span>
                     </p>
+                    {gitState.conflictFiles.length > 0 ? (
+                      <div className="col-span-full rounded-lg border border-feedback-warning/40 bg-feedback-warning/10 p-2 text-feedback-warning">
+                        <p className="font-medium">
+                          {copy.conflictFiles}: {gitState.conflictFiles.length}
+                        </p>
+                        <ul className="mt-1 space-y-1 font-mono text-2xs">
+                          {gitState.conflictFiles.map((file) => (
+                            <li key={file} className="break-all">
+                              {file}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
                     <pre
                       className="col-span-full max-h-32 overflow-auto rounded-lg bg-base-secondary p-2 font-mono text-2xs"
                       dir="ltr"
@@ -1343,7 +1452,13 @@ export default function RepositoryFusionPage() {
                     placeholder={copy.branchName}
                     disabled={busy}
                     dir="ltr"
+                    list="fusion-branch-suggestions"
                   />
+                  <datalist id="fusion-branch-suggestions">
+                    {branchSuggestions.map((branch) => (
+                      <option key={branch} value={branch} />
+                    ))}
+                  </datalist>
                   <BrandButton
                     type="button"
                     variant="secondary"

@@ -53,6 +53,11 @@ export interface RepositoryFusionCopy {
   applied: string;
   skipped: string;
   backups: string;
+  restoreBackup: string;
+  restoreAllBackups: string;
+  confirmRestoreBackup: string;
+  confirmRestoreAllBackups: string;
+  backupsRestored: string;
   dependenciesAdded: string;
   verification: string;
   install: string;
@@ -154,6 +159,13 @@ const en: RepositoryFusionCopy = {
   applied: "Applied files",
   skipped: "Skipped files",
   backups: "Backups",
+  restoreBackup: "Restore",
+  restoreAllBackups: "Restore all backups",
+  confirmRestoreBackup:
+    "Restore this file from its backup? Current changes to this file will be lost.",
+  confirmRestoreAllBackups:
+    "Restore all overwritten files from their backups? Current changes to those files will be lost.",
+  backupsRestored: "Backups restored:",
   dependenciesAdded: "Dependencies added",
   verification: "Verification",
   install: "Install",
@@ -258,6 +270,13 @@ const ar: RepositoryFusionCopy = {
   applied: "الملفات المطبقة",
   skipped: "الملفات المتخطاة",
   backups: "النسخ الاحتياطية",
+  restoreBackup: "استعادة",
+  restoreAllBackups: "استعادة كل النسخ الاحتياطية",
+  confirmRestoreBackup:
+    "استعادة هذا الملف من نسخته الاحتياطية؟ ستُفقد التغييرات الحالية على هذا الملف.",
+  confirmRestoreAllBackups:
+    "استعادة كل الملفات المستبدلة من نسخها الاحتياطية؟ ستُفقد التغييرات الحالية على تلك الملفات.",
+  backupsRestored: "تمت استعادة النسخ الاحتياطية:",
   dependenciesAdded: "الاعتماديات المضافة",
   verification: "التحقق",
   install: "التثبيت",

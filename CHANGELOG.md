@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Restore individual or all overwritten files from their recorded fusion backups.
+- Surface unresolved Git conflict files in the repository fusion Git panel.
+
+### Improved
+
+- Suggest existing local and remote branches while creating, checking out, or
+  merging a branch.
+- Record the exact backup path for every overwritten file so a restore is
+  deterministic and scoped to the current fusion session.
+
 ## [1.46.16] - 2026-11-27
 
 ### Added

@@ -224,6 +224,7 @@ export class RepositoryFusionEngine {
     const applied: string[] = [];
     const skipped: string[] = [];
     const backups: string[] = [];
+    const backupFiles: Record<string, string> = {};
     const backupRoot = `.openhands/fusion/${analysis.session}/backup`;
     const candidates = [...files.keys()]
       .sort()
@@ -259,7 +260,10 @@ export class RepositoryFusionEngine {
       for (const outcome of outcomes) {
         if (outcome.kind === "applied") {
           applied.push(outcome.relative);
-          if (outcome.backup) backups.push(outcome.backup);
+          if (outcome.backup) {
+            backups.push(outcome.backup);
+            backupFiles[outcome.relative] = outcome.backup;
+          }
         } else {
           skipped.push(outcome.relative);
         }
@@ -349,12 +353,31 @@ export class RepositoryFusionEngine {
       applied,
       skipped,
       backups,
+      backupFiles,
       dependenciesAdded: dependencyResult.added,
       dependencyConflicts: dependencyResult.conflicts,
       verification,
       status: sanitizeCommandOutput(status.stdout || status.stderr),
       diffStat: sanitizeCommandOutput(diffStat.stdout || diffStat.stderr),
     };
+  }
+
+  async restoreBackups(
+    analysis: FusionAnalysis,
+    backupFiles: Record<string, string>,
+  ): Promise<string[]> {
+    const backupRoot = `.openhands/fusion/${analysis.session}/backup`;
+    const entries = Object.entries(backupFiles);
+    if (entries.length === 0) return [];
+    return mapLimit(entries, 6, async ([relative, backup]) => {
+      const safe = safeRelativePath(relative);
+      if (!safe) throw new Error(`Invalid backup target: ${relative}`);
+      if (backup !== `${backupRoot}/${safe}`) {
+        throw new Error(`Invalid backup path for ${safe}`);
+      }
+      await this.copyFile(backup, `${analysis.baseDir}/${safe}`);
+      return safe;
+    });
   }
 
   async discardChanges(analysis: FusionAnalysis): Promise<string> {
@@ -478,6 +501,11 @@ export class RepositoryFusionEngine {
       this.workingDir,
       30,
     );
+    const conflicts = await this.run(
+      `git -C ${shellQuote(cwd)} diff --name-only --diff-filter=U`,
+      this.workingDir,
+      20,
+    );
     return {
       branch: sanitizeCommandOutput(branch.stdout).trim(),
       status: sanitizeCommandOutput(status.stdout || status.stderr).trim(),
@@ -492,6 +520,10 @@ export class RepositoryFusionEngine {
       diff: sanitizeCommandOutput(diff.stdout || diff.stderr)
         .trim()
         .slice(0, 40_000),
+      conflictFiles: sanitizeCommandOutput(conflicts.stdout)
+        .split(/\r?\n/)
+        .map((file) => file.trim())
+        .filter(Boolean),
     };
   }
 
