@@ -78,6 +78,10 @@ agent-canvas --frontend-only  # static frontend + ingress only
 agent-canvas --backend-only   # agent server + automation backend + ingress only
 ```
 
+iPhone and iPad users can sideload the unsigned IPA from the
+[latest release](https://github.com/write2mustaf-cpu/OpenHands/releases/latest);
+see [README.ios.md](./README.ios.md) for build, signing, and local-server notes.
+
 ### Option 2: With a Docker Sandbox
 
 Install Docker Desktop on macOS/Windows, or Docker Engine/Docker Desktop on Linux.
