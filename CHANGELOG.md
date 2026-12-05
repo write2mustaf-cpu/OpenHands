@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- A searchable command menu in the chat composer, opened from the `+` button,
+  that groups file, build, tool, navigation, and settings actions and supports
+  keyboard navigation, `Enter` to run, and `Esc` or outside-click to dismiss.
+- A `/settings` command that lists, reads, changes, resets, undoes, and reviews
+  setting changes, requires `--confirm` for sensitive settings, and keeps a
+  bounded history that survives reloads.
+
+### Improved
+
+- The composer now shows only the command menu and the send button; the model,
+  LLM profile, agent profile, and Git controls live inside the menu, with
+  search across all of them.
+
+### Fixed
+
+- Docker image tags in `README.md` and `README.windows.md` now match the
+  released version, and the documented session-key path works outside the
+  container entrypoint.
+- Refreshed vulnerable transitive dependencies and narrow overrides
+  (`dompurify`, `typed-rest-client.qs`, `brace-expansion@1`), reducing
+  `npm audit` findings from 32 to 17.
+
 ## [1.47.2] - 2026-11-27
 
 ### Added
@@ -125,7 +151,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - TypeScript type declarations
 - GitHub Actions workflow for automated npm publishing (OIDC trusted publishing)
 
-[Unreleased]: https://github.com/write2mustaf-cpu/OpenHands/compare/v1.46.17...HEAD
+[Unreleased]: https://github.com/write2mustaf-cpu/OpenHands/compare/v1.47.2...HEAD
+[1.47.2]: https://github.com/write2mustaf-cpu/OpenHands/releases/tag/v1.47.2
+[1.47.1]: https://github.com/write2mustaf-cpu/OpenHands/releases/tag/v1.47.1
+[1.47.0]: https://github.com/write2mustaf-cpu/OpenHands/releases/tag/v1.47.0
 [1.46.17]: https://github.com/write2mustaf-cpu/OpenHands/releases/tag/v1.46.17
 [1.46.16]: https://github.com/write2mustaf-cpu/OpenHands/releases/tag/v1.46.16
 [1.0.0-alpha.2]: https://github.com/OpenHands/agent-canvas/releases/tag/v1.0.0-alpha.2
