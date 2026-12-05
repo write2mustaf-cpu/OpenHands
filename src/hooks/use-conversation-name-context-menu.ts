@@ -126,26 +126,28 @@ export function useConversationNameContextMenu({
     onContextMenuToggle?.(false);
   };
 
-  const handleShowAgentTools = (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
+  const handleShowAgentTools = (
+    event?: React.MouseEvent<HTMLButtonElement>,
+  ) => {
+    event?.stopPropagation();
     setSystemModalVisible(true);
     onContextMenuToggle?.(false);
   };
 
-  const handleShowSkills = (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
+  const handleShowSkills = (event?: React.MouseEvent<HTMLButtonElement>) => {
+    event?.stopPropagation();
     setSkillsModalVisible(true);
     onContextMenuToggle?.(false);
   };
 
-  const handleShowPlugins = (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
+  const handleShowPlugins = (event?: React.MouseEvent<HTMLButtonElement>) => {
+    event?.stopPropagation();
     setPluginsModalVisible(true);
     onContextMenuToggle?.(false);
   };
 
-  const handleShowHooks = (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
+  const handleShowHooks = (event?: React.MouseEvent<HTMLButtonElement>) => {
+    event?.stopPropagation();
     setHooksModalVisible(true);
     onContextMenuToggle?.(false);
   };

@@ -252,6 +252,7 @@ describe("useSlashCommand", () => {
     expect(result.current.filteredItems.map((item) => item.command)).toEqual([
       "/btw",
       "/model",
+      "/settings",
       "/goal",
       "/plan",
       "/code",
@@ -264,6 +265,7 @@ describe("useSlashCommand", () => {
     expect(result.current.filteredItems.map((item) => item.command)).toEqual([
       "/btw",
       "/model",
+      "/settings",
       "/goal",
       "/plan",
       "/code",
@@ -301,6 +303,7 @@ describe("useSlashCommand", () => {
     expect(result.current.filteredItems.map((item) => item.command)).toEqual([
       "/btw",
       "/model",
+      "/settings",
       "/goal",
       "/plan",
       "/code",
@@ -439,6 +442,7 @@ describe("useSlashCommand", () => {
     expect(result.current.filteredItems.map((item) => item.command)).toEqual([
       "/btw",
       "/model",
+      "/settings",
       "/goal",
       "/plan",
       "/code",
@@ -486,6 +490,7 @@ describe("useSlashCommand", () => {
     expect(result.current.filteredItems.map((item) => item.command)).toEqual([
       "/btw",
       "/model",
+      "/settings",
       "/goal",
       "/plan",
       "/code",
@@ -545,6 +550,7 @@ describe("useSlashCommand", () => {
     expect(result.current.filteredItems.map((item) => item.command)).toEqual([
       "/btw",
       "/model",
+      "/settings",
       "/goal",
       "/plan",
       "/code",
@@ -724,14 +730,14 @@ describe("useSlashCommand", () => {
     const { result } = renderHook(() => useSlashCommand(ref));
     act(() => result.current.updateSlashMenu());
 
-    for (const expected of [1, 2, 3, 4, 0]) {
+    for (const expected of [1, 2, 3, 4, 5, 0]) {
       const event = makeKeyboardEvent("ArrowDown");
       act(() => expect(result.current.handleSlashKeyDown(event)).toBe(true));
       expect(event.preventDefault).toHaveBeenCalledOnce();
       expect(result.current.selectedIndex).toBe(expected);
     }
 
-    for (const expected of [4, 3]) {
+    for (const expected of [5, 4]) {
       const event = makeKeyboardEvent("ArrowUp");
       act(() => expect(result.current.handleSlashKeyDown(event)).toBe(true));
       expect(event.preventDefault).toHaveBeenCalledOnce();

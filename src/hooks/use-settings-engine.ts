@@ -1,0 +1,39 @@
+import { useMemo, useRef } from "react";
+import { useSettings } from "#/hooks/query/use-settings";
+import { useSaveSettings } from "#/hooks/mutation/use-save-settings";
+import {
+  getActiveColorTheme,
+  setColorTheme,
+  type ColorThemeKey,
+} from "#/themes/color-themes";
+import { SettingsEngine, type SettingValue } from "#/services/settings-engine";
+
+/**
+ * Builds the settings engine against the active backend settings and the
+ * client-side color theme. History lives in localStorage, so the engine
+ * instance can be recreated without losing undo.
+ */
+export function useSettingsEngine(): SettingsEngine {
+  const { data: settings } = useSettings();
+  const { mutateAsync: saveSettings } = useSaveSettings();
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+
+  return useMemo(
+    () =>
+      new SettingsEngine({
+        read: () => ({
+          ...(settingsRef.current as Record<string, unknown> | undefined),
+          theme: getActiveColorTheme(),
+        }),
+        write: async (key: string, value: SettingValue) => {
+          if (key === "theme") {
+            setColorTheme(value as ColorThemeKey);
+            return;
+          }
+          await saveSettings({ [key]: value });
+        },
+      }),
+    [saveSettings],
+  );
+}

@@ -1,4 +1,5 @@
 import { SlashCommandItem } from "#/hooks/chat/use-slash-command";
+import { SETTINGS_COMMAND } from "#/utils/settings-command";
 
 export const JSON_VIEW_THEME = {
   base00: "transparent", // background
@@ -82,6 +83,17 @@ export const BUILT_IN_COMMANDS: SlashCommandItem[] = [
       triggers: [MODEL_COMMAND],
     },
     command: MODEL_COMMAND,
+  },
+  {
+    skill: {
+      name: "settings",
+      type: "agentskills",
+      source: null,
+      content:
+        "List or change settings with /settings [list|get|set|reset|undo|history]; sensitive keys need --confirm",
+      triggers: [SETTINGS_COMMAND],
+    },
+    command: SETTINGS_COMMAND,
   },
   {
     skill: {

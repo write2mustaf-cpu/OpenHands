@@ -3,12 +3,12 @@ import { CustomChatInput } from "./custom-chat-input";
 import { useBtwInterceptor } from "#/hooks/chat/use-btw-interceptor";
 import { useGoalInterceptor } from "#/hooks/chat/use-goal-interceptor";
 import { useModelInterceptor } from "#/hooks/chat/use-model-interceptor";
+import { useSettingsInterceptor } from "#/hooks/chat/use-settings-interceptor";
 import { usePlanModeInterceptor } from "#/hooks/chat/use-plan-mode-interceptor";
 import { useChatAttachmentUpload } from "#/hooks/chat/use-chat-attachment-upload";
 import { AgentState } from "#/types/agent-state";
 import { useActiveConversation } from "#/hooks/query/use-active-conversation";
 import { useOptionalConversationId } from "#/hooks/use-conversation-id";
-import { GitControlBar } from "./git-control-bar";
 import { useConversationStore } from "#/stores/conversation-store";
 import { useAgentState } from "#/hooks/use-agent-state";
 import { useSubConversationTaskPolling } from "#/hooks/query/use-sub-conversation-task-polling";
@@ -78,10 +78,11 @@ export function InteractiveChatBox({
     conversationId,
     handleAfterModel,
   );
+  const handleSettingsSubmit = useSettingsInterceptor(handleInterceptedSubmit);
   const handleSubmit = useCallback(
     (message: string) => {
       sentToAgentRef.current = false;
-      handleInterceptedSubmit(message);
+      handleSettingsSubmit(message);
       // A sent message's saved draft is cleared when the agent echoes it back.
       // A command handled here (such as /model) is never echoed, so clear its
       // draft now, or the cleared composer would restore it on return.
@@ -89,12 +90,8 @@ export function InteractiveChatBox({
         setConversationState(routeConversationId, { draftMessage: null });
       }
     },
-    [handleInterceptedSubmit, persistDraft, routeConversationId],
+    [handleSettingsSubmit, persistDraft, routeConversationId],
   );
-
-  const handleSuggestionsClick = (suggestion: string) => {
-    handleSubmit(suggestion);
-  };
 
   const isDisabled =
     disabled ||
@@ -111,12 +108,9 @@ export function InteractiveChatBox({
         persistDraft={persistDraft}
         onSubmit={handleSubmit}
         onFilesPaste={handleUpload}
+        onSendPrompt={(message) => onSubmit(message, [], [])}
+        showGitControlBar={showGitControlBar}
       />
-      {showGitControlBar ? (
-        <div className="mt-3 pb-3" data-testid="chat-git-control-bar">
-          <GitControlBar onSuggestionsClick={handleSuggestionsClick} />
-        </div>
-      ) : null}
     </div>
   );
 }

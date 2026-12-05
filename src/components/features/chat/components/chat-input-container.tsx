@@ -20,6 +20,8 @@ interface ChatInputContainerProps {
   isNewConversationPending?: boolean;
   showButton: boolean;
   buttonClassName: string;
+  onSendPrompt?: (message: string) => void;
+  showGitControlBar?: boolean;
   chatInputRef: React.RefObject<HTMLDivElement | null>;
   placeholder?: string;
   handleFileIconClick: (isDisabled: boolean) => void;
@@ -51,6 +53,8 @@ export function ChatInputContainer({
   isNewConversationPending = false,
   showButton,
   buttonClassName,
+  onSendPrompt,
+  showGitControlBar = true,
   chatInputRef,
   placeholder,
   handleFileIconClick,
@@ -133,7 +137,10 @@ export function ChatInputContainer({
         onDictationTranscript={(text) =>
           insertTextAtCaret(chatInputRef.current, text)
         }
+        onSendPrompt={onSendPrompt}
+        onInsertText={(text) => insertTextAtCaret(chatInputRef.current, text)}
         isDictationDisabled={isNewConversationPending}
+        showGitControlBar={showGitControlBar}
       />
     </div>
   );

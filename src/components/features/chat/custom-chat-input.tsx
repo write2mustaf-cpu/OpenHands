@@ -25,6 +25,10 @@ export interface CustomChatInputProps {
    */
   persistDraft?: boolean;
   onSubmit: (message: string) => void;
+  /** Sends a full prompt to the agent from the command menu. */
+  onSendPrompt?: (message: string) => void;
+  /** Shows the repository control bar inside the command menu. */
+  showGitControlBar?: boolean;
   onFocus?: () => void;
   onBlur?: () => void;
   onFilesPaste?: (
@@ -43,6 +47,8 @@ export function CustomChatInput({
   placeholder,
   persistDraft = true,
   onSubmit,
+  onSendPrompt,
+  showGitControlBar = true,
   onFocus,
   onBlur,
   onFilesPaste,
@@ -199,6 +205,8 @@ export function CustomChatInput({
           hasStartedConversation={hasStartedConversation}
           isNewConversationPending={isNewConversationPending}
           showButton={showButton}
+          onSendPrompt={onSendPrompt}
+          showGitControlBar={showGitControlBar}
           buttonClassName={buttonClassName}
           chatInputRef={chatInputRef}
           placeholder={placeholder}
