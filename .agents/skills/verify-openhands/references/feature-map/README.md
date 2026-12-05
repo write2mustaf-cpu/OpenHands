@@ -262,8 +262,12 @@ How to write and prove new entries: [../mapping.md](../mapping.md).
 | F30 | [Experimental features and reactions](F30-experimental-features.md) | Experimental settings page, flag switches, notice; agent and user emoji reactions, picker placement | `/settings/experimental`, settings navigation, command menu; reactions under messages | LLM; local backend (Cloud hides it) | 7 |
 | F31 | [Factories](F31-factories.md) | Factories list and factory pages, create and rename, the dashboard limited to one factory, moving an automation out of a factory, the experimental switch | sidebar **Factories**, `/factories`, `/factories/<id>`, an automation's actions menu | local backend with Agent Server 1.63.1 or newer and an automation service with factories; Cloud and Enterprise flag and member view: blocked | 13 |
 | F32 | [Projects (default view)](F32-projects.md) | flag gate, New project with a server-started coordinator, board grouped by what needs you, Resolve/Reopen, membership, files (preview, download, delete), attach to a message, badge and compact headers | rail Projects and its +, `/projects`, `/projects/<id>`, project badge | `projects` experimental flag; Agent Server with #6602 (73513fdee+); real LLM for coordinator branches | 16 |
+| F33 | [Repository fusion](F33-repository-fusion.md) | two-repository clone and analysis, feature transfer, diff preview, apply with backups and restore, install/build verification, base Git operations, Markdown report | `/projects` **Repository fusion**, `/projects/fusion` | local backend; `git` and `python3`; network or `file://` fixtures | 12 |
+| F34 | [Usage and quotas](F34-usage-and-quotas.md) | daily creation/build budgets, sidebar counts, charges and releases, history, automatic reset, report export, signed storage and recovery | `/settings/quotas`, sidebar status | local backend for charges; no LLM for the page | 10 |
+| F35 | [Telegram bot](F35-telegram-bot.md) | local-only gate, token and connection, access control, runtime limits, pairing codes, task list with cancel/retry, activity and support | `/settings/telegram` | local backend; real bot token and Telegram network for connected paths | 11 |
+| F36 | [Support and feedback](F36-support-and-feedback.md) | donation and contact page, copy buttons, community links, feedback modal, validation, PostHog submission independent of analytics consent | `/settings/support`; **Feedback** on `/conversations` | PostHog survey and network for a successful send | 8 |
 
-32 families, 917 sub-features. `control-openhands map ids` lists every ID with its file.
+36 families, 958 sub-features. `control-openhands map ids` lists every ID with its file.
 
 ### Neighbouring families
 
@@ -276,6 +280,8 @@ Several pages are shared. Each behavior has one owner; the others reference its 
 - Factories: the Factories pages, the experimental switch for them and Change factory are F31; the dashboard a factory page shows is F21's, limited to the factory.
 - Customize: MCP F17, skills F18, plugins F19, apps F20; the hub and its navigation are in F17.
 - Backends: adding and switching backends is F25; launcher flags that create them are F26.
+- Settings additions: the settings shell and navigation are F09; usage and quotas are F34, the Telegram bot is F35, and support plus the home-screen feedback modal are F36.
+- Projects: the board, files, memory and coordinator are F32; repository fusion is F33, reachable from `/projects` but independent of the `projects` experimental flag.
 
 ## Not mapped
 
