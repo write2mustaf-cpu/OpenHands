@@ -4,6 +4,7 @@ import {
   LEGACY_CANVAS_UI_TOOL_NAME,
 } from "#/constants/canvas-ui";
 import { LAUNCH_CHILD_CONVERSATION_TOOL_NAME } from "#/constants/child-conversation";
+import { CONVERSATION_COMMAND_TOOL_NAME } from "#/constants/conversation-commands";
 import { REQUEST_SECRET_TOOL_NAME } from "#/constants/secret-request";
 
 import {
@@ -21,6 +22,7 @@ import {
   ClassifyAndSwitchLLMObservation,
   AutomationFormUpdateAction,
   CanvasUIAction,
+  ConversationCommandAction,
   LaunchChildConversationAction,
   RequestSecretAction,
 } from "./core";
@@ -220,6 +222,17 @@ export const isAutomationFormUpdateActionEvent = (
   event: OpenHandsEvent,
 ): event is ActionEvent<AutomationFormUpdateAction> =>
   isActionEvent(event) && event.tool_name === AUTOMATION_FORM_UPDATE_TOOL_NAME;
+
+/**
+ * Type guard for conversation ⋮ menu commands run by the agent.
+ *
+ * Discriminates on tool_name so the SDK-generated action kind stays contained
+ * in the constants module.
+ */
+export const isConversationCommandActionEvent = (
+  event: OpenHandsEvent,
+): event is ActionEvent<ConversationCommandAction> =>
+  isActionEvent(event) && event.tool_name === CONVERSATION_COMMAND_TOOL_NAME;
 
 /**
  * Type guard for launch-child-conversation tool ActionEvents.

@@ -5,25 +5,28 @@ import {
   Code2,
   Command,
   FlaskConical,
+  FolderGit2,
   FolderOpen,
   FolderTree,
   Gauge,
+  GitMerge,
   Globe,
   Hammer,
   ListChecks,
+  Mic,
+  Minimize,
   Paperclip,
   Puzzle,
   ScanSearch,
   Settings,
   Sparkles,
+  Square,
   SunMoon,
   Terminal,
   Webhook,
   Wrench,
 } from "lucide-react";
 import { ChatSendButton } from "../chat-send-button";
-import { ChatDictationButton } from "../chat-dictation-button";
-import { ContextWindowMeter } from "./context-window-meter";
 import { ChatInputModelMenuContent } from "./chat-input-model";
 import { ChatInputLlmProfileMenuContent } from "./chat-input-llm-profile-picker";
 import { ChatInputProfileMenuContent } from "./chat-input-profile-picker";
@@ -50,9 +53,18 @@ import { useHandlePlanClick } from "#/hooks/use-handle-plan-click";
 import { useNavigation } from "#/context/navigation-context";
 import { useSelectConversationTab } from "#/hooks/use-select-conversation-tab";
 import { useConversationProjectId } from "#/hooks/query/use-conversation-project";
+import { useProjectsEnabled } from "#/hooks/query/use-projects";
+import { getRepositoryFusionCopy } from "#/components/features/repositories/repository-fusion-copy";
 import { useActiveConversation } from "#/hooks/query/use-active-conversation";
 import { useConversationNameContextMenu } from "#/hooks/use-conversation-name-context-menu";
 import { useSettingsEngine } from "#/hooks/use-settings-engine";
+import { registerConversationCommands } from "#/services/conversation-commands";
+import type { ConversationCommandId } from "#/constants/conversation-commands";
+import { useDictation } from "#/hooks/chat/use-dictation";
+import { useContextWindowUsage } from "#/hooks/use-context-window-usage";
+import { useCompactContextAction } from "#/hooks/use-compact-context-action";
+import { displayErrorToast } from "#/utils/custom-toast-handlers";
+import { getContextWindowUsagePercentage } from "#/utils/format-token-count";
 import { useComposerDockedMinimal } from "#/context/composer-docked-context";
 import { ProjectFilePicker } from "#/components/features/projects/project-file-picker";
 import { SkillsModal } from "#/components/features/conversation-panel/skills-modal";
@@ -77,8 +89,6 @@ interface ChatInputActionsProps {
   buttonClassName?: string;
   handleSubmit?: () => void;
   onDictationTranscript?: (text: string) => void;
-  /** Tracks the text field's editability, not submit availability. */
-  isDictationDisabled?: boolean;
   /** Sends a full prompt to the agent without touching the composer. */
   onSendPrompt?: (message: string) => void;
   /** Inserts text at the caret, used by `/model` and `/settings`. */
@@ -96,12 +106,11 @@ export function ChatInputActions({
   buttonClassName = "",
   handleSubmit = () => {},
   onDictationTranscript,
-  isDictationDisabled = false,
   onSendPrompt,
   onInsertText,
   showGitControlBar = true,
 }: ChatInputActionsProps) {
-  const { t } = useTranslation("openhands");
+  const { t, i18n } = useTranslation("openhands");
   const isComposerDockedMinimal = useComposerDockedMinimal();
   const { navigate } = useNavigation();
   const { navigateToTab } = useSelectConversationTab();
@@ -119,6 +128,30 @@ export function ChatInputActions({
   const { curAgentState } = useAgentState();
   const engine = useSettingsEngine();
   const projectId = useConversationProjectId();
+  const projectsEnabled = useProjectsEnabled();
+  const {
+    status: dictationStatus,
+    isSupported: isDictationSupported,
+    toggle: toggleDictation,
+  } = useDictation({
+    onTranscript: (text) => onDictationTranscript?.(text),
+    onError: () =>
+      displayErrorToast(t(I18nKey.CHAT_INTERFACE$DICTATION_FAILED)),
+  });
+  const contextUsage = useContextWindowUsage();
+  const {
+    handleCompact,
+    isCompacting,
+    isDisabled: isCompactDisabled,
+  } = useCompactContextAction(contextUsage?.perTurnToken ?? 0);
+  const contextUsagePercentage = contextUsage
+    ? Math.round(
+        getContextWindowUsagePercentage(
+          contextUsage.perTurnToken,
+          contextUsage.contextWindow,
+        ),
+      )
+    : null;
   const [projectFilePickerOpen, setProjectFilePickerOpen] =
     React.useState(false);
 
@@ -179,6 +212,28 @@ export function ChatInputActions({
   const items = React.useMemo<ConversationCommandItem[]>(() => {
     const next: ConversationCommandItem[] = [];
 
+    if (projectsEnabled) {
+      next.push(
+        {
+          id: "open-project",
+          group: "repository",
+          label: t(I18nKey.PROJECTS$TITLE),
+          icon: <FolderGit2 className="size-4" aria-hidden />,
+          keywords: ["repositories", "projects", "workspace", "board"],
+          onSelect: () =>
+            navigate(projectId ? `/projects/${projectId}` : "/projects"),
+        },
+        {
+          id: "repository-fusion",
+          group: "repository",
+          label: getRepositoryFusionCopy(i18n.language).openFusion,
+          icon: <GitMerge className="size-4" aria-hidden />,
+          keywords: ["merge", "fusion", "compare", "repositories", "import"],
+          onSelect: () => navigate("/projects/fusion"),
+        },
+      );
+    }
+
     next.push({
       id: "attach-files",
       group: "files",
@@ -186,6 +241,7 @@ export function ChatInputActions({
       icon: <Paperclip className="size-4" aria-hidden />,
       keywords: ["upload", "image", "attachment"],
       disabled,
+      agentInvocable: false,
       onSelect: onAddFileClick,
     });
 
@@ -197,6 +253,7 @@ export function ChatInputActions({
         icon: <FolderOpen className="size-4" aria-hidden />,
         keywords: ["project"],
         disabled,
+        agentInvocable: false,
         onSelect: () => setProjectFilePickerOpen(true),
       });
     }
@@ -212,7 +269,13 @@ export function ChatInputActions({
       });
     }
 
-    const buildActions = [
+    const buildActions: {
+      id: ConversationCommandId;
+      label: I18nKey;
+      icon: React.ReactNode;
+      prompt: string;
+      keywords: string[];
+    }[] = [
       {
         id: "build-project",
         label: I18nKey.CHAT_COMMANDS$BUILD_PROJECT,
@@ -315,12 +378,55 @@ export function ChatInputActions({
         {
           id: "context-usage",
           group: "tools",
-          label: t(I18nKey.CHAT_INTERFACE$SHOW_CONTEXT),
+          label:
+            contextUsagePercentage === null
+              ? t(I18nKey.CHAT_INTERFACE$SHOW_CONTEXT)
+              : `${t(I18nKey.CHAT_INTERFACE$SHOW_CONTEXT)} · ${contextUsagePercentage}%`,
           icon: <Gauge className="size-4" aria-hidden />,
           keywords: ["tokens", "usage", "compact"],
           onSelect: () => navigateToTab("usage"),
         },
+        {
+          id: "compact-context",
+          group: "tools",
+          label: t(I18nKey.CONVERSATION$COMPACT_CONTEXT),
+          icon: <Minimize className="size-4" aria-hidden />,
+          keywords: ["tokens", "summarize", "compress"],
+          disabled: isCompactDisabled || isCompacting,
+          onSelect: () => {
+            void handleCompact();
+          },
+        },
       );
+    }
+
+    if (
+      isDictationSupported &&
+      onDictationTranscript &&
+      !isComposerDockedMinimal
+    ) {
+      const isRecording = dictationStatus === "recording";
+      next.push({
+        id: "dictation",
+        group: "tools",
+        label: t(
+          isRecording
+            ? I18nKey.CHAT_INTERFACE$STOP_DICTATION
+            : I18nKey.CHAT_INTERFACE$START_DICTATION,
+        ),
+        icon: isRecording ? (
+          <Square className="size-4" aria-hidden />
+        ) : (
+          <Mic className="size-4" aria-hidden />
+        ),
+        keywords: ["voice", "microphone", "speech", "transcribe"],
+        disabled:
+          dictationStatus === "starting" || dictationStatus === "transcribing",
+        agentInvocable: false,
+        onSelect: () => {
+          void toggleDictation();
+        },
+      });
     }
 
     if (isCloud && !modelState.isAcpContext) {
@@ -356,6 +462,7 @@ export function ChatInputActions({
         icon: <Command className="size-4" aria-hidden />,
         keywords: ["/settings", "command", "engine"],
         disabled: !onInsertText,
+        agentInvocable: false,
         onSelect: () => onInsertText?.("/settings "),
       },
       {
@@ -384,29 +491,47 @@ export function ChatInputActions({
 
     return next;
   }, [
+    contextUsagePercentage,
     conversationId,
     conversationMode,
+    dictationStatus,
     disabled,
     engine,
+    handleCompact,
     handlePlanClick,
     handleShowAgentTools,
     handleShowHooks,
     handleShowPlugins,
     handleShowSkills,
+    i18n.language,
     isCloud,
+    isCompactDisabled,
+    isCompacting,
+    isComposerDockedMinimal,
     isCreatingConversation,
+    isDictationSupported,
     navigate,
     navigateToTab,
     onAddFileClick,
+    onDictationTranscript,
     onInsertText,
     onSendPrompt,
     projectId,
+    projectsEnabled,
     setConversationMode,
     shouldShowAgentTools,
     shouldShowHooks,
     shouldShowPlugins,
     t,
+    toggleDictation,
   ]);
+
+  React.useEffect(() => {
+    const invocable = items
+      .filter((item) => !item.disabled && item.agentInvocable !== false)
+      .map((item) => ({ id: item.id, run: item.onSelect }));
+    return registerConversationCommands(invocable);
+  }, [items]);
 
   const footer = (close: () => void) => (
     <>
@@ -476,18 +601,7 @@ export function ChatInputActions({
       className="w-full min-w-0 flex items-center justify-between gap-2"
       data-testid="chat-input-actions"
     >
-      <div className="flex min-w-0 items-center gap-1">
-        {menu}
-        {!isComposerDockedMinimal && onDictationTranscript ? (
-          <ChatDictationButton
-            onTranscript={onDictationTranscript}
-            disabled={isDictationDisabled}
-          />
-        ) : null}
-        {!isComposerDockedMinimal && conversationId ? (
-          <ContextWindowMeter />
-        ) : null}
-      </div>
+      <div className="flex min-w-0 items-center gap-1">{menu}</div>
       <div className="ml-auto flex shrink-0 items-center gap-2">
         {isRunning ? (
           <button

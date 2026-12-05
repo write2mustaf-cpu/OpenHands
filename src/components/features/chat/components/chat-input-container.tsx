@@ -139,7 +139,6 @@ export function ChatInputContainer({
         }
         onSendPrompt={onSendPrompt}
         onInsertText={(text) => insertTextAtCaret(chatInputRef.current, text)}
-        isDictationDisabled={isNewConversationPending}
         showGitControlBar={showGitControlBar}
       />
     </div>

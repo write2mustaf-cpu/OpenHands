@@ -2,6 +2,7 @@ import type { AskUserAction as ClientAskUserAction } from "@openhands/typescript
 import { AUTOMATION_FORM_UPDATE_ACTION_KIND } from "#/constants/automation-form";
 import { CANVAS_UI_CLIENT_ACTION_KIND } from "#/constants/canvas-ui";
 import { LAUNCH_CHILD_CONVERSATION_ACTION_KIND } from "#/constants/child-conversation";
+import { CONVERSATION_COMMAND_ACTION_KIND } from "#/constants/conversation-commands";
 import { REQUEST_SECRET_ACTION_KIND } from "#/constants/secret-request";
 import { ActionBase } from "./base";
 import { TaskItem } from "./common";
@@ -337,6 +338,17 @@ export interface CanvasUIAction extends ActionBase<
 }
 
 /**
+ * Client action emitted when the agent runs a command from the conversation ⋮
+ * menu. The conversation WebSocket provider executes it against the command
+ * registry the composer registered.
+ */
+export interface ConversationCommandAction extends ActionBase<
+  typeof CONVERSATION_COMMAND_ACTION_KIND
+> {
+  command_id: string;
+}
+
+/**
  * Request to patch the active automation setup form from an agent tool call.
  * The concrete fields are normalized by the draft store because the SDK only
  * validates the JSON schema at the client-tool boundary.
@@ -407,4 +419,5 @@ export type Action =
   | CanvasUIAction
   | AutomationFormUpdateAction
   | LaunchChildConversationAction
+  | ConversationCommandAction
   | RequestSecretAction;

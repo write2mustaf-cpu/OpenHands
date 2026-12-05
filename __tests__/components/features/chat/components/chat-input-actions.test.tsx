@@ -37,12 +37,14 @@ vi.mock("#/components/features/chat/git-control-bar", () => ({
   GitControlBar: () => <div data-testid="git-control-bar-stub" />,
 }));
 
-vi.mock("#/components/features/chat/components/context-window-meter", () => ({
-  ContextWindowMeter: () => null,
+const dictationMock = vi.hoisted(() => ({
+  status: "idle",
+  isSupported: false,
+  toggle: vi.fn(),
 }));
 
-vi.mock("#/components/features/chat/chat-dictation-button", () => ({
-  ChatDictationButton: () => null,
+vi.mock("#/hooks/chat/use-dictation", () => ({
+  useDictation: () => dictationMock,
 }));
 
 const settingsEngine = vi.hoisted(() => ({
@@ -51,6 +53,11 @@ const settingsEngine = vi.hoisted(() => ({
 }));
 vi.mock("#/hooks/use-settings-engine", () => ({
   useSettingsEngine: () => settingsEngine,
+}));
+
+const projectsEnabledMock = vi.hoisted(() => ({ value: false }));
+vi.mock("#/hooks/query/use-projects", () => ({
+  useProjectsEnabled: () => projectsEnabledMock.value,
 }));
 
 const listAgentProfilesMock = vi.fn();
@@ -73,6 +80,7 @@ vi.mock("#/hooks/mutation/conversation-mutation-utils", () => ({
 }));
 
 import { ChatInputActions } from "#/components/features/chat/components/chat-input-actions";
+import { runConversationCommand } from "#/services/conversation-commands";
 
 const cloudBackend: Backend = {
   id: "prod",
@@ -94,6 +102,9 @@ describe("ChatInputActions command menu", () => {
       profiles: [{ id: "p1", name: "default", agent_kind: "openhands" }],
       active_agent_profile_id: "p1",
     });
+    dictationMock.status = "idle";
+    dictationMock.isSupported = false;
+    dictationMock.toggle.mockReset();
   });
 
   afterEach(() => {
@@ -134,6 +145,24 @@ describe("ChatInputActions command menu", () => {
     expect(
       screen.getByTestId("conversation-command-open-settings"),
     ).toBeInTheDocument();
+  });
+
+  it("shows repository commands only when Projects is enabled", () => {
+    projectsEnabledMock.value = true;
+    try {
+      renderWithProviders(<ChatInputActions disabled={false} />);
+      openMenu();
+
+      expect(
+        screen.getByTestId("conversation-command-open-project"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByTestId("conversation-command-repository-fusion"),
+      ).toBeInTheDocument();
+      expect(screen.getByText("Repository fusion")).toBeInTheDocument();
+    } finally {
+      projectsEnabledMock.value = false;
+    }
   });
 
   it("filters commands by their label and keywords", () => {
@@ -362,5 +391,60 @@ describe("ChatInputActions command menu", () => {
     ).not.toBeInTheDocument();
     openMenu();
     expect(screen.getByTestId("git-control-bar-stub")).toBeInTheDocument();
+  });
+
+  it("renders only the ⋮ trigger and the send slot beside the input", () => {
+    renderWithProviders(<ChatInputActions disabled={false} />);
+
+    expect(
+      screen.getByTestId("conversation-command-menu-trigger"),
+    ).toHaveAccessibleName(I18nKey.CHAT_INTERFACE$MORE_INPUT_ACTIONS);
+    expect(
+      screen.queryByTestId("chat-dictation-button"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("context-window-meter"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId("submit-button")).toBeInTheDocument();
+  });
+
+  it("moves dictation into the menu when speech input is available", () => {
+    dictationMock.isSupported = true;
+    const onDictationTranscript = vi.fn();
+    renderWithProviders(
+      <ChatInputActions
+        disabled={false}
+        onDictationTranscript={onDictationTranscript}
+      />,
+    );
+
+    openMenu();
+    fireEvent.click(screen.getByTestId("conversation-command-dictation"));
+
+    expect(dictationMock.toggle).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByTestId("conversation-command-menu"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lets the agent run an invocable menu command without a click", () => {
+    const onSendPrompt = vi.fn();
+    renderWithProviders(
+      <ChatInputActions disabled={false} onSendPrompt={onSendPrompt} />,
+    );
+
+    expect(runConversationCommand("build-project")).toBe(true);
+    expect(onSendPrompt).toHaveBeenCalledWith(AGENT_BUILD_PROMPT);
+  });
+
+  it("refuses agent runs for user-gesture commands and unknown ids", () => {
+    const onAddFileClick = vi.fn();
+    renderWithProviders(
+      <ChatInputActions disabled={false} onAddFileClick={onAddFileClick} />,
+    );
+
+    expect(runConversationCommand("attach-files")).toBe(false);
+    expect(runConversationCommand("not-a-command")).toBe(false);
+    expect(onAddFileClick).not.toHaveBeenCalled();
   });
 });

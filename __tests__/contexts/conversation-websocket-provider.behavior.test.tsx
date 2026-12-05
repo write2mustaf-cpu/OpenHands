@@ -41,6 +41,11 @@ import { useGoalStore } from "#/stores/goal-store";
 import { useModelStore } from "#/stores/model-store";
 import useMetricsStore from "#/stores/metrics-store";
 import { useFilesTabStore } from "#/stores/files-tab-store";
+import { registerConversationCommands } from "#/services/conversation-commands";
+import {
+  CONVERSATION_COMMAND_ACTION_KIND,
+  CONVERSATION_COMMAND_TOOL_NAME,
+} from "#/constants/conversation-commands";
 import {
   __resetActiveStoreForTests,
   setActiveSelection,
@@ -1958,6 +1963,44 @@ describe("Conversation websocket behavior", () => {
       selectedPath: "index.ts",
       selectedConversationId: "conv-next",
     });
+  });
+
+  it("runs a conversation command the composer registered", () => {
+    renderProvider();
+    const run = vi.fn();
+    const dispose = registerConversationCommands([
+      { id: "open-settings", run },
+    ]);
+
+    try {
+      dispatchMain(
+        makeActionEvent(
+          "31",
+          {
+            kind: CONVERSATION_COMMAND_ACTION_KIND,
+            command_id: "open-settings",
+          },
+          CONVERSATION_COMMAND_TOOL_NAME,
+        ),
+      );
+
+      expect(run).toHaveBeenCalledTimes(1);
+
+      dispatchMain(
+        makeActionEvent(
+          "32",
+          {
+            kind: CONVERSATION_COMMAND_ACTION_KIND,
+            command_id: "not-a-command",
+          },
+          CONVERSATION_COMMAND_TOOL_NAME,
+        ),
+      );
+
+      expect(run).toHaveBeenCalledTimes(1);
+    } finally {
+      dispose();
+    }
   });
 
   it("ignores malformed and non-event messages without disrupting the socket", () => {

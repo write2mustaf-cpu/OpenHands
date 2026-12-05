@@ -83,6 +83,7 @@ import {
 } from "./automation-form-client-tool";
 import type { DeploymentCapabilities } from "#/manifests/types";
 import { REQUEST_SECRET_CLIENT_TOOL } from "./request-secret-client-tool";
+import { CONVERSATION_COMMAND_CLIENT_TOOL } from "./conversation-command-client-tool";
 import {
   buildPlanPath,
   LOCAL_PLANNER_PARENT_TAG_KEY,
@@ -1294,6 +1295,7 @@ export function buildStartConversationRequest(
             CANVAS_UI_CLIENT_TOOL,
             LAUNCH_CHILD_CONVERSATION_CLIENT_TOOL,
             REQUEST_SECRET_CLIENT_TOOL,
+            CONVERSATION_COMMAND_CLIENT_TOOL,
             ...(options.automationSetup
               ? [
                   buildAutomationFormUpdateClientTool(

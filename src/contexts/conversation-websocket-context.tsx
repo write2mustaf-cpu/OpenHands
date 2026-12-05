@@ -41,6 +41,7 @@ import {
   isClassifyAndSwitchLLMObservationEvent,
   isCanvasUIActionEvent,
   isAutomationFormUpdateActionEvent,
+  isConversationCommandActionEvent,
   isLaunchChildConversationActionEvent,
   isRequestSecretActionEvent,
 } from "#/types/agent-server/type-guards";
@@ -53,6 +54,7 @@ import {
   StreamingDeltaBatcher,
 } from "#/utils/streaming-delta-batcher";
 import { handleCanvasUIAction } from "#/services/canvas-ui";
+import { runConversationCommand } from "#/services/conversation-commands";
 import { handleAutomationFormUpdateAction } from "#/services/automation-form";
 import { handleLaunchChildConversationAction } from "#/services/child-conversation-launch";
 import { handleRequestSecretAction } from "#/services/secret-request";
@@ -1035,6 +1037,12 @@ export function ConversationWebSocketProvider({
           // the actual UI change happens here on the client.
           if (isCanvasUIActionEvent(event)) {
             handleCanvasUIAction(event.action, conversationId ?? null);
+          }
+
+          // Agent-invoked ⋮ menu command. The composer registers the commands
+          // it can currently run; unknown or user-gesture-only ids are ignored.
+          if (isConversationCommandActionEvent(event)) {
+            runConversationCommand(event.action.command_id);
           }
 
           if (isAutomationFormUpdateActionEvent(event)) {

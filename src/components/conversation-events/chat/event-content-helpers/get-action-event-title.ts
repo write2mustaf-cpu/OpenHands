@@ -1,5 +1,6 @@
 import { CANVAS_UI_CLIENT_ACTION_KIND } from "#/constants/canvas-ui";
 import { LAUNCH_CHILD_CONVERSATION_ACTION_KIND } from "#/constants/child-conversation";
+import { CONVERSATION_COMMAND_ACTION_KIND } from "#/constants/conversation-commands";
 import { REQUEST_SECRET_ACTION_KIND } from "#/constants/secret-request";
 import type { ActionEvent } from "#/types/agent-server/core";
 
@@ -133,6 +134,12 @@ export const getActionEventTitleDescriptor = (
     case "CanvasUIAction":
     case CANVAS_UI_CLIENT_ACTION_KIND:
       return { kind: "text", text: "CANVASUI" };
+    case CONVERSATION_COMMAND_ACTION_KIND:
+      return {
+        kind: "translation",
+        key: "ACTION_MESSAGE$RUN_CONVERSATION_COMMAND",
+        values: {},
+      };
     case LAUNCH_CHILD_CONVERSATION_ACTION_KIND:
       return {
         kind: "translation",

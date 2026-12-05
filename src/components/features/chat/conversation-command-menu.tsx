@@ -1,5 +1,5 @@
 import React from "react";
-import { Plus, Search, X } from "lucide-react";
+import { MoreVertical, Search, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppearancePortal } from "#/components/shared/appearance-portal";
 import { I18nKey } from "#/i18n/declaration";
@@ -8,18 +8,22 @@ import { useCloseOnEscape } from "#/hooks/use-close-on-escape";
 import { matchesSearchText } from "#/utils/search-normalization";
 import { chatInputIconButtonClassName } from "#/utils/form-control-classes";
 import { cn } from "#/utils/utils";
+import type { ConversationCommandId } from "#/constants/conversation-commands";
 
 export type ConversationCommandGroupId =
   "repository" | "files" | "build" | "tools" | "ai" | "settings";
 
 export interface ConversationCommandItem {
-  id: string;
+  id: ConversationCommandId;
   group: ConversationCommandGroupId;
   label: string;
   icon: React.ReactNode;
   /** Extra words the search should match, not shown to the user. */
   keywords?: string[];
   disabled?: boolean;
+  /** Whether the agent may run this command through the client tool. Defaults
+   * to true; user-gesture actions (file pickers, dictation) opt out. */
+  agentInvocable?: boolean;
   onSelect: () => void;
 }
 
@@ -163,7 +167,7 @@ export function ConversationCommandMenu({
           isOpen && "bg-contrast/10 text-contrast",
           triggerClassName,
         )}
-        aria-label={t(I18nKey.CHAT_COMMANDS$ARIA_LABEL)}
+        aria-label={t(I18nKey.CHAT_INTERFACE$MORE_INPUT_ACTIONS)}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         data-testid="conversation-command-menu-trigger"
@@ -174,7 +178,7 @@ export function ConversationCommandMenu({
           setIsOpen((open) => !open);
         }}
       >
-        <Plus className="size-4" aria-hidden />
+        <MoreVertical className="size-4" aria-hidden />
       </button>
 
       {isOpen && typeof document !== "undefined" && portalStyle ? (

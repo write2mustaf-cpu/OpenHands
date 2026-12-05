@@ -791,6 +791,24 @@
     "ca": "Consulta",
     "id": "Kueri"
   },
+  "OBSERVATION_MESSAGE$CONVERSATION_COMMAND": {
+    "en": "Ran a conversation command",
+    "ja": "会話コマンドを実行しました",
+    "zh-CN": "已运行对话命令",
+    "zh-TW": "已執行對話命令",
+    "ko-KR": "대화 명령을 실행했습니다",
+    "no": "Kjørte en samtalekommando",
+    "it": "Comando della conversazione eseguito",
+    "pt": "Comando da conversa executado",
+    "es": "Comando de conversación ejecutado",
+    "ar": "تم تنفيذ أمر المحادثة",
+    "fr": "Commande de conversation exécutée",
+    "tr": "Sohbet komutu çalıştırıldı",
+    "de": "Gesprächsbefehl ausgeführt",
+    "uk": "Команду розмови виконано",
+    "ca": "S'ha executat l'ordre de conversa",
+    "id": "Perintah percakapan dijalankan"
+  },
   "OBSERVATION_MESSAGE$CANVAS_UI": {
     "en": "Updated the workspace view",
     "ja": "ワークスペース表示を更新しました",
@@ -34612,6 +34630,24 @@
     "uk": "Не вдалося запустити дочірню розмову: {{error}}",
     "ca": "No s'ha pogut iniciar la conversa filla: {{error}}",
     "id": "Tidak dapat memulai percakapan anak: {{error}}"
+  },
+  "ACTION_MESSAGE$RUN_CONVERSATION_COMMAND": {
+    "en": "Run command",
+    "ja": "コマンドを実行",
+    "zh-CN": "运行命令",
+    "zh-TW": "執行命令",
+    "ko-KR": "명령 실행",
+    "no": "Kjør kommando",
+    "it": "Esegui comando",
+    "pt": "Executar comando",
+    "es": "Ejecutar comando",
+    "ar": "تنفيذ أمر",
+    "fr": "Exécuter la commande",
+    "tr": "Komutu çalıştır",
+    "de": "Befehl ausführen",
+    "uk": "Виконати команду",
+    "ca": "Executa l'ordre",
+    "id": "Jalankan perintah"
   },
   "ACTION_MESSAGE$LAUNCH_CHILD_CONVERSATION": {
     "en": "Launching a child conversation",

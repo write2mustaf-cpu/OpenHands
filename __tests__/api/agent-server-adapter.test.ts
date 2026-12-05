@@ -4,6 +4,7 @@ import { HttpError } from "@openhands/typescript-client";
 import { CANVAS_UI_CLIENT_TOOL_NAME } from "#/constants/canvas-ui";
 import { LAUNCH_CHILD_CONVERSATION_TOOL_NAME } from "#/constants/child-conversation";
 import { REQUEST_SECRET_TOOL_NAME } from "#/constants/secret-request";
+import { CONVERSATION_COMMAND_TOOL_NAME } from "#/constants/conversation-commands";
 import { AUTOMATION_FORM_UPDATE_TOOL_NAME } from "#/constants/automation-form";
 import { AUTOMATION_SETUP_SYSTEM_SUFFIX } from "#/api/automation-form-client-tool";
 
@@ -536,6 +537,7 @@ describe("buildStartConversationRequest", () => {
         CANVAS_UI_CLIENT_TOOL_NAME,
         LAUNCH_CHILD_CONVERSATION_TOOL_NAME,
         REQUEST_SECRET_TOOL_NAME,
+        CONVERSATION_COMMAND_TOOL_NAME,
       ]);
     });
 
@@ -588,6 +590,7 @@ describe("buildStartConversationRequest", () => {
           CANVAS_UI_CLIENT_TOOL_NAME,
           LAUNCH_CHILD_CONVERSATION_TOOL_NAME,
           REQUEST_SECRET_TOOL_NAME,
+          CONVERSATION_COMMAND_TOOL_NAME,
         ],
       },
       {
@@ -596,6 +599,7 @@ describe("buildStartConversationRequest", () => {
           CANVAS_UI_CLIENT_TOOL_NAME,
           LAUNCH_CHILD_CONVERSATION_TOOL_NAME,
           REQUEST_SECRET_TOOL_NAME,
+          CONVERSATION_COMMAND_TOOL_NAME,
           AUTOMATION_FORM_UPDATE_TOOL_NAME,
         ],
       },
@@ -676,6 +680,7 @@ describe("buildStartConversationRequest", () => {
         CANVAS_UI_CLIENT_TOOL_NAME,
         LAUNCH_CHILD_CONVERSATION_TOOL_NAME,
         REQUEST_SECRET_TOOL_NAME,
+        CONVERSATION_COMMAND_TOOL_NAME,
       ]);
     });
 
