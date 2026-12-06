@@ -82,7 +82,7 @@ export function UploadAppDialog() {
       aria-modal="true"
       aria-label={t(I18nKey.UPLOAD_APP$TITLE)}
       data-testid="upload-app-dialog"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 safe-area-top safe-area-bottom"
     >
       <div className="flex max-h-[90dvh] w-full max-w-xl flex-col gap-3 overflow-auto rounded-xl border border-border bg-surface p-5">
         <div className="flex items-start justify-between gap-3">

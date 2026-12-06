@@ -204,3 +204,13 @@ body:lang(ar) {
 .environment-switch-overlay > div {
   animation: environment-switch-overlay-fade 980ms ease-in-out forwards;
 }
+
+/* iOS keeps the notch, the home indicator and the rounded corners outside the
+   layout viewport, so full-screen overlays must inset their content. */
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

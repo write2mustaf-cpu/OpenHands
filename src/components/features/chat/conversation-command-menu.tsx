@@ -275,7 +275,7 @@ export function ConversationCommandMenu({
               aria-label={t(I18nKey.CHAT_COMMANDS$ARIA_LABEL)}
               data-testid="conversation-command-menu"
               className={cn(
-                "relative flex max-h-[88dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-border bg-surface",
+                "relative flex max-h-[88dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-border bg-surface safe-area-bottom",
                 "shadow-2xl animate-in slide-in-from-bottom-4 duration-200",
               )}
             >

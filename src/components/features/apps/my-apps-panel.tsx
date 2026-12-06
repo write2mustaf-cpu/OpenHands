@@ -35,7 +35,7 @@ export function MyAppsPanel({
       aria-modal="true"
       aria-label={t(I18nKey.MY_APPS$TITLE)}
       data-testid="my-apps-panel"
-      className="fixed inset-0 z-50 flex flex-col bg-canvas-base"
+      className="fixed inset-0 z-50 flex flex-col bg-canvas-base safe-area-top safe-area-bottom"
     >
       <header className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
         <h2 className="text-base font-semibold text-contrast">
