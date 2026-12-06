@@ -10,9 +10,12 @@ BT=$(echo "$HOME"/tools/android-*)
 export PATH="$JAVA_HOME/bin:$BT:$PATH"
 APKTOOL="$HOME/tools/apktool.jar"
 mkdir -p "$WORK"
-rm -rf "$WORK/decoded" "$WORK/unsigned.apk" "$WORK/aligned.apk" "$WORK/signed.apk"
+rm -rf "$WORK/unsigned.apk" "$WORK/aligned.apk" "$WORK/signed.apk"
 if [ -n "$REUSE" ]; then
-  echo "[1/5] reusing $REUSE"; rm -rf "$WORK/decoded"; cp -a "$REUSE" "$WORK/decoded"
+  echo "[1/5] reusing $REUSE"
+  if [ "$(realpath "$REUSE")" != "$(realpath -m "$WORK/decoded")" ]; then
+    rm -rf "$WORK/decoded"; cp -a "$REUSE" "$WORK/decoded"
+  fi
 else
   echo "[1/5] decoding"; java -jar "$APKTOOL" d -f -o "$WORK/decoded" "$IN" >/dev/null
 fi
