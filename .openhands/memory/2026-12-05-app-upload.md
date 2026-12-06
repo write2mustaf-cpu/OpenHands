@@ -25,3 +25,13 @@ runtime (belongs to the SDK repo, not Canvas).
 
 ## Remaining in-browser work
 Restore points (only meaningful once editing exists) and an app-linked conversation.
+
+## APK toolchain (verified 2026-12-05 in this container)
+- No root (uid 10001) and `apt-get` fails (exit 100); `unzip` is absent. Install by
+  download + Python `zipfile`, not apt.
+- Working setup: `~/tools/jdk` (Temurin 17), `~/tools/apktool.jar` (2.9.3),
+  `~/tools/android-15/*` (build-tools r35 extracted from build-tools_r35_linux.zip).
+- `chmod +x ~/tools/android-15/*` is required; the extracted binaries are not executable.
+- `scripts/apk-tool.sh <apk> <workdir> [keystore]` runs decode → rebuild → zipalign →
+  apksigner → verify. Round-trip on community.4 produced a 9,034,199-byte signed APK.
+- Keystore passwords come from APK_KS_PASS / APK_KEY_PASS; never hardcode them.
