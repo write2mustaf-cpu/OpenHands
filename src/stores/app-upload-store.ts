@@ -11,10 +11,13 @@ import {
 
 interface AppUploadState {
   isOpen: boolean;
+  panelAppId: string | null;
   isLoaded: boolean;
   apps: StoredApp[];
   openDialog: () => void;
   closeDialog: () => void;
+  openPanel: (appId?: string) => void;
+  closePanel: () => void;
   load: () => Promise<void>;
   saveApp: (
     analysis: AppAnalysis,
@@ -27,10 +30,13 @@ interface AppUploadState {
 
 export const useAppUploadStore = create<AppUploadState>()((set, get) => ({
   isOpen: false,
+  panelAppId: null,
   isLoaded: false,
   apps: [],
   openDialog: () => set({ isOpen: true }),
   closeDialog: () => set({ isOpen: false }),
+  openPanel: (appId) => set({ panelAppId: appId ?? "" }),
+  closePanel: () => set({ panelAppId: null }),
   async load() {
     if (get().isLoaded) return;
     try {

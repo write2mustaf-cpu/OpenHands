@@ -445,6 +445,14 @@ export function ChatInputActions({
         onSelect: () => onInsertText?.("/settings "),
       },
       {
+        id: "my-apps",
+        group: "tools",
+        label: t(I18nKey.MY_APPS$TITLE),
+        icon: <FolderOpen className="size-4" aria-hidden />,
+        keywords: ["apps", "uploaded", "تطبيقاتي", "المرفوعة"],
+        onSelect: () => useAppUploadStore.getState().openPanel(),
+      },
+      {
         id: "upload-app",
         group: "tools",
         label: t(I18nKey.UPLOAD_APP$TITLE),

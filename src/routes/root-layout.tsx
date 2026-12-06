@@ -34,6 +34,8 @@ import { useSyncDocumentLanguage } from "#/hooks/use-sync-document-language";
 import { useApplyPreferences } from "#/hooks/use-apply-preferences";
 import { installDiagnosticsCollector } from "#/utils/diagnostics";
 import { UploadAppDialog } from "#/components/features/apps/upload-app-dialog";
+import { MyAppsPanel } from "#/components/features/apps/my-apps-panel";
+import { useAppUploadStore } from "#/stores/app-upload-store";
 import { LoadingSpinner } from "#/components/shared/loading-spinner";
 import { CloudOrganizationBoundary } from "#/components/features/backends/cloud-organization-boundary";
 import { useAppTitle } from "#/hooks/use-app-title";
@@ -44,6 +46,14 @@ import { CanvasExtensionsRuntimeProvider } from "#/components/features/canvas-ex
 import { isMacDesktopShell } from "#/utils/desktop-shell";
 import { useDesktopFullScreen } from "#/hooks/use-desktop-full-screen";
 import { cn } from "#/utils/utils";
+
+function MyAppsPanelHost() {
+  const { panelAppId, closePanel } = useAppUploadStore();
+  if (panelAppId === null) return null;
+  return (
+    <MyAppsPanel initialAppId={panelAppId || undefined} onClose={closePanel} />
+  );
+}
 
 function readLocalLanguagePreference(): string | null {
   try {
@@ -235,6 +245,7 @@ function MainAppContent() {
             <DocumentTitle />
             <TitleBarDragRegion />
             <UploadAppDialog />
+            <MyAppsPanelHost />
             <Sidebar />
 
             <MobileNavBackgroundContent>

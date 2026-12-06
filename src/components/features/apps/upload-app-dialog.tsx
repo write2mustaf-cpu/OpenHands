@@ -13,12 +13,13 @@ type Phase =
   | { kind: "preview"; analysis: AppAnalysis; file: File }
   | { kind: "duplicate"; analysis: AppAnalysis; file: File; existingId: string }
   | { kind: "saving" }
-  | { kind: "done"; name: string }
+  | { kind: "done"; name: string; appId: string }
   | { kind: "error"; message: string; file?: File };
 
 export function UploadAppDialog() {
   const { t } = useTranslation();
-  const { isOpen, closeDialog, apps, load, saveApp } = useAppUploadStore();
+  const { isOpen, closeDialog, openPanel, apps, load, saveApp } =
+    useAppUploadStore();
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -52,8 +53,13 @@ export function UploadAppDialog() {
   ) => {
     setPhase({ kind: "saving" });
     try {
-      await saveApp(analysis, file, analysis.fileNames, replaceId);
-      setPhase({ kind: "done", name: analysis.fileName });
+      const saved = await saveApp(
+        analysis,
+        file,
+        analysis.fileNames,
+        replaceId,
+      );
+      setPhase({ kind: "done", name: analysis.fileName, appId: saved.id });
     } catch (error) {
       setPhase({
         kind: "error",
@@ -212,7 +218,10 @@ export function UploadAppDialog() {
               <BrandButton
                 type="button"
                 variant="primary"
-                onClick={closeDialog}
+                onClick={() => {
+                  closeDialog();
+                  openPanel(phase.appId);
+                }}
               >
                 {t(I18nKey.UPLOAD_APP$OPEN_EDITOR)}
               </BrandButton>

@@ -64,6 +64,7 @@ export const CONVERSATION_COMMAND_IDS = [
   "undo-last-change",
   "support-links",
   "upload-app",
+  "my-apps",
   "dictation",
 ] as const;
 
@@ -244,6 +245,14 @@ export const CONVERSATION_COMMAND_DEFINITIONS: Record<
     agentInvocable: false,
     keywords: ["/settings", "command", "engine", "إعدادات", "أوامر"],
     description: "Insert the `/settings` prompt prefix (user gesture only).",
+  },
+  "my-apps": {
+    group: "tools",
+    permission: "read",
+    agentInvocable: false,
+    keywords: ["apps", "uploaded", "my apps", "تطبيقاتي", "المرفوعة"],
+    description:
+      "Open the apps you uploaded, with their details, file list, copies and deletion.",
   },
   "upload-app": {
     group: "tools",
