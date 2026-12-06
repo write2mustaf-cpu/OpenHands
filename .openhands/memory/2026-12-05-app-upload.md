@@ -39,3 +39,8 @@ Restore points (only meaningful once editing exists) and an app-linked conversat
   skip a second decode. Verified: changed `res/values/strings.xml` app_name to
   "Canvas Test Edit", rebuilt, signed, and `aapt2 dump badging` reported
   `application-label:'Canvas Test Edit'` with the original package and version.
+
+## Build bridge (verified 2026-12-05)
+- `scripts/app-build-server.mjs` — local HTTP bridge. `GET /health`; `POST /build?label=&version-name=&version-code=` with the APK as the raw body returns the signed APK. 200 MB cap, 10 min timeout, temp dir removed per request.
+- Verified: posted community.4, got 9,034,199 bytes back, `aapt2` showed `application-label:'Mustafa App'` and `versionCode='14801'`.
+- Next: a UI action that POSTs the stored blob to this bridge and saves the result. It only works when Canvas runs on the same machine as the bridge.
