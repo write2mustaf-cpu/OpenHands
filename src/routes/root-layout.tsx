@@ -33,6 +33,7 @@ import { useTelemetryIdentity } from "#/hooks/use-telemetry-identity";
 import { useSyncDocumentLanguage } from "#/hooks/use-sync-document-language";
 import { useApplyPreferences } from "#/hooks/use-apply-preferences";
 import { installDiagnosticsCollector } from "#/utils/diagnostics";
+import { UploadAppDialog } from "#/components/features/apps/upload-app-dialog";
 import { LoadingSpinner } from "#/components/shared/loading-spinner";
 import { CloudOrganizationBoundary } from "#/components/features/backends/cloud-organization-boundary";
 import { useAppTitle } from "#/hooks/use-app-title";
@@ -233,6 +234,7 @@ function MainAppContent() {
           >
             <DocumentTitle />
             <TitleBarDragRegion />
+            <UploadAppDialog />
             <Sidebar />
 
             <MobileNavBackgroundContent>

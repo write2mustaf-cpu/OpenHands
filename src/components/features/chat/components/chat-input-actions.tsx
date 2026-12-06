@@ -18,7 +18,8 @@ import {
   Paperclip,
   Puzzle,
   ScanSearch,
-  Settings,
+  LifeBuoy,
+  PackagePlus,
   Sparkles,
   Square,
   SunMoon,
@@ -79,6 +80,7 @@ import { PluginsModal } from "#/components/features/conversation-panel/plugins-m
 import { HooksModal } from "#/components/features/conversation-panel/hooks-modal";
 import { SystemMessageModal } from "#/components/features/conversation-panel/system-message-modal";
 import { I18nKey } from "#/i18n/declaration";
+import { useAppUploadStore } from "#/stores/app-upload-store";
 import { cn } from "#/utils/utils";
 import {
   AGENT_BUILD_PROMPT,
@@ -443,6 +445,14 @@ export function ChatInputActions({
         onSelect: () => onInsertText?.("/settings "),
       },
       {
+        id: "upload-app",
+        group: "tools",
+        label: t(I18nKey.UPLOAD_APP$TITLE),
+        icon: <PackagePlus className="size-4" aria-hidden />,
+        keywords: ["apk", "zip", "analyze", "رفع", "تطبيق"],
+        onSelect: () => useAppUploadStore.getState().openDialog(),
+      },
+      {
         id: "toggle-theme",
         label: t(I18nKey.CHAT_COMMANDS$TOGGLE_THEME),
         icon: <SunMoon className="size-4" aria-hidden />,
@@ -471,8 +481,9 @@ export function ChatInputActions({
       },
       {
         id: "support-links",
+        group: "settings",
         label: t(I18nKey.SUPPORT$LINKS_TITLE),
-        icon: <Settings className="size-4" aria-hidden />,
+        icon: <LifeBuoy className="size-4" aria-hidden />,
         onSelect: () => navigate("/settings"),
       },
     );

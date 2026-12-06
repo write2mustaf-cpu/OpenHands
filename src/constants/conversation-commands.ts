@@ -63,6 +63,7 @@ export const CONVERSATION_COMMAND_IDS = [
   "toggle-theme",
   "undo-last-change",
   "support-links",
+  "upload-app",
   "dictation",
 ] as const;
 
@@ -243,6 +244,23 @@ export const CONVERSATION_COMMAND_DEFINITIONS: Record<
     agentInvocable: false,
     keywords: ["/settings", "command", "engine", "إعدادات", "أوامر"],
     description: "Insert the `/settings` prompt prefix (user gesture only).",
+  },
+  "upload-app": {
+    group: "tools",
+    permission: "read",
+    agentInvocable: false,
+    keywords: [
+      "upload",
+      "apk",
+      "zip",
+      "analyze",
+      "app",
+      "رفع",
+      "تطبيق",
+      "تحليل",
+    ],
+    description:
+      "Upload an APK or a zipped project, analyze its structure in the browser and keep its fingerprint as the restore point.",
   },
   "toggle-theme": {
     group: "settings",
