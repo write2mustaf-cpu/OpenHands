@@ -41,10 +41,12 @@ import {
   FILES_TAB_TREE_WIDTH_STORAGE_KEY,
 } from "#/components/features/files-tab/files-tab-tree.constants";
 import { ResizeHandle } from "#/components/ui/resize-handle";
+import { Check, Copy } from "lucide-react";
 import RefreshIcon from "#/icons/u-refresh.svg?react";
 import LinkExternalIcon from "#/icons/link-external.svg?react";
 import DownloadIcon from "#/icons/u-download.svg?react";
 import { useActiveConversation } from "#/hooks/query/use-active-conversation";
+import { copyToClipboard } from "#/utils/copy-to-clipboard";
 
 /**
  * Workspace file browser. Diff/Commits live in the sibling Commits
@@ -177,6 +179,25 @@ function FilesTab() {
 
   const queryClient = useQueryClient();
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isPathCopied, setIsPathCopied] = useState(false);
+  const copyResetTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copyResetTimer.current) window.clearTimeout(copyResetTimer.current);
+    },
+    [],
+  );
+
+  const copySelectedPath = async () => {
+    if (!selectedPath || !(await copyToClipboard(selectedPath))) return;
+    setIsPathCopied(true);
+    if (copyResetTimer.current) window.clearTimeout(copyResetTimer.current);
+    copyResetTimer.current = window.setTimeout(
+      () => setIsPathCopied(false),
+      1500,
+    );
+  };
   const refreshFiles = async () => {
     setIsRefreshing(true);
     // Bumping the counter re-keys every `workspace-file-content` query, so
@@ -284,6 +305,28 @@ function FilesTab() {
                       onChange={setFilesTabContentViewMode}
                     />
                     <div className="ml-auto flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={copySelectedPath}
+                        aria-label={t(
+                          isPathCopied
+                            ? I18nKey.BUTTON$COPIED
+                            : I18nKey.FILES$COPY_PATH,
+                        )}
+                        title={t(
+                          isPathCopied
+                            ? I18nKey.BUTTON$COPIED
+                            : I18nKey.FILES$COPY_PATH,
+                        )}
+                        data-testid="files-tab-copy-path"
+                        className="flex items-center justify-center w-6.5 py-1 rounded-file-action hover:bg-interactive-hover cursor-pointer text-contrast"
+                      >
+                        {isPathCopied ? (
+                          <Check width={14} height={14} aria-hidden />
+                        ) : (
+                          <Copy width={14} height={14} aria-hidden />
+                        )}
+                      </button>
                       {downloadableFile ? (
                         <button
                           type="button"

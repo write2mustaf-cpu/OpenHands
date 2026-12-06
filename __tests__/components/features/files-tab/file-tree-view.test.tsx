@@ -131,4 +131,80 @@ describe("FileTreeView", () => {
       );
     }
   });
+
+  it("filters the tree by path and reveals matching files", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(
+      <FileTreeView
+        paths={["src/main.ts", "src/utils/helpers.ts", "README.md"]}
+        selectedPath={null}
+        onSelectFile={vi.fn()}
+      />,
+    );
+
+    // Act
+    await user.type(screen.getByTestId("file-tree-search"), "helpers");
+
+    // Assert: only the matching path survives, and its directories auto-open.
+    expect(
+      screen.getByTestId("file-tree-file-src/utils/helpers.ts"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("file-tree-file-src/main.ts"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("file-tree-file-README.md"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("reports no matches and restores the full tree when cleared", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(
+      <FileTreeView
+        paths={["README.md"]}
+        selectedPath={null}
+        onSelectFile={vi.fn()}
+      />,
+    );
+    const search = screen.getByTestId("file-tree-search");
+
+    // Act
+    await user.type(search, "does-not-exist");
+
+    // Assert
+    expect(screen.getByText("FILES$SEARCH_NO_RESULTS")).toBeInTheDocument();
+    expect(screen.queryByTestId("file-tree-view")).not.toBeInTheDocument();
+
+    // Act
+    await user.click(screen.getByTestId("file-tree-search-clear"));
+
+    // Assert
+    expect(screen.getByTestId("file-tree-file-README.md")).toBeInTheDocument();
+    expect(search).toHaveValue("");
+  });
+
+  it("matches Arabic paths typed without hamza or diacritics", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(
+      <FileTreeView
+        paths={["docs/إعداد.md", "docs/تقرير.md"]}
+        selectedPath={null}
+        onSelectFile={vi.fn()}
+      />,
+    );
+
+    // Act: the same word typed with a bare alef still matches.
+    await user.type(screen.getByTestId("file-tree-search"), "اعداد");
+
+    // Assert
+    expect(
+      screen.getByTestId("file-tree-file-docs/إعداد.md"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("file-tree-file-docs/تقرير.md"),
+    ).not.toBeInTheDocument();
+  });
 });

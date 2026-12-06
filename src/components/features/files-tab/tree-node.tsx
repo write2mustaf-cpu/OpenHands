@@ -11,6 +11,7 @@ interface TreeNodeProps {
   depth: number;
   selectedPath: string | null;
   onSelectFile: (path: string) => void;
+  defaultOpen?: boolean;
 }
 
 export function TreeNode({
@@ -18,8 +19,9 @@ export function TreeNode({
   depth,
   selectedPath,
   onSelectFile,
+  defaultOpen = false,
 }: TreeNodeProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   const indentPx = 8 + depth * 12;
 
   if (node.isDirectory) {
@@ -57,6 +59,7 @@ export function TreeNode({
                 key={child.path}
                 node={child}
                 depth={depth + 1}
+                defaultOpen={defaultOpen}
                 selectedPath={selectedPath}
                 onSelectFile={onSelectFile}
               />

@@ -47,6 +47,11 @@ vi.mock("#/utils/custom-toast-handlers", async (importOriginal) => ({
   displayErrorToast: vi.fn(),
 }));
 
+const copyToClipboardMock = vi.hoisted(() => vi.fn(async () => true));
+vi.mock("#/utils/copy-to-clipboard", () => ({
+  copyToClipboard: copyToClipboardMock,
+}));
+
 function renderTab(conversationId: string | null = null) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -1000,5 +1005,38 @@ describe("useFilesTabStore open tabs", () => {
 
     closeOpenPath("c.ts");
     expect(useFilesTabStore.getState().selectedPath).toBe("a.ts");
+  });
+
+  describe("Copy path", () => {
+    it("copies the selected file's path and confirms it in the toolbar", async () => {
+      // Arrange
+      useWorkspaceFileContentMock.mockReturnValue({
+        data: {
+          path: "docs/README.md",
+          kind: "text",
+          text: "# Docs",
+          staticUrl: `data:text/markdown;charset=utf-8;base64,${btoa("# Docs")}`,
+          mimeType: "text/markdown",
+        },
+        isLoading: false,
+        isError: false,
+      });
+      copyToClipboardMock.mockClear();
+      const user = userEvent.setup();
+      openFile("docs/README.md");
+      renderTab();
+
+      // Act
+      await user.click(screen.getByTestId("files-tab-copy-path"));
+
+      // Assert
+      await waitFor(() =>
+        expect(copyToClipboardMock).toHaveBeenCalledWith("docs/README.md"),
+      );
+      expect(screen.getByTestId("files-tab-copy-path")).toHaveAttribute(
+        "aria-label",
+        "BUTTON$COPIED",
+      );
+    });
   });
 });
