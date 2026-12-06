@@ -1,10 +1,17 @@
 import React from "react";
 
 import { usePreferencesStore } from "#/stores/preferences-store";
+import {
+  readPersistedColorTheme,
+  setColorTheme,
+} from "#/themes/color-theme/runtime";
+import { COLOR_THEMES } from "#/themes/color-theme/definitions";
+import type { ColorThemeKey } from "#/themes/color-theme/types";
 
 /**
- * Applies device preferences that need DOM state: text scale, accent color,
- * density and motion. Values without a consumer yet stay stored only.
+ * Applies device preferences that need DOM state: theme, text direction, text
+ * scale, accent color, density and motion. Values without a consumer yet stay
+ * stored only.
  */
 export function applyPreferencesToDocument(
   values: Record<string, unknown>,
@@ -24,6 +31,20 @@ export function applyPreferencesToDocument(
     root.style.setProperty("--app-accent-color", accent);
   } else {
     root.style.removeProperty("--app-accent-color");
+  }
+
+  const theme = values.theme;
+  if (
+    typeof theme === "string" &&
+    Object.hasOwn(COLOR_THEMES, theme) &&
+    readPersistedColorTheme() !== theme
+  ) {
+    setColorTheme(theme as ColorThemeKey);
+  }
+
+  const direction = values.text_direction;
+  if (direction === "rtl" || direction === "ltr") {
+    root.dir = direction;
   }
 
   root.dataset.density =
