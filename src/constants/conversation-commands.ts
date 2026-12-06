@@ -13,7 +13,7 @@ export const CONVERSATION_COMMAND_ACTION_KIND =
 export const CONVERSATION_COMMAND_RESULT_PREFIX = "[conversation-command] ";
 
 export type ConversationCommandGroupId =
-  "repository" | "files" | "build" | "tools" | "ai" | "settings";
+  "repository" | "files" | "apps" | "build" | "ai" | "tools" | "settings";
 
 /**
  * `read` tools never change durable state, `write` tools change it and are

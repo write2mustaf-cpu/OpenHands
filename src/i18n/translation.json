@@ -49247,6 +49247,24 @@
     "ca": "Accions de la conversa",
     "id": "Tindakan percakapan"
   },
+  "CHAT_COMMANDS$GROUP_APPS": {
+    "en": "Apps",
+    "ja": "Apps",
+    "zh-CN": "Apps",
+    "zh-TW": "Apps",
+    "ko-KR": "Apps",
+    "no": "Apps",
+    "it": "Apps",
+    "pt": "Apps",
+    "es": "Apps",
+    "ar": "التطبيقات",
+    "fr": "Apps",
+    "tr": "Apps",
+    "de": "Apps",
+    "uk": "Apps",
+    "ca": "Apps",
+    "id": "Apps"
+  },
   "CHAT_COMMANDS$GROUP_REPOSITORY": {
     "en": "Repository",
     "ja": "リポジトリ",

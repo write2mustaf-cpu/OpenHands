@@ -446,7 +446,7 @@ export function ChatInputActions({
       },
       {
         id: "my-apps",
-        group: "tools",
+        group: "apps",
         label: t(I18nKey.MY_APPS$TITLE),
         icon: <FolderOpen className="size-4" aria-hidden />,
         keywords: ["apps", "uploaded", "تطبيقاتي", "المرفوعة"],
@@ -454,7 +454,7 @@ export function ChatInputActions({
       },
       {
         id: "upload-app",
-        group: "tools",
+        group: "apps",
         label: t(I18nKey.UPLOAD_APP$TITLE),
         icon: <PackagePlus className="size-4" aria-hidden />,
         keywords: ["apk", "zip", "analyze", "رفع", "تطبيق"],

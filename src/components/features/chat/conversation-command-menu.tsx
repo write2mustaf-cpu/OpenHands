@@ -45,15 +45,17 @@ export interface ConversationCommandItem {
 const GROUP_ORDER: ConversationCommandGroupId[] = [
   "repository",
   "files",
+  "apps",
   "build",
-  "tools",
   "ai",
+  "tools",
   "settings",
 ];
 
 const GROUP_LABEL_KEYS: Record<ConversationCommandGroupId, I18nKey> = {
   repository: I18nKey.CHAT_COMMANDS$GROUP_REPOSITORY,
   files: I18nKey.CHAT_COMMANDS$GROUP_FILES,
+  apps: I18nKey.CHAT_COMMANDS$GROUP_APPS,
   build: I18nKey.CHAT_COMMANDS$GROUP_BUILD,
   tools: I18nKey.CHAT_COMMANDS$GROUP_TOOLS,
   ai: I18nKey.CHAT_COMMANDS$GROUP_AI,
