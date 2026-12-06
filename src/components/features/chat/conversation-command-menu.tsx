@@ -8,23 +8,36 @@ import { useCloseOnEscape } from "#/hooks/use-close-on-escape";
 import { matchesSearchText } from "#/utils/search-normalization";
 import { chatInputIconButtonClassName } from "#/utils/form-control-classes";
 import { cn } from "#/utils/utils";
-import type { ConversationCommandId } from "#/constants/conversation-commands";
-
-export type ConversationCommandGroupId =
-  "repository" | "files" | "build" | "tools" | "ai" | "settings";
+import {
+  getConversationCommandDefinition,
+  type ConversationCommandGroupId,
+  type ConversationCommandId,
+} from "#/constants/conversation-commands";
+import {
+  executeConversationCommand,
+  type ConversationCommandArgs,
+} from "#/services/conversation-commands";
+import {
+  selectRecentCommandIds,
+  useConversationCommandLogStore,
+} from "#/stores/conversation-command-log-store";
 
 export interface ConversationCommandItem {
   id: ConversationCommandId;
-  group: ConversationCommandGroupId;
   label: string;
   icon: React.ReactNode;
-  /** Extra words the search should match, not shown to the user. */
+  /** Overrides the registry group; defaults to the definition's group. */
+  group?: ConversationCommandGroupId;
+  /** Extra search words on top of the definition's keywords. */
   keywords?: string[];
   disabled?: boolean;
-  /** Whether the agent may run this command through the client tool. Defaults
-   * to true; user-gesture actions (file pickers, dictation) opt out. */
+  /** Overrides the registry value; user-gesture actions opt out. */
   agentInvocable?: boolean;
-  onSelect: () => void;
+  onSelect: (
+    args?: ConversationCommandArgs,
+  ) => void | Promise<void> | (() => void | Promise<void>);
+  /** Static undo for commands whose inverse does not depend on run state. */
+  undo?: (args?: ConversationCommandArgs) => void | Promise<void>;
 }
 
 const GROUP_ORDER: ConversationCommandGroupId[] = [
@@ -78,13 +91,88 @@ export function ConversationCommandMenu({
   );
   useCloseOnEscape(isOpen, () => setIsOpen(false), triggerRef);
 
-  const filteredItems = React.useMemo(
+  const logEntries = useConversationCommandLogStore((state) => state.entries);
+
+  const resolvedItems = React.useMemo(
     () =>
-      items.filter((item) =>
-        matchesSearchText([item.label, ...(item.keywords ?? [])], query),
-      ),
-    [items, query],
+      items.map((item) => {
+        const definition = getConversationCommandDefinition(item.id);
+        return {
+          item,
+          group: item.group ?? definition?.group ?? "tools",
+          keywords: [...(item.keywords ?? []), ...(definition?.keywords ?? [])],
+        };
+      }),
+    [items],
   );
+
+  const filteredEntries = React.useMemo(
+    () =>
+      resolvedItems.filter(({ item, keywords }) =>
+        matchesSearchText([item.label, ...keywords], query),
+      ),
+    [resolvedItems, query],
+  );
+
+  const recentIds = React.useMemo(
+    () => (query ? [] : selectRecentCommandIds(logEntries)),
+    [logEntries, query],
+  );
+
+  // Recents float to the top so the most-used commands are one click away,
+  // while keeping the keyboard order identical to the visual order.
+  const visibleEntries = React.useMemo(() => {
+    if (recentIds.length === 0) return filteredEntries;
+    const byId = new Map(
+      filteredEntries.map((entry) => [entry.item.id, entry]),
+    );
+    const recent = recentIds
+      .map((id) => byId.get(id as ConversationCommandId))
+      .filter((entry): entry is (typeof filteredEntries)[number] =>
+        Boolean(entry),
+      );
+    const recentSet = new Set(recent.map((entry) => entry.item.id));
+    return [
+      ...recent,
+      ...filteredEntries.filter((entry) => !recentSet.has(entry.item.id)),
+    ];
+  }, [filteredEntries, recentIds]);
+
+  const sections = React.useMemo(() => {
+    if (visibleEntries.length === 0) return [];
+    if (query) {
+      return [{ id: "all", label: null, entries: visibleEntries }];
+    }
+    const recentSet = new Set(recentIds);
+    const next: {
+      id: string;
+      label: string | null;
+      entries: typeof visibleEntries;
+    }[] = [];
+    const recentEntries = visibleEntries.filter((entry) =>
+      recentSet.has(entry.item.id),
+    );
+    if (recentEntries.length > 0) {
+      next.push({
+        id: "recent",
+        label: t(I18nKey.CHAT_COMMANDS$GROUP_RECENT),
+        entries: recentEntries,
+      });
+    }
+    for (const groupId of GROUP_ORDER) {
+      const entries = visibleEntries.filter(
+        (entry) => entry.group === groupId && !recentSet.has(entry.item.id),
+      );
+      if (entries.length > 0) {
+        next.push({
+          id: groupId,
+          label: t(GROUP_LABEL_KEYS[groupId]),
+          entries,
+        });
+      }
+    }
+    return next;
+  }, [query, recentIds, t, visibleEntries]);
 
   React.useEffect(() => {
     setActiveIndex(0);
@@ -124,36 +212,49 @@ export function ConversationCommandMenu({
     };
   }, [isOpen]);
 
-  const runItem = (item: ConversationCommandItem | undefined) => {
-    if (!item || item.disabled) return;
+  const runItem = (entry: (typeof visibleEntries)[number] | undefined) => {
+    if (!entry || entry.item.disabled) return;
+    const { item } = entry;
+    const definition = getConversationCommandDefinition(item.id);
+    if (
+      definition?.permission === "destructive" &&
+      !window.confirm(
+        t(I18nKey.CHAT_COMMANDS$CONFIRM_DESTRUCTIVE, { command: item.label }),
+      )
+    ) {
+      return;
+    }
     setIsOpen(false);
-    item.onSelect();
+    const result = executeConversationCommand(item.id);
+    // The composer registers its commands in an effect, so a click before
+    // that (or in an isolated render) still runs the item's own handler.
+    if (!result.ok && result.reason === "unavailable") item.onSelect();
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActiveIndex((index) =>
-        filteredItems.length === 0 ? 0 : (index + 1) % filteredItems.length,
+        visibleEntries.length === 0 ? 0 : (index + 1) % visibleEntries.length,
       );
       return;
     }
     if (event.key === "ArrowUp") {
       event.preventDefault();
       setActiveIndex((index) =>
-        filteredItems.length === 0
+        visibleEntries.length === 0
           ? 0
-          : (index - 1 + filteredItems.length) % filteredItems.length,
+          : (index - 1 + visibleEntries.length) % visibleEntries.length,
       );
       return;
     }
     if (event.key === "Enter") {
       event.preventDefault();
-      runItem(filteredItems[activeIndex]);
+      runItem(visibleEntries[activeIndex]);
     }
   };
 
-  const activeItem = filteredItems[activeIndex];
+  const activeItem = visibleEntries[activeIndex]?.item;
   const showFooter = Boolean(footer) && query.length === 0;
 
   return (
@@ -235,60 +336,61 @@ export function ConversationCommandMenu({
               aria-label={t(I18nKey.CHAT_COMMANDS$ARIA_LABEL)}
               className="custom-scrollbar max-h-120 min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5"
             >
-              {filteredItems.length === 0 ? (
+              {visibleEntries.length === 0 ? (
                 <p className="px-3 py-6 text-center text-xs text-muted">
                   {t(I18nKey.CHAT_COMMANDS$EMPTY)}
                 </p>
               ) : (
-                GROUP_ORDER.map((groupId) => {
-                  const groupItems = filteredItems.filter(
-                    (item) => item.group === groupId,
-                  );
-                  if (groupItems.length === 0) return null;
-                  return (
-                    <section key={groupId} className="py-1">
+                sections.map((section) => (
+                  <section
+                    key={section.id}
+                    className="py-1"
+                    data-testid={`conversation-command-group-${section.id}`}
+                  >
+                    {section.label ? (
                       <div className="px-2 pb-1 pt-1 text-4xs font-semibold uppercase tracking-label text-text-dim">
-                        {t(GROUP_LABEL_KEYS[groupId])}
+                        {section.label}
                       </div>
-                      {groupItems.map((item) => {
-                        const index = filteredItems.indexOf(item);
-                        const isActive = index === activeIndex;
-                        return (
-                          <button
-                            key={item.id}
-                            ref={(node) => {
-                              if (node) optionRefs.current.set(item.id, node);
-                              else optionRefs.current.delete(item.id);
-                            }}
-                            id={`conversation-command-option-${item.id}`}
-                            type="button"
-                            role="option"
-                            aria-selected={isActive}
-                            data-testid={`conversation-command-${item.id}`}
-                            disabled={item.disabled}
-                            onMouseEnter={() => setActiveIndex(index)}
-                            onClick={() => runItem(item)}
-                            className={cn(
-                              "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-contrast",
-                              "transition-colors duration-100",
-                              isActive && "bg-interactive-hover",
-                              item.disabled
-                                ? "cursor-not-allowed opacity-50"
-                                : "cursor-pointer hover:bg-interactive-hover",
-                            )}
-                          >
-                            <span className="flex size-5 shrink-0 items-center justify-center text-muted">
-                              {item.icon}
-                            </span>
-                            <span className="min-w-0 flex-1 truncate">
-                              {item.label}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </section>
-                  );
-                })
+                    ) : null}
+                    {section.entries.map((entry) => {
+                      const { item } = entry;
+                      const index = visibleEntries.indexOf(entry);
+                      const isActive = index === activeIndex;
+                      return (
+                        <button
+                          key={item.id}
+                          ref={(node) => {
+                            if (node) optionRefs.current.set(item.id, node);
+                            else optionRefs.current.delete(item.id);
+                          }}
+                          id={`conversation-command-option-${item.id}`}
+                          type="button"
+                          role="option"
+                          aria-selected={isActive}
+                          data-testid={`conversation-command-${item.id}`}
+                          disabled={item.disabled}
+                          onMouseEnter={() => setActiveIndex(index)}
+                          onClick={() => runItem(entry)}
+                          className={cn(
+                            "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-contrast",
+                            "transition-colors duration-100",
+                            isActive && "bg-interactive-hover",
+                            item.disabled
+                              ? "cursor-not-allowed opacity-50"
+                              : "cursor-pointer hover:bg-interactive-hover",
+                          )}
+                        >
+                          <span className="flex size-5 shrink-0 items-center justify-center text-muted">
+                            {item.icon}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate">
+                            {item.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </section>
+                ))
               )}
             </div>
 

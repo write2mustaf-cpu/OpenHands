@@ -54,7 +54,7 @@ import {
   StreamingDeltaBatcher,
 } from "#/utils/streaming-delta-batcher";
 import { handleCanvasUIAction } from "#/services/canvas-ui";
-import { runConversationCommand } from "#/services/conversation-commands";
+import { handleConversationCommandAction } from "#/services/conversation-command-invocation";
 import { handleAutomationFormUpdateAction } from "#/services/automation-form";
 import { handleLaunchChildConversationAction } from "#/services/child-conversation-launch";
 import { handleRequestSecretAction } from "#/services/secret-request";
@@ -1040,9 +1040,12 @@ export function ConversationWebSocketProvider({
           }
 
           // Agent-invoked ⋮ menu command. The composer registers the commands
-          // it can currently run; unknown or user-gesture-only ids are ignored.
+          // it can currently run; refusals are reported back to the agent.
           if (isConversationCommandActionEvent(event)) {
-            runConversationCommand(event.action.command_id);
+            void handleConversationCommandAction(
+              event.action,
+              conversationId ?? null,
+            );
           }
 
           if (isAutomationFormUpdateActionEvent(event)) {

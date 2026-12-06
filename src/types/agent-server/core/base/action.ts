@@ -346,6 +346,7 @@ export interface ConversationCommandAction extends ActionBase<
   typeof CONVERSATION_COMMAND_ACTION_KIND
 > {
   command_id: string;
+  arguments?: Record<string, unknown>;
 }
 
 /**

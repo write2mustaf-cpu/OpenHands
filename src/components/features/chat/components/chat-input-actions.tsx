@@ -23,6 +23,7 @@ import {
   Square,
   SunMoon,
   Terminal,
+  Undo2,
   Webhook,
   Wrench,
 } from "lucide-react";
@@ -58,12 +59,18 @@ import { getRepositoryFusionCopy } from "#/components/features/repositories/repo
 import { useActiveConversation } from "#/hooks/query/use-active-conversation";
 import { useConversationNameContextMenu } from "#/hooks/use-conversation-name-context-menu";
 import { useSettingsEngine } from "#/hooks/use-settings-engine";
-import { registerConversationCommands } from "#/services/conversation-commands";
+import {
+  registerConversationCommands,
+  undoLastConversationCommand,
+} from "#/services/conversation-commands";
 import type { ConversationCommandId } from "#/constants/conversation-commands";
 import { useDictation } from "#/hooks/chat/use-dictation";
 import { useContextWindowUsage } from "#/hooks/use-context-window-usage";
 import { useCompactContextAction } from "#/hooks/use-compact-context-action";
-import { displayErrorToast } from "#/utils/custom-toast-handlers";
+import {
+  displayErrorToast,
+  displaySuccessToast,
+} from "#/utils/custom-toast-handlers";
 import { getContextWindowUsagePercentage } from "#/utils/format-token-count";
 import { useComposerDockedMinimal } from "#/context/composer-docked-context";
 import { ProjectFilePicker } from "#/components/features/projects/project-file-picker";
@@ -216,19 +223,22 @@ export function ChatInputActions({
       next.push(
         {
           id: "open-project",
-          group: "repository",
           label: t(I18nKey.PROJECTS$TITLE),
           icon: <FolderGit2 className="size-4" aria-hidden />,
-          keywords: ["repositories", "projects", "workspace", "board"],
-          onSelect: () =>
-            navigate(projectId ? `/projects/${projectId}` : "/projects"),
+          onSelect: (args) => {
+            const targetProjectId =
+              typeof args?.project_id === "string"
+                ? args.project_id
+                : projectId;
+            navigate(
+              targetProjectId ? `/projects/${targetProjectId}` : "/projects",
+            );
+          },
         },
         {
           id: "repository-fusion",
-          group: "repository",
           label: getRepositoryFusionCopy(i18n.language).openFusion,
           icon: <GitMerge className="size-4" aria-hidden />,
-          keywords: ["merge", "fusion", "compare", "repositories", "import"],
           onSelect: () => navigate("/projects/fusion"),
         },
       );
@@ -236,24 +246,18 @@ export function ChatInputActions({
 
     next.push({
       id: "attach-files",
-      group: "files",
       label: t(I18nKey.CHAT_COMMANDS$ATTACH_FILES),
       icon: <Paperclip className="size-4" aria-hidden />,
-      keywords: ["upload", "image", "attachment"],
       disabled,
-      agentInvocable: false,
       onSelect: onAddFileClick,
     });
 
     if (projectId) {
       next.push({
         id: "project-file",
-        group: "files",
         label: t(I18nKey.PROJECTS$ATTACH_FILE),
         icon: <FolderOpen className="size-4" aria-hidden />,
-        keywords: ["project"],
         disabled,
-        agentInvocable: false,
         onSelect: () => setProjectFilePickerOpen(true),
       });
     }
@@ -261,10 +265,8 @@ export function ChatInputActions({
     if (conversationId) {
       next.push({
         id: "workspace-files",
-        group: "files",
         label: t(I18nKey.CHAT_COMMANDS$WORKSPACE_FILES),
         icon: <FolderTree className="size-4" aria-hidden />,
-        keywords: ["explorer", "tree", "open"],
         onSelect: () => navigateToTab("files"),
       });
     }
@@ -274,86 +276,79 @@ export function ChatInputActions({
       label: I18nKey;
       icon: React.ReactNode;
       prompt: string;
-      keywords: string[];
     }[] = [
       {
         id: "build-project",
         label: I18nKey.CHAT_COMMANDS$BUILD_PROJECT,
         icon: <Hammer className="size-4" aria-hidden />,
         prompt: AGENT_BUILD_PROMPT,
-        keywords: ["compile", "bundle", "make"],
       },
       {
         id: "fix-errors",
         label: I18nKey.CHAT_COMMANDS$FIX_ERRORS,
         icon: <Bug className="size-4" aria-hidden />,
         prompt: AGENT_FIX_PROMPT,
-        keywords: ["errors", "warnings", "debug"],
       },
       {
         id: "run-tests",
         label: I18nKey.CHAT_COMMANDS$RUN_TESTS,
         icon: <FlaskConical className="size-4" aria-hidden />,
         prompt: AGENT_TEST_PROMPT,
-        keywords: ["test", "spec", "verify"],
       },
       {
         id: "review-code",
         label: I18nKey.CHAT_COMMANDS$REVIEW_CODE,
         icon: <ScanSearch className="size-4" aria-hidden />,
         prompt: AGENT_REVIEW_PROMPT,
-        keywords: ["review", "audit", "security", "quality"],
       },
     ];
 
     for (const action of buildActions) {
       next.push({
         id: action.id,
-        group: "build",
         label: t(action.label),
         icon: action.icon,
-        keywords: action.keywords,
         disabled: disabled || !onSendPrompt,
-        onSelect: () => onSendPrompt?.(action.prompt),
+        onSelect: (args) => {
+          const extra =
+            typeof args?.instructions === "string"
+              ? args.instructions.trim()
+              : "";
+          onSendPrompt?.(
+            extra ? `${action.prompt}\n\n${extra}` : action.prompt,
+          );
+        },
       });
     }
 
     if (shouldShowAgentTools) {
       next.push({
         id: "agent-tools",
-        group: "tools",
         label: t(I18nKey.SYSTEM_MESSAGE_MODAL$TOOLS_TAB),
         icon: <Wrench className="size-4" aria-hidden />,
-        keywords: ["system", "prompt", "metadata"],
-        onSelect: handleShowAgentTools,
+        onSelect: () => handleShowAgentTools(),
       });
     }
     if (shouldShowPlugins) {
       next.push({
         id: "plugins",
-        group: "tools",
         label: t(I18nKey.PLUGINS_MODAL$TITLE),
         icon: <Puzzle className="size-4" aria-hidden />,
-        keywords: ["plugins", "extensions"],
-        onSelect: handleShowPlugins,
+        onSelect: () => handleShowPlugins(),
       });
     }
     next.push({
       id: "skills",
-      group: "tools",
       label: t(I18nKey.SKILLS_MODAL$TITLE),
       icon: <Sparkles className="size-4" aria-hidden />,
-      keywords: ["skills", "catalog"],
-      onSelect: handleShowSkills,
+      onSelect: () => handleShowSkills(),
     });
     if (shouldShowHooks) {
       next.push({
         id: "hooks",
-        group: "tools",
         label: t(I18nKey.HOOKS_MODAL$TITLE),
         icon: <Webhook className="size-4" aria-hidden />,
-        keywords: ["hooks", "automation"],
-        onSelect: handleShowHooks,
+        onSelect: () => handleShowHooks(),
       });
     }
 
@@ -361,37 +356,29 @@ export function ChatInputActions({
       next.push(
         {
           id: "terminal",
-          group: "tools",
           label: t(I18nKey.COMMON$TERMINAL),
           icon: <Terminal className="size-4" aria-hidden />,
-          keywords: ["shell", "console", "command"],
           onSelect: () => navigateToTab("terminal"),
         },
         {
           id: "browser",
-          group: "tools",
           label: t(I18nKey.COMMON$BROWSER),
           icon: <Globe className="size-4" aria-hidden />,
-          keywords: ["web", "preview"],
           onSelect: () => navigateToTab("browser"),
         },
         {
           id: "context-usage",
-          group: "tools",
           label:
             contextUsagePercentage === null
               ? t(I18nKey.CHAT_INTERFACE$SHOW_CONTEXT)
               : `${t(I18nKey.CHAT_INTERFACE$SHOW_CONTEXT)} · ${contextUsagePercentage}%`,
           icon: <Gauge className="size-4" aria-hidden />,
-          keywords: ["tokens", "usage", "compact"],
           onSelect: () => navigateToTab("usage"),
         },
         {
           id: "compact-context",
-          group: "tools",
           label: t(I18nKey.CONVERSATION$COMPACT_CONTEXT),
           icon: <Minimize className="size-4" aria-hidden />,
-          keywords: ["tokens", "summarize", "compress"],
           disabled: isCompactDisabled || isCompacting,
           onSelect: () => {
             void handleCompact();
@@ -408,7 +395,6 @@ export function ChatInputActions({
       const isRecording = dictationStatus === "recording";
       next.push({
         id: "dictation",
-        group: "tools",
         label: t(
           isRecording
             ? I18nKey.CHAT_INTERFACE$STOP_DICTATION
@@ -419,10 +405,8 @@ export function ChatInputActions({
         ) : (
           <Mic className="size-4" aria-hidden />
         ),
-        keywords: ["voice", "microphone", "speech", "transcribe"],
         disabled:
           dictationStatus === "starting" || dictationStatus === "transcribing",
-        agentInvocable: false,
         onSelect: () => {
           void toggleDictation();
         },
@@ -433,19 +417,15 @@ export function ChatInputActions({
       next.push(
         {
           id: "code-mode",
-          group: "ai",
           label: t(I18nKey.COMMON$CODE),
           icon: <Code2 className="size-4" aria-hidden />,
-          keywords: ["agent", "mode"],
           disabled: conversationMode === "code",
           onSelect: () => setConversationMode("code"),
         },
         {
           id: "plan-mode",
-          group: "ai",
           label: t(I18nKey.COMMON$PLAN),
           icon: <ListChecks className="size-4" aria-hidden />,
-          keywords: ["agent", "mode", "plan"],
           disabled: conversationMode === "plan" || isCreatingConversation,
           onSelect: () => {
             handlePlanClick();
@@ -457,34 +437,42 @@ export function ChatInputActions({
     next.push(
       {
         id: "settings-commands",
-        group: "settings",
         label: t(I18nKey.CHAT_COMMANDS$SETTINGS_COMMANDS),
         icon: <Command className="size-4" aria-hidden />,
-        keywords: ["/settings", "command", "engine"],
         disabled: !onInsertText,
-        agentInvocable: false,
         onSelect: () => onInsertText?.("/settings "),
       },
       {
         id: "toggle-theme",
-        group: "settings",
         label: t(I18nKey.CHAT_COMMANDS$TOGGLE_THEME),
         icon: <SunMoon className="size-4" aria-hidden />,
-        keywords: ["appearance", "light", "dark", "theme"],
         onSelect: () => {
+          const previousTheme = engine.get("theme");
           const nextTheme =
-            engine.get("theme") === "light-plus"
-              ? "openhands-deepsea"
-              : "light-plus";
+            previousTheme === "light-plus" ? "openhands-deepsea" : "light-plus";
           void engine.set("theme", nextTheme, { confirm: true });
+          return () => {
+            void engine.set("theme", previousTheme, { confirm: true });
+          };
+        },
+      },
+      {
+        id: "undo-last-change",
+        label: t(I18nKey.CHAT_COMMANDS$UNDO_LAST_CHANGE),
+        icon: <Undo2 className="size-4" aria-hidden />,
+        onSelect: async () => {
+          const undone = await undoLastConversationCommand();
+          if (undone) {
+            displaySuccessToast(t(I18nKey.CHAT_COMMANDS$UNDO_DONE));
+          } else {
+            displayErrorToast(t(I18nKey.CHAT_COMMANDS$UNDO_NOTHING));
+          }
         },
       },
       {
         id: "open-settings",
-        group: "settings",
         label: t(I18nKey.COMMAND_MENU$SETTINGS_TITLE),
         icon: <Settings className="size-4" aria-hidden />,
-        keywords: ["preferences", "configuration"],
         onSelect: () => navigate("/settings"),
       },
     );
@@ -529,7 +517,11 @@ export function ChatInputActions({
   React.useEffect(() => {
     const invocable = items
       .filter((item) => !item.disabled && item.agentInvocable !== false)
-      .map((item) => ({ id: item.id, run: item.onSelect }));
+      .map((item) => ({
+        id: item.id,
+        run: item.onSelect,
+        undo: item.undo,
+      }));
     return registerConversationCommands(invocable);
   }, [items]);
 
