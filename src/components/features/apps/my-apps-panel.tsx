@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Copy, FileArchive, Trash2, X } from "lucide-react";
+import { ArrowRight, Copy, FileArchive, Pencil, Trash2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useAppUploadStore } from "#/stores/app-upload-store";
@@ -15,7 +15,7 @@ export function MyAppsPanel({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { apps, load, removeApp, saveApp } = useAppUploadStore();
+  const { apps, load, removeApp, renameApp, saveApp } = useAppUploadStore();
   const [selectedId, setSelectedId] = useState<string | undefined>(
     initialAppId,
   );
@@ -71,6 +71,13 @@ export function MyAppsPanel({
         ) : selected ? (
           <AppDetail
             app={selected}
+            onRename={async () => {
+              const name = window.prompt(
+                t(I18nKey.MY_APPS$RENAME_PROMPT),
+                selected.name,
+              );
+              if (name) await renameApp(selected.id, name);
+            }}
             onDelete={async () => {
               if (
                 !window.confirm(
@@ -129,10 +136,12 @@ function AppDetail({
   app,
   onDelete,
   onClone,
+  onRename,
 }: {
   app: StoredApp;
   onDelete: () => void | Promise<void>;
   onClone: () => void | Promise<void>;
+  onRename: () => void | Promise<void>;
 }) {
   const { t } = useTranslation();
   const manifest = app.analysis.manifest;
@@ -183,7 +192,33 @@ function AppDetail({
         </ul>
       </section>
 
+      <section className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
+        <h3 className="text-sm font-semibold text-contrast">
+          {t(I18nKey.MY_APPS$ACTIVITY)}
+        </h3>
+        <ul
+          className="flex flex-col gap-1 text-2xs text-muted"
+          data-testid="my-apps-activity"
+        >
+          {(app.activity ?? []).map((entry) => (
+            <li key={`${entry.at}-${entry.action}`}>
+              {new Date(entry.at).toLocaleString()} — {entry.action}
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <div className="flex flex-wrap gap-2">
+        <BrandButton
+          type="button"
+          variant="secondary"
+          onClick={() => void onRename()}
+        >
+          <span className="inline-flex items-center gap-2">
+            <Pencil className="size-4" aria-hidden />
+            {t(I18nKey.MY_APPS$RENAME)}
+          </span>
+        </BrandButton>
         <BrandButton
           type="button"
           variant="secondary"

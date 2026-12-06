@@ -26,6 +26,8 @@ interface AppUploadState {
     replaceId?: string,
   ) => Promise<StoredApp>;
   removeApp: (id: string) => Promise<void>;
+  renameApp: (id: string, name: string) => Promise<void>;
+  logActivity: (id: string, action: string) => Promise<void>;
 }
 
 export const useAppUploadStore = create<AppUploadState>()((set, get) => ({
@@ -56,12 +58,41 @@ export const useAppUploadStore = create<AppUploadState>()((set, get) => ({
       analysis,
       files,
       blob,
+      activity: [{ at: Date.now(), action: "uploaded" }],
     };
     await saveStoredApp(app);
     set((state) => ({
       apps: [app, ...state.apps.filter((entry) => entry.id !== app.id)],
     }));
     return app;
+  },
+  async renameApp(id, name) {
+    const app = get().apps.find((entry) => entry.id === id);
+    if (!app || !name.trim()) return;
+    const next: StoredApp = {
+      ...app,
+      name: name.trim(),
+      activity: [
+        { at: Date.now(), action: `renamed to ${name.trim()}` },
+        ...(app.activity ?? []),
+      ],
+    };
+    await saveStoredApp(next);
+    set((state) => ({
+      apps: state.apps.map((entry) => (entry.id === id ? next : entry)),
+    }));
+  },
+  async logActivity(id, action) {
+    const app = get().apps.find((entry) => entry.id === id);
+    if (!app) return;
+    const next: StoredApp = {
+      ...app,
+      activity: [{ at: Date.now(), action }, ...(app.activity ?? [])],
+    };
+    await saveStoredApp(next);
+    set((state) => ({
+      apps: state.apps.map((entry) => (entry.id === id ? next : entry)),
+    }));
   },
   async removeApp(id) {
     await deleteStoredApp(id);

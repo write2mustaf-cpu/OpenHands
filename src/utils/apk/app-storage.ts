@@ -4,6 +4,11 @@ const DB_NAME = "openhands-uploaded-apps";
 const STORE = "apps";
 const VERSION = 1;
 
+export interface AppActivity {
+  at: number;
+  action: string;
+}
+
 export interface StoredApp {
   id: string;
   name: string;
@@ -16,6 +21,8 @@ export interface StoredApp {
   files: string[];
   /** The uploaded archive, kept so the app survives a restart. */
   blob: Blob;
+  /** Newest first; absent on records written before the log existed. */
+  activity?: AppActivity[];
 }
 
 function openDb(): Promise<IDBDatabase> {
