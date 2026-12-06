@@ -31,6 +31,8 @@ export interface ConversationCommandItem {
   /** Extra search words on top of the definition's keywords. */
   keywords?: string[];
   disabled?: boolean;
+  /** Short explanation shown on a disabled card, e.g. "Choose a repository first". */
+  disabledReason?: string;
   /** Overrides the registry value; user-gesture actions opt out. */
   agentInvocable?: boolean;
   onSelect: (
@@ -58,9 +60,6 @@ const GROUP_LABEL_KEYS: Record<ConversationCommandGroupId, I18nKey> = {
   settings: I18nKey.COMMAND_MENU$GROUP_SETTINGS,
 };
 
-const MENU_WIDTH = 340;
-const VIEWPORT_GAP = 8;
-
 interface ConversationCommandMenuProps {
   items: ConversationCommandItem[];
   disabled?: boolean;
@@ -81,7 +80,6 @@ export function ConversationCommandMenu({
   const [isOpen, setIsOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
-  const [portalStyle, setPortalStyle] = React.useState<React.CSSProperties>();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const optionRefs = React.useRef(new Map<string, HTMLButtonElement>());
@@ -184,34 +182,6 @@ export function ConversationCommandMenu({
     return () => cancelAnimationFrame(frame);
   }, [isOpen]);
 
-  React.useLayoutEffect(() => {
-    if (!isOpen || !triggerRef.current) return undefined;
-
-    const trigger = triggerRef.current;
-    const updatePosition = () => {
-      const rect = trigger.getBoundingClientRect();
-      const left = Math.max(
-        VIEWPORT_GAP,
-        Math.min(rect.left, window.innerWidth - MENU_WIDTH - VIEWPORT_GAP),
-      );
-      setPortalStyle({
-        position: "fixed",
-        left,
-        bottom: window.innerHeight - rect.top + VIEWPORT_GAP,
-        width: MENU_WIDTH,
-        zIndex: 9999,
-      });
-    };
-
-    updatePosition();
-    window.addEventListener("resize", updatePosition);
-    window.addEventListener("scroll", updatePosition, true);
-    return () => {
-      window.removeEventListener("resize", updatePosition);
-      window.removeEventListener("scroll", updatePosition, true);
-    };
-  }, [isOpen]);
-
   const runItem = (entry: (typeof visibleEntries)[number] | undefined) => {
     if (!entry || entry.item.disabled) return;
     const { item } = entry;
@@ -282,128 +252,168 @@ export function ConversationCommandMenu({
         <MoreVertical className="size-4" aria-hidden />
       </button>
 
-      {isOpen && typeof document !== "undefined" && portalStyle ? (
+      {isOpen && typeof document !== "undefined" ? (
         <AppearancePortal>
-          <div
-            ref={menuRef}
-            style={portalStyle}
-            role="dialog"
-            aria-label={t(I18nKey.CHAT_COMMANDS$ARIA_LABEL)}
-            data-testid="conversation-command-menu"
-            className={cn(
-              "flex flex-col overflow-hidden rounded-xl border border-border bg-surface",
-              "shadow-lg animate-in fade-in-0 slide-in-from-bottom-2 duration-150",
-            )}
-          >
-            <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-              <Search className="size-4 shrink-0 text-text-dim" />
-              <input
-                ref={inputRef}
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={t(I18nKey.COMMAND_MENU$PLACEHOLDER)}
-                aria-label={t(I18nKey.COMMAND_MENU$SEARCH_LABEL)}
-                role="combobox"
-                aria-expanded="true"
-                aria-controls="conversation-command-listbox"
-                aria-activedescendant={
-                  activeItem
-                    ? `conversation-command-option-${activeItem.id}`
-                    : undefined
-                }
-                className="h-8 min-w-0 flex-1 bg-transparent text-sm text-contrast outline-none placeholder:text-text-dim"
-              />
-              {query ? (
+          <div className="fixed inset-0 z-[9999] flex items-end justify-center">
+            <button
+              type="button"
+              aria-label={t(I18nKey.SUPPORT$CANCEL)}
+              data-testid="conversation-command-backdrop"
+              onClick={() => setIsOpen(false)}
+              className="absolute inset-0 bg-black/50 animate-in fade-in-0 duration-150"
+            />
+            <div
+              ref={menuRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={t(I18nKey.CHAT_COMMANDS$ARIA_LABEL)}
+              data-testid="conversation-command-menu"
+              className={cn(
+                "relative flex max-h-[88dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-border bg-surface",
+                "shadow-2xl animate-in slide-in-from-bottom-4 duration-200",
+              )}
+            >
+              <div className="flex flex-col items-center gap-1 pt-2">
+                <span aria-hidden className="h-1 w-10 rounded-full bg-border" />
+              </div>
+
+              <div className="flex items-center justify-between gap-2 px-4 pt-2">
+                <h2 className="text-base font-semibold text-contrast">
+                  {t(I18nKey.CHAT_INTERFACE$MORE_INPUT_ACTIONS)}
+                </h2>
                 <button
                   type="button"
-                  className="inline-flex size-6 items-center justify-center rounded-md text-muted hover:bg-surface-raised hover:text-contrast"
-                  aria-label={t(I18nKey.COMMAND_MENU$CLEAR_SEARCH_LABEL)}
-                  onClick={() => {
-                    setQuery("");
-                    inputRef.current?.focus();
-                  }}
+                  onClick={() => setIsOpen(false)}
+                  aria-label={t(I18nKey.SUPPORT$CANCEL)}
+                  className="inline-flex size-11 items-center justify-center rounded-lg text-muted hover:bg-surface-raised hover:text-contrast"
                 >
-                  <X className="size-3.5" />
+                  <X className="size-5" aria-hidden />
                 </button>
-              ) : null}
-            </div>
-
-            <div
-              id="conversation-command-listbox"
-              role="listbox"
-              aria-label={t(I18nKey.CHAT_COMMANDS$ARIA_LABEL)}
-              className="custom-scrollbar max-h-120 min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5"
-            >
-              {visibleEntries.length === 0 ? (
-                <p className="px-3 py-6 text-center text-xs text-muted">
-                  {t(I18nKey.CHAT_COMMANDS$EMPTY)}
-                </p>
-              ) : (
-                sections.map((section) => (
-                  <section
-                    key={section.id}
-                    className="py-1"
-                    data-testid={`conversation-command-group-${section.id}`}
-                  >
-                    {section.label ? (
-                      <div className="px-2 pb-1 pt-1 text-4xs font-semibold uppercase tracking-label text-text-dim">
-                        {section.label}
-                      </div>
-                    ) : null}
-                    {section.entries.map((entry) => {
-                      const { item } = entry;
-                      const index = visibleEntries.indexOf(entry);
-                      const isActive = index === activeIndex;
-                      return (
-                        <button
-                          key={item.id}
-                          ref={(node) => {
-                            if (node) optionRefs.current.set(item.id, node);
-                            else optionRefs.current.delete(item.id);
-                          }}
-                          id={`conversation-command-option-${item.id}`}
-                          type="button"
-                          role="option"
-                          aria-selected={isActive}
-                          data-testid={`conversation-command-${item.id}`}
-                          disabled={item.disabled}
-                          onMouseEnter={() => setActiveIndex(index)}
-                          onClick={() => runItem(entry)}
-                          className={cn(
-                            "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-contrast",
-                            "transition-colors duration-100",
-                            isActive && "bg-interactive-hover",
-                            item.disabled
-                              ? "cursor-not-allowed opacity-50"
-                              : "cursor-pointer hover:bg-interactive-hover",
-                          )}
-                        >
-                          <span className="flex size-5 shrink-0 items-center justify-center text-muted">
-                            {item.icon}
-                          </span>
-                          <span className="min-w-0 flex-1 truncate">
-                            {item.label}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </section>
-                ))
-              )}
-            </div>
-
-            {showFooter ? (
-              <div className="max-h-80 overflow-y-auto border-t border-border px-2 py-2 custom-scrollbar">
-                {typeof footer === "function"
-                  ? footer(() => setIsOpen(false))
-                  : footer}
               </div>
-            ) : null}
 
-            <div className="border-t border-border px-3 py-1.5 text-4xs text-text-dim">
-              {t(I18nKey.COMMAND_MENU$FOOTER_HINT)}
+              <div className="px-4 pb-2">
+                <div className="flex items-center gap-2 rounded-xl border border-border-input bg-base-secondary px-3">
+                  <Search
+                    className="size-4 shrink-0 text-text-dim"
+                    aria-hidden
+                  />
+                  <input
+                    ref={inputRef}
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder={t(I18nKey.COMMAND_MENU$PLACEHOLDER)}
+                    aria-label={t(I18nKey.COMMAND_MENU$SEARCH_LABEL)}
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-controls="conversation-command-listbox"
+                    aria-activedescendant={
+                      activeItem
+                        ? `conversation-command-option-${activeItem.id}`
+                        : undefined
+                    }
+                    className="h-11 min-w-0 flex-1 bg-transparent text-base text-contrast outline-none placeholder:text-text-dim"
+                  />
+                  {query ? (
+                    <button
+                      type="button"
+                      className="inline-flex size-9 items-center justify-center rounded-md text-muted hover:bg-surface-raised hover:text-contrast"
+                      aria-label={t(I18nKey.COMMAND_MENU$CLEAR_SEARCH_LABEL)}
+                      onClick={() => {
+                        setQuery("");
+                        inputRef.current?.focus();
+                      }}
+                    >
+                      <X className="size-4" aria-hidden />
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              <div
+                id="conversation-command-listbox"
+                role="listbox"
+                aria-label={t(I18nKey.CHAT_COMMANDS$ARIA_LABEL)}
+                className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-4"
+              >
+                {visibleEntries.length === 0 ? (
+                  <p className="py-10 text-center text-sm text-muted">
+                    {t(I18nKey.CHAT_COMMANDS$EMPTY)}
+                  </p>
+                ) : (
+                  sections.map((section) => (
+                    <section
+                      key={section.id}
+                      className="pb-2"
+                      data-testid={`conversation-command-group-${section.id}`}
+                    >
+                      {section.label ? (
+                        <h3 className="px-1 pb-2 pt-3 text-xs font-semibold uppercase tracking-label text-text-dim">
+                          {section.label}
+                        </h3>
+                      ) : null}
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        {section.entries.map((entry) => {
+                          const { item } = entry;
+                          const definition = getConversationCommandDefinition(
+                            item.id,
+                          );
+                          const index = visibleEntries.indexOf(entry);
+                          const isActive = index === activeIndex;
+                          return (
+                            <button
+                              key={item.id}
+                              ref={(node) => {
+                                if (node) optionRefs.current.set(item.id, node);
+                                else optionRefs.current.delete(item.id);
+                              }}
+                              id={`conversation-command-option-${item.id}`}
+                              type="button"
+                              role="option"
+                              aria-selected={isActive}
+                              title={definition?.description}
+                              data-testid={`conversation-command-${item.id}`}
+                              disabled={item.disabled}
+                              onMouseEnter={() => setActiveIndex(index)}
+                              onClick={() => runItem(entry)}
+                              className={cn(
+                                "flex min-h-20 w-full flex-col items-start gap-1 rounded-xl border border-border bg-base-secondary p-3 text-left",
+                                "transition-colors duration-100",
+                                isActive &&
+                                  "border-accent/60 bg-interactive-hover",
+                                item.disabled
+                                  ? "cursor-not-allowed opacity-50"
+                                  : "cursor-pointer hover:bg-interactive-hover",
+                              )}
+                            >
+                              <span className="flex size-8 items-center justify-center rounded-lg bg-surface text-contrast [&>svg]:size-5">
+                                {item.icon}
+                              </span>
+                              <span className="text-sm font-medium leading-tight text-contrast">
+                                {item.label}
+                              </span>
+                              <span className="line-clamp-2 text-3xs text-muted">
+                                {item.disabled && item.disabledReason
+                                  ? item.disabledReason
+                                  : definition?.description}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  ))
+                )}
+
+                {showFooter ? (
+                  <div className="mt-2 border-t border-border pt-2">
+                    {typeof footer === "function"
+                      ? footer(() => setIsOpen(false))
+                      : footer}
+                  </div>
+                ) : null}
+              </div>
             </div>
           </div>
         </AppearancePortal>
