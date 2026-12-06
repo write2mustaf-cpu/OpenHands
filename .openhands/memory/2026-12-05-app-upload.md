@@ -35,3 +35,7 @@ Restore points (only meaningful once editing exists) and an app-linked conversat
 - `scripts/apk-tool.sh <apk> <workdir> [keystore]` runs decode → rebuild → zipalign →
   apksigner → verify. Round-trip on community.4 produced a 9,034,199-byte signed APK.
 - Keystore passwords come from APK_KS_PASS / APK_KEY_PASS; never hardcode them.
+- `APK_TOOL_REUSE=<decoded dir>` builds from an already decoded tree, so an edit can
+  skip a second decode. Verified: changed `res/values/strings.xml` app_name to
+  "Canvas Test Edit", rebuilt, signed, and `aapt2 dump badging` reported
+  `application-label:'Canvas Test Edit'` with the original package and version.
