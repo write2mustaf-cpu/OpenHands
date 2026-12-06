@@ -16,6 +16,7 @@ export interface AppAnalysis {
   hasAssets: boolean;
   manifest?: ApkManifestSummary;
   topLevelEntries: string[];
+  fileNames: string[];
   warnings: string[];
 }
 
@@ -109,6 +110,7 @@ export async function analyzeApp(
     ),
     hasAssets: names.some((name) => name.startsWith("assets/")),
     manifest,
+    fileNames: names,
     topLevelEntries: [
       ...new Set(names.map((name) => name.split("/")[0])),
     ].slice(0, 20),
