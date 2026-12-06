@@ -100,7 +100,11 @@ export function ConversationCommandMenu({
         return {
           item,
           group: item.group ?? definition?.group ?? "tools",
-          keywords: [...(item.keywords ?? []), ...(definition?.keywords ?? [])],
+          keywords: [
+            ...(item.keywords ?? []),
+            ...(definition?.keywords ?? []),
+            ...(definition?.description ? [definition.description] : []),
+          ],
         };
       }),
     [items],
