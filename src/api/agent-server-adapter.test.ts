@@ -3,6 +3,7 @@ import { CANVAS_UI_CLIENT_TOOL_NAME } from "#/constants/canvas-ui";
 import { LAUNCH_CHILD_CONVERSATION_TOOL_NAME } from "#/constants/child-conversation";
 import { REQUEST_SECRET_TOOL_NAME } from "#/constants/secret-request";
 import { CONVERSATION_COMMAND_TOOL_NAME } from "#/constants/conversation-commands";
+import { SETTINGS_TOOL_NAME } from "#/constants/settings-tool";
 import { DEFAULT_SETTINGS } from "#/services/settings";
 import type { Settings } from "#/types/settings";
 import {
@@ -634,6 +635,7 @@ describe("buildStartConversationRequest — agentProfileId path", () => {
       LAUNCH_CHILD_CONVERSATION_TOOL_NAME,
       REQUEST_SECRET_TOOL_NAME,
       CONVERSATION_COMMAND_TOOL_NAME,
+      SETTINGS_TOOL_NAME,
     ]);
   });
 

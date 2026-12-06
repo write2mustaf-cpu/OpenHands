@@ -42,6 +42,7 @@ import {
   isCanvasUIActionEvent,
   isAutomationFormUpdateActionEvent,
   isConversationCommandActionEvent,
+  isSettingsActionEvent,
   isLaunchChildConversationActionEvent,
   isRequestSecretActionEvent,
 } from "#/types/agent-server/type-guards";
@@ -55,6 +56,8 @@ import {
 } from "#/utils/streaming-delta-batcher";
 import { handleCanvasUIAction } from "#/services/canvas-ui";
 import { handleConversationCommandAction } from "#/services/conversation-command-invocation";
+import { handleSettingsToolAction } from "#/services/settings-tool-invocation";
+import { useSettingsEngine } from "#/hooks/use-settings-engine";
 import { handleAutomationFormUpdateAction } from "#/services/automation-form";
 import { handleLaunchChildConversationAction } from "#/services/child-conversation-launch";
 import { handleRequestSecretAction } from "#/services/secret-request";
@@ -292,6 +295,7 @@ export function ConversationWebSocketProvider({
   const hasConnectedRefPlanning = React.useRef(false);
 
   const queryClient = useQueryClient();
+  const settingsEngine = useSettingsEngine();
   const addEvent = useEventStore((state) => state.addEvent);
   const addEvents = useEventStore((state) => state.addEvents);
   const clearEventsForConversation = useEventStore(
@@ -1044,6 +1048,16 @@ export function ConversationWebSocketProvider({
           if (isConversationCommandActionEvent(event)) {
             void handleConversationCommandAction(
               event.action,
+              conversationId ?? null,
+            );
+          }
+
+          // Agent-invoked settings tool: the browser owns the engine, so the
+          // outcome is posted back as a hidden result message.
+          if (isSettingsActionEvent(event)) {
+            void handleSettingsToolAction(
+              event.action,
+              settingsEngine,
               conversationId ?? null,
             );
           }

@@ -470,8 +470,8 @@ export function ChatInputActions({
         },
       },
       {
-        id: "open-settings",
-        label: t(I18nKey.COMMAND_MENU$SETTINGS_TITLE),
+        id: "support-links",
+        label: t(I18nKey.SUPPORT$LINKS_TITLE),
         icon: <Settings className="size-4" aria-hidden />,
         onSelect: () => navigate("/settings"),
       },

@@ -6,6 +6,7 @@ import {
 import { LAUNCH_CHILD_CONVERSATION_TOOL_NAME } from "#/constants/child-conversation";
 import { CONVERSATION_COMMAND_TOOL_NAME } from "#/constants/conversation-commands";
 import { REQUEST_SECRET_TOOL_NAME } from "#/constants/secret-request";
+import { SETTINGS_TOOL_NAME } from "#/constants/settings-tool";
 
 import {
   OpenHandsEvent,
@@ -24,6 +25,7 @@ import {
   CanvasUIAction,
   ConversationCommandAction,
   LaunchChildConversationAction,
+  SettingsAction,
   RequestSecretAction,
 } from "./core";
 import {
@@ -229,6 +231,11 @@ export const isAutomationFormUpdateActionEvent = (
  * Discriminates on tool_name so the SDK-generated action kind stays contained
  * in the constants module.
  */
+export const isSettingsActionEvent = (
+  event: OpenHandsEvent,
+): event is ActionEvent<SettingsAction> =>
+  isActionEvent(event) && event.tool_name === SETTINGS_TOOL_NAME;
+
 export const isConversationCommandActionEvent = (
   event: OpenHandsEvent,
 ): event is ActionEvent<ConversationCommandAction> =>

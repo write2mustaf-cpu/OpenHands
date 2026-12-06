@@ -1969,7 +1969,7 @@ describe("Conversation websocket behavior", () => {
     renderProvider();
     const run = vi.fn();
     const dispose = registerConversationCommands([
-      { id: "open-settings", run },
+      { id: "support-links", run },
     ]);
 
     try {
@@ -1978,7 +1978,7 @@ describe("Conversation websocket behavior", () => {
           "31",
           {
             kind: CONVERSATION_COMMAND_ACTION_KIND,
-            command_id: "open-settings",
+            command_id: "support-links",
           },
           CONVERSATION_COMMAND_TOOL_NAME,
         ),

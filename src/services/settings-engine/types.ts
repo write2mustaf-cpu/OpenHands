@@ -1,13 +1,32 @@
 /** A value the settings engine can read, write and show in a command. */
 export type SettingValue = string | number | boolean | null;
 
-export type SettingGroup = "appearance" | "conversation" | "agent";
+export type SettingGroup =
+  | "appearance"
+  | "editor"
+  | "ai"
+  | "repositories"
+  | "build"
+  | "security"
+  | "backup"
+  | "notifications"
+  | "shortcuts"
+  | "conversation"
+  | "agent";
+
+/** Where a setting lives: on this device, or on the Agent Server. */
+export type SettingStorage = "client" | "server";
 
 export type SettingKind = "string" | "number" | "boolean" | "enum";
 
 export interface SettingDefinition {
   key: string;
   group: SettingGroup;
+  /** Human-readable name and one-line explanation shown by the tools. */
+  label: string;
+  description: string;
+  /** Defaults to `server` for definitions written before the catalog grew. */
+  storage?: SettingStorage;
   kind: SettingKind;
   defaultValue: SettingValue;
   /** Allowed values for `kind: "enum"`. */

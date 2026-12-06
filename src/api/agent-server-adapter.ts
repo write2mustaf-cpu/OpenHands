@@ -84,6 +84,7 @@ import {
 import type { DeploymentCapabilities } from "#/manifests/types";
 import { REQUEST_SECRET_CLIENT_TOOL } from "./request-secret-client-tool";
 import { CONVERSATION_COMMAND_CLIENT_TOOL } from "./conversation-command-client-tool";
+import { SETTINGS_CLIENT_TOOL } from "./settings-client-tool";
 import {
   buildPlanPath,
   LOCAL_PLANNER_PARENT_TAG_KEY,
@@ -1296,6 +1297,7 @@ export function buildStartConversationRequest(
             LAUNCH_CHILD_CONVERSATION_CLIENT_TOOL,
             REQUEST_SECRET_CLIENT_TOOL,
             CONVERSATION_COMMAND_CLIENT_TOOL,
+            SETTINGS_CLIENT_TOOL,
             ...(options.automationSetup
               ? [
                   buildAutomationFormUpdateClientTool(

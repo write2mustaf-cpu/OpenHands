@@ -199,7 +199,7 @@ export function BackendSelector({
     ? undefined
     : options.find((o) => o.value === activeValue);
   const isSettingsActive = Boolean(settingsMatch || settingsSubrouteMatch);
-  const settingsLabel = t(I18nKey.SIDEBAR$SETTINGS);
+  const settingsLabel = t(I18nKey.SUPPORT$LINKS_TITLE);
   // `org` is consumed by the cloud settings loader so the page opens on the
   // org that is active here instead of the cloud's last-used org.
   const cloudSettingsOrgQuery = active.orgId

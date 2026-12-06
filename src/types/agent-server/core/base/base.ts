@@ -3,6 +3,7 @@ import { CANVAS_UI_CLIENT_ACTION_KIND } from "#/constants/canvas-ui";
 import { LAUNCH_CHILD_CONVERSATION_ACTION_KIND } from "#/constants/child-conversation";
 import { CONVERSATION_COMMAND_ACTION_KIND } from "#/constants/conversation-commands";
 import { REQUEST_SECRET_ACTION_KIND } from "#/constants/secret-request";
+import { SETTINGS_ACTION_KIND } from "#/constants/settings-tool";
 
 type EventType =
   | "AskUser"
@@ -47,7 +48,8 @@ type ActionEventType =
   | typeof AUTOMATION_FORM_UPDATE_ACTION_KIND
   | typeof LAUNCH_CHILD_CONVERSATION_ACTION_KIND
   | typeof CONVERSATION_COMMAND_ACTION_KIND
-  | typeof REQUEST_SECRET_ACTION_KIND;
+  | typeof REQUEST_SECRET_ACTION_KIND
+  | typeof SETTINGS_ACTION_KIND;
 type ObservationEventType =
   | `${ObservationOnlyType}Observation`
   | `${EventType}Observation`

@@ -348,7 +348,7 @@ export function SidebarRailBody({
           )}
         >
           <StyledTooltip
-            content={t(I18nKey.SIDEBAR$SETTINGS)}
+            content={t(I18nKey.SUPPORT$LINKS_TITLE)}
             placement="right"
           >
             {isCloudBackend && cloudSettingsUrl ? (
@@ -357,21 +357,21 @@ export function SidebarRailBody({
                 target={isLockedToCloud ? undefined : "_blank"}
                 rel={isLockedToCloud ? undefined : "noopener noreferrer"}
                 data-testid="collapsed-settings-link"
-                aria-label={t(I18nKey.SIDEBAR$SETTINGS)}
+                aria-label={t(I18nKey.SUPPORT$LINKS_TITLE)}
                 className={sidebarNavRowClassName({ collapsed: true })}
               >
                 <SidebarCollapsedIconSlot active={false}>
                   <Settings width={ICON_SIZE} height={ICON_SIZE} />
                 </SidebarCollapsedIconSlot>
                 <span className={sidebarNavLabelClassName(true)}>
-                  {t(I18nKey.SIDEBAR$SETTINGS)}
+                  {t(I18nKey.SUPPORT$LINKS_TITLE)}
                 </span>
               </a>
             ) : (
               <NavigationLink
                 to="/settings"
                 data-testid="collapsed-settings-link"
-                aria-label={t(I18nKey.SIDEBAR$SETTINGS)}
+                aria-label={t(I18nKey.SUPPORT$LINKS_TITLE)}
                 className={sidebarNavRowClassName({ collapsed: true })}
               >
                 <SidebarCollapsedIconSlot
@@ -380,7 +380,7 @@ export function SidebarRailBody({
                   <Settings width={ICON_SIZE} height={ICON_SIZE} />
                 </SidebarCollapsedIconSlot>
                 <span className={sidebarNavLabelClassName(true)}>
-                  {t(I18nKey.SIDEBAR$SETTINGS)}
+                  {t(I18nKey.SUPPORT$LINKS_TITLE)}
                 </span>
               </NavigationLink>
             )}

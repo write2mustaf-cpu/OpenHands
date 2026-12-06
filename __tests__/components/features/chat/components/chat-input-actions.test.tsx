@@ -143,7 +143,7 @@ describe("ChatInputActions command menu", () => {
       screen.getByTestId("conversation-command-build-project"),
     ).toBeInTheDocument();
     expect(
-      screen.getByTestId("conversation-command-open-settings"),
+      screen.getByTestId("conversation-command-support-links"),
     ).toBeInTheDocument();
   });
 
@@ -177,7 +177,7 @@ describe("ChatInputActions command menu", () => {
       screen.getByTestId("conversation-command-run-tests"),
     ).toBeInTheDocument();
     expect(
-      screen.queryByTestId("conversation-command-open-settings"),
+      screen.queryByTestId("conversation-command-support-links"),
     ).not.toBeInTheDocument();
     expect(screen.queryByText("CHAT_COMMANDS$EMPTY")).not.toBeInTheDocument();
   });

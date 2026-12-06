@@ -1,5 +1,6 @@
 import { CHILD_CONVERSATION_RESULT_PREFIX } from "#/constants/child-conversation";
 import { CONVERSATION_COMMAND_RESULT_PREFIX } from "#/constants/conversation-commands";
+import { SETTINGS_RESULT_PREFIX } from "#/constants/settings-tool";
 import { SECRET_REQUEST_RESULT_PREFIX } from "#/constants/secret-request";
 import { ASK_USER_ANSWER_PREFIX } from "#/utils/decision-closures";
 import { MessageEvent, OpenHandsEvent } from "#/types/agent-server/core";
@@ -79,6 +80,7 @@ const isStopHookFeedback = (event: MessageEvent): boolean =>
 const TOOL_RESULT_PREFIXES = [
   CHILD_CONVERSATION_RESULT_PREFIX,
   CONVERSATION_COMMAND_RESULT_PREFIX,
+  SETTINGS_RESULT_PREFIX,
   SECRET_REQUEST_RESULT_PREFIX,
   ASK_USER_ANSWER_PREFIX,
 ];

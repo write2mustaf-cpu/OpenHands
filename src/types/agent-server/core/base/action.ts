@@ -3,6 +3,7 @@ import { AUTOMATION_FORM_UPDATE_ACTION_KIND } from "#/constants/automation-form"
 import { CANVAS_UI_CLIENT_ACTION_KIND } from "#/constants/canvas-ui";
 import { LAUNCH_CHILD_CONVERSATION_ACTION_KIND } from "#/constants/child-conversation";
 import { CONVERSATION_COMMAND_ACTION_KIND } from "#/constants/conversation-commands";
+import { SETTINGS_ACTION_KIND } from "#/constants/settings-tool";
 import { REQUEST_SECRET_ACTION_KIND } from "#/constants/secret-request";
 import { ActionBase } from "./base";
 import { TaskItem } from "./common";
@@ -342,6 +343,25 @@ export interface CanvasUIAction extends ActionBase<
  * menu. The conversation WebSocket provider executes it against the command
  * registry the composer registered.
  */
+/**
+ * Request to read or change app settings. The browser owns the engine, so the
+ * action carries only the intent.
+ */
+export interface SettingsAction extends ActionBase<
+  typeof SETTINGS_ACTION_KIND
+> {
+  action:
+    | "list_settings"
+    | "get_setting"
+    | "set_setting"
+    | "reset_setting"
+    | "undo_setting"
+    | "history";
+  key?: string;
+  value?: unknown;
+  confirm?: boolean;
+}
+
 export interface ConversationCommandAction extends ActionBase<
   typeof CONVERSATION_COMMAND_ACTION_KIND
 > {
@@ -420,5 +440,6 @@ export type Action =
   | CanvasUIAction
   | AutomationFormUpdateAction
   | LaunchChildConversationAction
+  | SettingsAction
   | ConversationCommandAction
   | RequestSecretAction;

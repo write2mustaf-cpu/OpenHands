@@ -62,7 +62,7 @@ export const CONVERSATION_COMMAND_IDS = [
   "settings-commands",
   "toggle-theme",
   "undo-last-change",
-  "open-settings",
+  "support-links",
   "dictation",
 ] as const;
 
@@ -259,7 +259,7 @@ export const CONVERSATION_COMMAND_DEFINITIONS: Record<
     description:
       "Undo the most recent menu change that supports undo (for example a theme switch).",
   },
-  "open-settings": {
+  "support-links": {
     group: "settings",
     permission: "read",
     agentInvocable: true,
