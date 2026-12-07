@@ -1,4 +1,5 @@
 /* The library stylesheet entry (dist/styles.css). index.css comes first so its
-   font @imports stay at the top of the bundled file. */
+   font @imports stay at the top of the bundled file. The app-only iOS layer
+   lives in root.tsx so it cannot leak into an embedding host. */
 @import "./index.css";
 @import "./tailwind.css";

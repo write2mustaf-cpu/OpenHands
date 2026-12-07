@@ -178,8 +178,8 @@ describe("GitRepoDropdown", () => {
       expect(input).toHaveClass(
         "text-inherit",
         "shadow-none",
-        "pl-7",
-        "pr-16",
+        "ps-7",
+        "pe-16",
         "text-sm",
         "font-normal",
         "leading-5",

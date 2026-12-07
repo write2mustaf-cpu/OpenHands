@@ -54,12 +54,12 @@ export function ServerStatusContextMenu({
       position={position}
       alignment="left"
       size="default"
-      className={cn("left-2 w-fit min-w-42", className)}
+      className={cn("start-2 w-fit min-w-42", className)}
     >
       <ServerStatus
         executionStatus={executionStatus}
         isPausing={isPausing}
-        className="pl-0 pr-2 py-1"
+        className="ps-0 pe-2 py-1"
       />
 
       {shouldActionShown && (

@@ -20,7 +20,7 @@ export function HookMatcherContent({ matcher }: HookMatcherContentProps) {
         <Typography.Text className="text-sm font-semibold text-text-tertiary">
           {t(I18nKey.HOOKS_MODAL$MATCHER)}
         </Typography.Text>
-        <span className={`ml-2 ${HOOK_PILL_CLASS}`}>{matcher.matcher}</span>
+        <span className={`ms-2 ${HOOK_PILL_CLASS}`}>{matcher.matcher}</span>
       </div>
 
       <div className="mt-2">

@@ -200,7 +200,7 @@ export function ChatMessage({
     >
       <div
         className={cn(
-          "absolute -top-2.5 -right-2.5 z-10",
+          "absolute -top-2.5 -end-2.5 z-10",
           !isHovering || pendingStatus === "sending" ? "hidden" : "flex",
           "items-center gap-1",
         )}
@@ -255,8 +255,8 @@ export function ChatMessage({
           className={cn(
             "group absolute z-10 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-tertiary text-foreground transition-opacity duration-150",
             isSingleLinePendingMessage
-              ? "right-3 top-1/2 -translate-y-1/2"
-              : "right-3 bottom-2.5",
+              ? "end-3 top-1/2 -translate-y-1/2"
+              : "end-3 bottom-2.5",
             showStopButton ? "opacity-100" : "pointer-events-none opacity-0",
           )}
         >

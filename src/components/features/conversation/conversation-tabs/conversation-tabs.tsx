@@ -135,7 +135,7 @@ export function ConversationTabs({
       tooltipContent: t(CONVERSATION_TAB_LABEL_KEYS.terminal),
       tooltipAriaLabel: t(CONVERSATION_TAB_LABEL_KEYS.terminal),
       label: t(CONVERSATION_TAB_LABEL_KEYS.terminal),
-      className: "pl-2",
+      className: "ps-2",
     },
     {
       tabValue: "browser",
@@ -264,7 +264,7 @@ export function ConversationTabs({
     const ro = new ResizeObserver(measure);
     ro.observe(rowInner);
     // The editor button's presence is resolved asynchronously (the hook probes
-    // /api/vscode/status), and it sits inside an `ml-auto shrink-0` wrapper, so
+    // /api/vscode/status), and it sits inside an `ms-auto shrink-0` wrapper, so
     // it appearing or disappearing does not change `rowInner`'s own box and
     // would not otherwise re-measure. Its width is folded into the fit
     // calculation above, so a stale value permanently costs an inline tab.
@@ -322,11 +322,24 @@ export function ConversationTabs({
     const lastIndex = inlineTabs.length - 1;
     if (lastIndex < 0) return;
 
+    const isRtl = document.documentElement.dir === "rtl";
     let nextIndex: number;
     if (event.key === "ArrowRight") {
-      nextIndex = index === lastIndex ? 0 : index + 1;
+      nextIndex = isRtl
+        ? index === 0
+          ? lastIndex
+          : index - 1
+        : index === lastIndex
+          ? 0
+          : index + 1;
     } else if (event.key === "ArrowLeft") {
-      nextIndex = index === 0 ? lastIndex : index - 1;
+      nextIndex = isRtl
+        ? index === lastIndex
+          ? 0
+          : index + 1
+        : index === 0
+          ? lastIndex
+          : index - 1;
     } else if (event.key === "Home") {
       nextIndex = 0;
     } else if (event.key === "End") {
@@ -346,14 +359,14 @@ export function ConversationTabs({
         className={cn(
           "relative w-full min-w-0",
           variant === "compact"
-            ? "flex h-full min-h-0 items-center py-0 pl-0 pr-1"
+            ? "flex h-full min-h-0 items-center py-0 ps-0 pe-1"
             : "min-h-10 p-1",
         )}
       >
         <div
           ref={measureRowRef}
           aria-hidden
-          className="pointer-events-none absolute top-0 left-[-10000px] flex flex-nowrap items-center gap-1.5"
+          className="pointer-events-none absolute top-0 start-[-10000px] flex flex-nowrap items-center gap-1.5"
         >
           {visibleTabs.map(
             (
@@ -461,7 +474,7 @@ export function ConversationTabs({
           </div>
           {/* The ref'd wrapper must stay mounted — the overflow measurement
               effect above bails if it's missing. */}
-          <div ref={vscodeButtonRef} className="ml-auto shrink-0 pr-1">
+          <div ref={vscodeButtonRef} className="ms-auto shrink-0 pe-1">
             <DrawerVSCodeLink />
           </div>
         </div>
@@ -469,7 +482,7 @@ export function ConversationTabs({
       {isTabActive("planner") && variant !== "compact" && (
         <div
           className={cn(
-            "flex h-10 min-h-10 shrink-0 items-center border-t border-border pl-2.5 pr-1",
+            "flex h-10 min-h-10 shrink-0 items-center border-t border-border ps-2.5 pe-1",
           )}
         >
           <button

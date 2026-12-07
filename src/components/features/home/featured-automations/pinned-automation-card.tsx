@@ -152,7 +152,7 @@ export function PinnedAutomationCard({
       }}
       onDragEnd={onDragEnd}
       className={cn(
-        "group relative flex min-w-0 flex-col overflow-hidden p-4 text-left",
+        "group relative flex min-w-0 flex-col overflow-hidden p-4 text-start",
         extensionModuleCardSurfaceClassName,
         extensionModuleCardInteractiveClassName,
         isDragging && "opacity-50",

@@ -67,9 +67,9 @@ export function MarkdownTableScroll({ children }: MarkdownTableScrollProps) {
         data-testid="markdown-table-scroll-fade-left"
         data-visible={fadeState.left ? "true" : "false"}
         className={cn(
-          "pointer-events-none absolute inset-y-0 left-0 z-10",
+          "pointer-events-none absolute inset-y-0 start-0 z-10",
           FADE_WIDTH_CLASS,
-          "bg-gradient-to-r from-scroll-fade to-transparent",
+          "bg-gradient-to-r from-scroll-fade to-transparent rtl:bg-gradient-to-l",
           "transition-opacity duration-300 ease-out motion-reduce:transition-none",
           fadeState.left ? "opacity-100" : "opacity-0",
         )}
@@ -79,9 +79,9 @@ export function MarkdownTableScroll({ children }: MarkdownTableScrollProps) {
         data-testid="markdown-table-scroll-fade-right"
         data-visible={fadeState.right ? "true" : "false"}
         className={cn(
-          "pointer-events-none absolute inset-y-0 right-0 z-10",
+          "pointer-events-none absolute inset-y-0 end-0 z-10",
           FADE_WIDTH_CLASS,
-          "bg-gradient-to-l from-scroll-fade to-transparent",
+          "bg-gradient-to-l from-scroll-fade to-transparent rtl:bg-gradient-to-r",
           "transition-opacity duration-300 ease-out motion-reduce:transition-none",
           fadeState.right ? "opacity-100" : "opacity-0",
         )}

@@ -167,7 +167,12 @@ export default function ProjectPage() {
             end
             className="inline-flex w-fit items-center gap-1 text-sm text-muted hover:text-foreground"
           >
-            <ArrowLeft width={14} height={14} aria-hidden />
+            <ArrowLeft
+              width={14}
+              height={14}
+              aria-hidden
+              className="rtl:rotate-180"
+            />
             {t(I18nKey.PROJECTS$ALL_PROJECTS)}
           </NavigationLink>
           {body}

@@ -43,7 +43,7 @@ export function PluginsModal({ onClose }: PluginsModalProps) {
         testID="plugins-modal"
       >
         <ModalCloseButton onClose={onClose} testId="close-plugins-modal" />
-        <div className="flex w-full flex-col gap-2 pr-10">
+        <div className="flex w-full flex-col gap-2 pe-10">
           <BaseModalTitle title={t(I18nKey.PLUGINS_MODAL$TITLE)} />
           <Typography.Text className="text-sm text-muted">
             {t(I18nKey.PLUGINS_MODAL$DESCRIPTION)}

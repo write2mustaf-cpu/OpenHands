@@ -1,6 +1,7 @@
 import type { AgentServerUICssVariableName } from "#/styles/agent-server-ui-style-scope";
 
 export type ColorThemeKey =
+  | "ios"
   | "openhands-deepsea"
   | "openhands-neutral"
   | "openhands-neo"
@@ -13,6 +14,12 @@ export type ColorThemeAppearance = "dark" | "light";
 export interface ColorThemeDefinition {
   label: string;
   appearance: ColorThemeAppearance;
+  /**
+   * Follow the operating system's light/dark preference. The light palette is
+   * the base definition; `darkScale`, `darkHeroui` and `darkTokens` are emitted
+   * inside `@media (prefers-color-scheme: dark)`.
+   */
+  auto?: boolean;
   /** Overrides for --cool-grey-* CSS custom properties (our semantic scale) */
   scale: Record<string, string>;
   /**
@@ -26,4 +33,8 @@ export interface ColorThemeDefinition {
   heroui: Record<string, string>;
   /** Overrides for --oh-* semantic tokens such as brand / button colors. */
   tokens?: Partial<Record<AgentServerUICssVariableName, string>>;
+  /** Dark appearance for an `auto` theme. */
+  darkScale?: Record<string, string>;
+  darkHeroui?: Record<string, string>;
+  darkTokens?: Partial<Record<AgentServerUICssVariableName, string>>;
 }

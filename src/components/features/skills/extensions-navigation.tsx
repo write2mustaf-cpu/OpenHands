@@ -24,30 +24,46 @@ const CLOUD_LINKED_EXTENSION_PATH = "/skills";
 /** Backend-installed artifacts are not available on Cloud backends yet. */
 const CLOUD_HIDDEN_EXTENSION_PATHS = new Set(["/plugins", "/apps"]);
 
-interface ExtensionNavItem {
+export interface ExtensionNavItem {
   to: string;
   label: string;
+  labelKey: I18nKey;
   icon: React.ReactElement;
   end?: boolean;
   comingSoon?: boolean;
+}
+
+/**
+ * Falls back to the English label when a test or a missing locale returns the
+ * key itself, so the navigation never renders raw `I18nKey` identifiers.
+ */
+export function localizedExtensionLabel(
+  t: (key: I18nKey) => string,
+  item: ExtensionNavItem,
+): string {
+  const translated = t(item.labelKey);
+  return translated === item.labelKey ? item.label : translated;
 }
 
 export const EXTENSIONS_NAV_ITEMS: ExtensionNavItem[] = [
   {
     to: "/mcp",
     label: "MCP Servers",
+    labelKey: I18nKey.SETTINGS$AGENT_PROFILE_MCP,
     icon: <ServerProcessIcon width={16} height={16} />,
     end: true,
   },
   {
     to: "/skills",
     label: "Skills",
+    labelKey: I18nKey.SETTINGS$SKILLS_TITLE,
     icon: <SkillsIcon width={16} height={16} aria-hidden="true" />,
     end: true,
   },
   {
     to: "/plugins",
     label: "Plugins",
+    labelKey: I18nKey.SETTINGS$PLUGINS_TITLE,
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -71,6 +87,7 @@ export const EXTENSIONS_NAV_ITEMS: ExtensionNavItem[] = [
   {
     to: "/apps",
     label: "Apps",
+    labelKey: I18nKey.NAV$APPS,
     icon: <Blocks width={16} height={16} aria-hidden="true" />,
     end: true,
   },
@@ -124,11 +141,11 @@ function ExtensionsNavigationLinks() {
           <span className="truncate">
             {isCloudSkillsLink
               ? t(I18nKey.SIDEBAR$SKILLS_AND_PLUGINS_CLOUD_LINK)
-              : item.label}
+              : localizedExtensionLabel(t, item)}
           </span>
         );
         const comingSoonBadge = item.comingSoon && (
-          <span className="ml-auto shrink-0 rounded-full border border-contrast/20 bg-contrast/5 px-1.5 py-0.5 text-3xs font-medium text-text-dim">
+          <span className="ms-auto shrink-0 rounded-full border border-contrast/20 bg-contrast/5 px-1.5 py-0.5 text-3xs font-medium text-text-dim">
             {t(I18nKey.NAV$COMING_SOON)}
           </span>
         );
@@ -150,7 +167,7 @@ function ExtensionsNavigationLinks() {
               {baseRow}
               {label}
               <ExternalLink
-                className="ml-auto size-4 shrink-0 text-muted"
+                className="ms-auto size-4 shrink-0 text-muted"
                 aria-hidden
               />
             </a>
@@ -193,7 +210,9 @@ export function ExtensionsCompactNavigation() {
   return (
     <CompactSectionNavigation
       label={t(I18nKey.NAV$CUSTOMIZE)}
-      currentLabel={currentItem?.label}
+      currentLabel={
+        currentItem ? localizedExtensionLabel(t, currentItem) : undefined
+      }
       testId="extensions-compact-navigation"
     >
       <ExtensionsNavigationLinks />

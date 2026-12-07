@@ -36,7 +36,7 @@ function SkillReadyItemRow({ item }: { item: SkillReadyItem }) {
       <button
         type="button"
         onClick={() => toggleExpanded()}
-        className="w-full py-1.5 px-2 text-left flex items-center gap-2 hover:bg-tertiary transition-colors cursor-pointer"
+        className="w-full py-1.5 px-2 text-start flex items-center gap-2 hover:bg-tertiary transition-colors cursor-pointer"
       >
         <Typography.Text className="text-text-tertiary">
           {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}

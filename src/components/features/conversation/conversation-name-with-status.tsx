@@ -132,7 +132,7 @@ export function ConversationNameWithStatus() {
             )}
           >
             <DebugStackframeDot
-              className="ml-[3.5px] w-6 h-6 cursor-pointer"
+              className="ms-[3.5px] w-6 h-6 cursor-pointer"
               color={statusColor}
               aria-hidden
             />
@@ -155,14 +155,14 @@ export function ConversationNameWithStatus() {
               }
               executionStatus={executionStatus}
               position="bottom"
-              className="bottom-full left-0 mt-0 min-h-fit"
+              className="bottom-full start-0 mt-0 min-h-fit"
               isPausing={false}
             />
           ) : null}
         </div>
         <ConversationName />
       </div>
-      <div className="mr-2 flex shrink-0 items-center gap-1">
+      <div className="me-2 flex shrink-0 items-center gap-1">
         <ConversationGitActionsToggle />
         <ConversationOverviewToggle />
         <RightPanelToggle />

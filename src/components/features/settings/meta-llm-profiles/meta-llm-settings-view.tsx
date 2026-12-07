@@ -335,7 +335,7 @@ export function MetaLlmSettingsView() {
             testId="add-meta-profile"
             type="button"
             variant="secondary"
-            className="ml-auto"
+            className="ms-auto"
             onClick={() => {
               setIsTemplateModalOpen(true);
             }}

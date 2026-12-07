@@ -68,7 +68,7 @@ export function DeleteConfirmationModal({
         <button
           type="button"
           onClick={onCancel}
-          className="absolute right-4 top-4 text-muted hover:text-foreground"
+          className="absolute end-4 top-4 text-muted hover:text-foreground"
           aria-label={t(I18nKey.BUTTON$CLOSE)}
         >
           <XMarkIcon className="size-5" />

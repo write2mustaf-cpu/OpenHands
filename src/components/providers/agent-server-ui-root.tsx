@@ -4,8 +4,10 @@ import {
   type AgentServerUIStyleOverrides,
   type AgentServerUITheme,
 } from "#/styles/agent-server-ui-style-scope";
-import { useColorTheme } from "#/hooks/use-color-theme";
-import { COLOR_THEMES } from "#/themes/color-themes";
+import {
+  useColorTheme,
+  useColorThemeAppearance,
+} from "#/hooks/use-color-theme";
 
 export interface AgentServerUIRootProps extends Omit<
   React.HTMLAttributes<HTMLDivElement>,
@@ -23,11 +25,8 @@ const AgentServerUIAppearanceContext =
 
 /** The appearance of the nearest AgentServerUIRoot (or the active color theme). */
 export function useAgentServerUIAppearance(): AgentServerUITheme {
-  const colorTheme = useColorTheme();
-  return (
-    React.useContext(AgentServerUIAppearanceContext) ??
-    COLOR_THEMES[colorTheme].appearance
-  );
+  const resolvedAppearance = useColorThemeAppearance();
+  return React.useContext(AgentServerUIAppearanceContext) ?? resolvedAppearance;
 }
 
 export function AgentServerUIRoot({
@@ -40,7 +39,8 @@ export function AgentServerUIRoot({
   ...divProps
 }: AgentServerUIRootProps) {
   const colorTheme = useColorTheme();
-  const appearance = theme ?? COLOR_THEMES[colorTheme].appearance;
+  const resolvedAppearance = useAgentServerUIAppearance();
+  const appearance = theme ?? resolvedAppearance;
   const scopedStyle = React.useMemo(
     () =>
       ({

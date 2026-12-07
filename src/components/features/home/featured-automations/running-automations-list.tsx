@@ -172,7 +172,7 @@ function RunningAutomationRow({
         </NavigationLink>
       </Tooltip>
 
-      <div className="flex shrink-0 items-center gap-1.5 pr-1.5">
+      <div className="flex shrink-0 items-center gap-1.5 pe-1.5">
         <AutomationRunActivitySparkline
           automationId={automation.id}
           runs={runState.recentRuns}

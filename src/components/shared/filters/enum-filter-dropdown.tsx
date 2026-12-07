@@ -112,7 +112,7 @@ export function EnumFilterDropdown<T extends string>({
           data-testid={`${testId}-menu`}
           aria-label={resolvedAriaLabel}
           className={cn(
-            "absolute right-0 top-full z-50 mt-1 min-w-full w-max",
+            "absolute end-0 top-full z-50 mt-1 min-w-full w-max",
             "max-h-60 overflow-auto rounded-md bg-tertiary p-1 context-menu-box-shadow",
             dropdownMenuListClassName,
           )}

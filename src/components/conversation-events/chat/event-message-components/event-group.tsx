@@ -200,7 +200,7 @@ export function EventGroup({
               : t(I18nKey.EVENT_GROUP$EXPAND)
           }
           data-testid="event-group-toggle"
-          className="flex max-w-full items-center gap-2 text-left text-muted cursor-pointer"
+          className="flex max-w-full items-center gap-2 text-start text-muted cursor-pointer"
         >
           <span className="truncate">{summary}</span>
           <DisclosureCaret open={expanded} />

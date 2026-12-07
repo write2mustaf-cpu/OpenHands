@@ -30,8 +30,8 @@ const contextMenuVariants = cva("z-50 overflow-hidden text-foreground", {
       none: "",
     },
     alignment: {
-      left: "left-0",
-      right: "right-0",
+      left: "start-0",
+      right: "end-0",
       none: "",
     },
   },

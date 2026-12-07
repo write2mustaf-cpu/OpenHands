@@ -102,4 +102,24 @@ describe("ProjectsPage", () => {
       within(quiet).queryByTestId("project-row-needs-you"),
     ).not.toBeInTheDocument();
   });
+
+  it("isolates a project description so its punctuation stays with its language", async () => {
+    vi.spyOn(ProjectsService, "listProjects").mockResolvedValue([
+      {
+        ...project("aa000000000040008000000000000001", "Release 0.2"),
+        description: "Get the next release ready for people to try.",
+      },
+    ]);
+    vi.spyOn(ProjectsService, "listConversations").mockResolvedValue({
+      project_id: "aa000000000040008000000000000001",
+      coordinator: null,
+      conversations: [],
+    });
+    renderPage();
+
+    const description = await screen.findByText(
+      "Get the next release ready for people to try.",
+    );
+    expect(description).toHaveAttribute("dir", "auto");
+  });
 });

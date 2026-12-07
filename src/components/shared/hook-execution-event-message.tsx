@@ -57,11 +57,11 @@ export function HookExecutionEventMessage({
     <span>
       {t(I18nKey.HOOK$HOOK_LABEL)}: {event.hook_event_type}
       {event.tool_name && (
-        <span className="text-muted ml-2">({event.tool_name})</span>
+        <span className="text-muted ms-2">({event.tool_name})</span>
       )}
       {statusText && (
         <span
-          className={cn("ml-2 px-1 py-0.5 rounded text-xs", statusClassName)}
+          className={cn("ms-2 px-1 py-0.5 rounded text-xs", statusClassName)}
         >
           {statusText}
         </span>

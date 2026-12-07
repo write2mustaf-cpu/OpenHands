@@ -36,7 +36,7 @@ export function ConversationPlannerBuildBar({
   return (
     <div
       className={cn(
-        "flex h-10 min-h-10 shrink-0 items-center border-t border-border pl-2.5 pr-1",
+        "flex h-10 min-h-10 shrink-0 items-center border-t border-border ps-2.5 pe-1",
         className,
       )}
     >

@@ -203,7 +203,7 @@ export function GitBranchDropdown({
   return (
     <div className={cn("relative", className)}>
       <div className="group relative text-muted hover:text-contrast">
-        <div className="absolute left-2 top-1/2 transform -translate-y-1/2 z-10">
+        <div className="absolute start-2 top-1/2 transform -translate-y-1/2 z-10">
           {isLoadingState ? (
             <div className="animate-spin h-4 w-4 border-2 border-transparent border-t-contrast rounded-full" />
           ) : (
@@ -217,7 +217,7 @@ export function GitBranchDropdown({
               placeholder ?? t(I18nKey.COMMON$SELECT_BRANCH_PLACEHOLDER),
             className: cn(
               formControlFieldClassName,
-              "text-inherit shadow-none pl-7 pr-16 text-sm font-normal leading-5",
+              "text-inherit shadow-none ps-7 pe-16 text-sm font-normal leading-5",
               "placeholder:text-muted",
               "disabled:cursor-not-allowed disabled:opacity-60",
             ),
@@ -229,7 +229,7 @@ export function GitBranchDropdown({
           data-testid="git-branch-dropdown-input"
         />
 
-        <div className="absolute right-1 top-1/2 transform -translate-y-1/2 flex items-center">
+        <div className="absolute end-1 top-1/2 transform -translate-y-1/2 flex items-center">
           {selectedBranch && (
             <ClearButton disabled={disabled} onClear={handleClear} />
           )}

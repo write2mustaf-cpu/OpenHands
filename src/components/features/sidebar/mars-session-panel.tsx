@@ -118,7 +118,7 @@ function SessionConversations({
             to={backendScopedPath(`/conversations/${conversation.id}`)}
             data-testid={`mars-session-conversation-${conversation.id}`}
             className={cn(
-              "flex h-8 min-w-0 items-center gap-2 rounded-md pl-6 pr-2 text-sm text-white hover:bg-surface",
+              "flex h-8 min-w-0 items-center gap-2 rounded-md ps-6 pe-2 text-sm text-white hover:bg-surface",
               conversation.id === conversationId && "bg-surface",
             )}
           >
@@ -187,7 +187,7 @@ function MarsSessionRow({
     <li data-testid={`mars-session-${session.session_id}`}>
       <div
         className={cn(
-          "group flex h-8 w-full min-w-0 items-center gap-0.5 rounded-md pl-2 pr-1 text-sm hover:bg-surface-raised",
+          "group flex h-8 w-full min-w-0 items-center gap-0.5 rounded-md ps-2 pe-1 text-sm hover:bg-surface-raised",
           isCurrent ? "text-white" : "text-muted hover:text-white",
         )}
       >
@@ -200,7 +200,7 @@ function MarsSessionRow({
           title={stageLabel ?? phaseLabel}
           onClick={isCurrent ? onOpenCurrent : onOpen}
           data-testid={`mars-session-open-${session.session_id}`}
-          className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md py-1 text-left text-inherit outline-none focus-visible:ring-1 focus-visible:ring-border disabled:cursor-not-allowed"
+          className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md py-1 text-start text-inherit outline-none focus-visible:ring-1 focus-visible:ring-border disabled:cursor-not-allowed"
         >
           <SessionStatusDot phase={phase} />
           <span className="min-w-0 flex-1 truncate">{name}</span>
@@ -282,8 +282,8 @@ export function MarsSessionPanel({ backend }: MarsSessionPanelProps) {
       data-testid="mars-session-panel"
       className="flex h-full min-h-0 w-full flex-col"
     >
-      <div className="-ml-2.5 box-border w-[calc(100%+0.625rem)] max-w-none">
-        <div className="flex min-w-0 flex-nowrap items-center gap-x-1 py-2 pl-2.5 pr-2.5">
+      <div className="-ms-2.5 box-border w-[calc(100%+0.625rem)] max-w-none">
+        <div className="flex min-w-0 flex-nowrap items-center gap-x-1 py-2 ps-2.5 pe-2.5">
           <div ref={menuRef} className="relative min-w-0 flex-1">
             <button
               ref={menuTriggerRef}
@@ -311,7 +311,7 @@ export function MarsSessionPanel({ backend }: MarsSessionPanelProps) {
                 data-testid="mars-session-panel-agent-menu"
                 className={cn(
                   NEW_CONVERSATION_DROPDOWN_SURFACE,
-                  "absolute left-0 top-full z-20 mt-1 w-64",
+                  "absolute start-0 top-full z-20 mt-1 w-64",
                 )}
               >
                 <p className="px-2 pb-1 pt-1.5 text-xs text-text-tertiary">
@@ -395,7 +395,7 @@ export function MarsSessionPanel({ backend }: MarsSessionPanelProps) {
         {isLaunching ? (
           <p
             data-testid="mars-session-panel-launching"
-            className="flex h-8 items-center gap-2 pl-2 text-sm text-muted"
+            className="flex h-8 items-center gap-2 ps-2 text-sm text-muted"
           >
             <Loader2 className="size-3.5 animate-spin" aria-hidden />
             {t(I18nKey.BACKEND$DIGITALOCEAN_CREATING_SESSION)}

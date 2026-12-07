@@ -54,7 +54,7 @@ export function MarketplaceCard({
       onKeyDown={handleKeyDown}
       data-testid={`mcp-marketplace-card-${entry.id}`}
       className={cn(
-        "flex min-h-33 flex-col overflow-hidden p-4 text-left",
+        "flex min-h-33 flex-col overflow-hidden p-4 text-start",
         extensionModuleCardSurfaceClassName,
         extensionModuleCardInteractiveClassName,
       )}
@@ -81,7 +81,10 @@ export function MarketplaceCard({
               disableLabelKey={I18nKey.MCP$TOGGLE_ADD_SERVER}
             />
           </header>
-          <p className="line-clamp-3 text-xs leading-relaxed text-tertiary-light">
+          <p
+            dir="auto"
+            className="line-clamp-3 text-xs leading-relaxed text-tertiary-light"
+          >
             {entry.description}
           </p>
         </div>

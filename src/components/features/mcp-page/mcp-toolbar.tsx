@@ -36,7 +36,7 @@ export function McpToolbar({
         )}
       >
         <Search
-          className="ml-3 h-4 w-4 text-tertiary-alt shrink-0"
+          className="ms-3 h-4 w-4 text-tertiary-alt shrink-0"
           aria-hidden
         />
         <input
@@ -58,7 +58,7 @@ export function McpToolbar({
             onClick={() => onSearchChange("")}
             aria-label={t(I18nKey.MCP$SEARCH_CLEAR)}
             data-testid="mcp-search-clear"
-            className="mr-2 p-1 rounded text-tertiary-alt hover:text-content cursor-pointer"
+            className="me-2 p-1 rounded text-tertiary-alt hover:text-content cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden />
           </button>

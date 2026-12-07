@@ -15,7 +15,7 @@ export function ChatInputGrip({
   return (
     <div
       className={cn(
-        "absolute top-0 left-0 w-full h-3 z-20",
+        "absolute top-0 start-0 w-full h-3 z-20",
         canResize ? "cursor-ns-resize select-none" : "pointer-events-none",
       )}
       id="resize-grip"

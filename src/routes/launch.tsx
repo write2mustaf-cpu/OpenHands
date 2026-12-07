@@ -199,7 +199,7 @@ function MessageLaunchModal({
         )}
       >
         <ModalCloseButton onClose={onClose} testId="close-button" />
-        <Typography.H2 className="pr-6">
+        <Typography.H2 className="pe-6">
           {t(I18nKey.LAUNCH$MESSAGE_TITLE)}
         </Typography.H2>
         <p className="text-sm text-contrast whitespace-pre-wrap break-words">

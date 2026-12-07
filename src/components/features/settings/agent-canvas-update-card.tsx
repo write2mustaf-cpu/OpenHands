@@ -185,7 +185,7 @@ function AgentCanvasUpdateModal({
           onClose={onClose}
           testId="close-agent-canvas-update-modal"
         />
-        <div className="flex w-full flex-col gap-2 pr-10">
+        <div className="flex w-full flex-col gap-2 pe-10">
           <BaseModalTitle title={t(I18nKey.SETTINGS$APP_UPDATE_CARD_TITLE)} />
           <div className="flex items-center gap-1.5 text-xs">
             <span className="text-text-dim">
@@ -331,7 +331,7 @@ export function AgentCanvasUpdateCard({
           onClick={() => setIsModalOpen(true)}
           aria-haspopup="dialog"
           data-testid="agent-canvas-update-toggle"
-          className="flex w-full cursor-pointer flex-col gap-1 rounded-md border border-border bg-base-secondary px-3 py-2 text-left hover:bg-surface-raised"
+          className="flex w-full cursor-pointer flex-col gap-1 rounded-md border border-border bg-base-secondary px-3 py-2 text-start hover:bg-surface-raised"
         >
           <span className="flex w-full items-center gap-2">
             <span className="flex-1 truncate text-sm font-semibold leading-5 text-contrast">

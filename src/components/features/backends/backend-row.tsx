@@ -78,7 +78,7 @@ export function BackendRow({
         disabled={!canSelect}
         onClick={onSelect}
         className={cn(
-          "flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-left",
+          "flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-start",
           canSelect
             ? "cursor-pointer transition-colors hover:bg-interactive-hover focus-visible:bg-interactive-hover focus-visible:outline-none"
             : "cursor-default",

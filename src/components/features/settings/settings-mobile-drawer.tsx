@@ -44,11 +44,13 @@ export function SettingsMobileDrawer({
         className={cn(
           "flex flex-col gap-6 transition-transform duration-300 ease-in-out",
           "fixed inset-0 z-50 w-full bg-surface-deep p-4 transform md:hidden",
-          isMobileMenuOpen ? "translate-x-0" : "-translate-x-full",
+          isMobileMenuOpen
+            ? "translate-x-0"
+            : "-translate-x-full rtl:translate-x-full",
         )}
       >
         <div className="flex items-center justify-between">
-          <div className="ml-1 flex items-center gap-2 sm:ml-4.5">
+          <div className="ms-1 flex items-center gap-2 sm:ms-4.5">
             <SettingsIcon width={16} height={16} />
             <Typography.H2>{t(I18nKey.SETTINGS$TITLE)}</Typography.H2>
           </div>

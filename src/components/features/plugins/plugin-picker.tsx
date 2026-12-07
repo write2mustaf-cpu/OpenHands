@@ -103,7 +103,7 @@ export function PluginPicker({
         )}
       >
         <Search
-          className="ml-3 h-4 w-4 shrink-0 text-tertiary-alt"
+          className="ms-3 h-4 w-4 shrink-0 text-tertiary-alt"
           aria-hidden
         />
         <input
@@ -124,7 +124,7 @@ export function PluginPicker({
             type="button"
             onClick={() => setSearch("")}
             aria-label={t(I18nKey.MCP$SEARCH_CLEAR)}
-            className="mr-2 cursor-pointer rounded p-1 text-tertiary-alt hover:text-contrast"
+            className="me-2 cursor-pointer rounded p-1 text-tertiary-alt hover:text-contrast"
           >
             <X className="h-4 w-4" aria-hidden />
           </button>

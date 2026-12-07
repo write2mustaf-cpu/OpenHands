@@ -2,6 +2,7 @@ import { ArrowUp, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
+import { hapticFeedback } from "#/utils/haptics";
 
 export interface ChatSendButtonProps {
   buttonClassName: string;
@@ -30,7 +31,10 @@ export function ChatSendButton({
       )}
       data-name="arrow-up-circle-fill"
       data-testid="submit-button"
-      onClick={handleSubmit}
+      onClick={() => {
+        hapticFeedback("light");
+        handleSubmit();
+      }}
       disabled={disabled}
       aria-busy={isPending}
       aria-label={t(I18nKey.CHAT_INTERFACE$TOOLTIP_SEND_MESSAGE)}

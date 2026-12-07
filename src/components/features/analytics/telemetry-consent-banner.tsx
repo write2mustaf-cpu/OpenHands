@@ -73,6 +73,14 @@ function LocalTelemetryConsentBanner({
 
   if (!shouldShow || !isReady) return null;
 
+  // Keep the Latin host isolated from the surrounding Arabic sentence so its
+  // trailing period stays on the correct side.
+  const hostPlaceholder = "__OH_BACKEND_HOST__";
+  const [scopeBeforeHost, scopeAfterHost = ""] = t(
+    I18nKey.TELEMETRY$BACKEND_SCOPE,
+    { name: backend.name, host: hostPlaceholder },
+  ).split(hostPlaceholder);
+
   return (
     <ModalBackdrop elevated aria-label={t(I18nKey.TELEMETRY$CONSENT_TITLE)}>
       <form
@@ -86,10 +94,9 @@ function LocalTelemetryConsentBanner({
             {t(I18nKey.TELEMETRY$CONSENT_DESCRIPTION)}
           </BaseModalDescription>
           <p className="text-xs text-contrast">
-            {t(I18nKey.TELEMETRY$BACKEND_SCOPE, {
-              name: backend.name,
-              host: backend.host,
-            })}
+            {scopeBeforeHost}
+            <bdi dir="ltr">{backend.host}</bdi>
+            {scopeAfterHost}
           </p>
 
           <label className="flex gap-2 items-center self-start text-sm cursor-pointer">

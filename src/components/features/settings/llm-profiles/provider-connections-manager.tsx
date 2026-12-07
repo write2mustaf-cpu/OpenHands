@@ -113,7 +113,7 @@ export function ProviderConnectionsManager({
             testId="add-provider-connection"
             type="button"
             variant="secondary"
-            className="ml-auto"
+            className="ms-auto"
             onClick={() => setIsCreating(true)}
           >
             {t(I18nKey.SETTINGS$PROVIDER_CONNECTION_ADD)}

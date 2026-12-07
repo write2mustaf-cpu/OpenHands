@@ -263,7 +263,7 @@ export function PluginLaunchModal({
         )}
       >
         <ModalCloseButton onClose={onClose} testId="close-button" />
-        <Typography.H2 className="pr-6">{modalTitle}</Typography.H2>
+        <Typography.H2 className="pe-6">{modalTitle}</Typography.H2>
 
         {message && <p className="text-sm text-contrast">{message}</p>}
 
@@ -316,10 +316,10 @@ export function PluginLaunchModal({
                     <div className="text-xs text-contrast mt-1">
                       {getPluginSourceInfo(plugin)}
                       {plugin.repo_path && (
-                        <span className="ml-1">/ {plugin.repo_path}</span>
+                        <span className="ms-1">/ {plugin.repo_path}</span>
                       )}
                       {plugin.ref && (
-                        <span className="ml-2">@ {plugin.ref}</span>
+                        <span className="ms-2">@ {plugin.ref}</span>
                       )}
                     </div>
                   </div>

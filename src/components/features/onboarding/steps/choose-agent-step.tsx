@@ -178,7 +178,7 @@ export function ChooseAgentStep({
               data-selected={isSelected}
               onClick={() => onSelect(option.id)}
               className={cn(
-                "flex items-start justify-between gap-4 rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer",
+                "flex items-start justify-between gap-4 rounded-xl border px-4 py-3 text-start transition-colors cursor-pointer",
                 isSelected
                   ? "border-contrast/45 bg-contrast/[0.09] shadow-none hover:border-contrast/45 hover:bg-contrast/[0.09]"
                   : "border-contrast/30 bg-contrast/5 hover:border-contrast/40 hover:bg-contrast/[0.08]",

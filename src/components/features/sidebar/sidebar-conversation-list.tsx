@@ -26,7 +26,7 @@ interface SidebarConversationListProps {
  * In the collapsed sidebar variant the list reduces each row to a status
  * indicator + hover-preview.
  *
- * On desktop the aside uses `pr-0` so this list is full width to the rail;
+ * On desktop the aside uses `pe-0` so this list is full width to the rail;
  * nav links above keep their own horizontal padding.
  */
 export function SidebarConversationList({
@@ -59,8 +59,8 @@ export function SidebarConversationList({
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      {/* Avoid overflow-hidden here: ConversationPanel's header uses `-ml-2.5` +
-          `w-[calc(100%+0.625rem)]` to full-bleed the divider with `md:pr-0` on
+      {/* Avoid overflow-hidden here: ConversationPanel's header uses `-ms-2.5` +
+          `w-[calc(100%+0.625rem)]` to full-bleed the divider with `md:pe-0` on
           the aside; clipping would inset the border. Scroll stays on the inner
           list. */}
       <div className="flex min-h-0 w-full flex-1 flex-col">

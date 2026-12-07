@@ -359,7 +359,7 @@ export function ChatInputActions({
       testId="chat-input-overflow-menu"
       position="top"
       alignment="left"
-      className="!static !top-auto !bottom-auto !left-auto !right-auto !mt-0 overflow-visible min-w-50"
+      className="!static !top-auto !bottom-auto !start-auto !end-auto !mt-0 overflow-visible min-w-50"
     >
       {showChangeAgentButton && !showCodeInline && (
         <div className="relative group/overflow-agent">
@@ -379,13 +379,19 @@ export function ChatInputActions({
                   ? t(I18nKey.COMMON$CODE)
                   : t(I18nKey.COMMON$PLAN)
               }
-              rightIcon={<CarretRightFillIcon width={10} height={10} />}
+              rightIcon={
+                <CarretRightFillIcon
+                  width={10}
+                  height={10}
+                  className="rtl:rotate-180"
+                />
+              }
             />
           </ContextMenuListItem>
           {!isAgentSwitcherDisabled && (
             <div
               className={cn(
-                "absolute left-full top-[-4px] z-60 opacity-0 invisible pointer-events-none transition-all duration-200 ml-px",
+                "absolute start-full top-[-4px] z-60 opacity-0 invisible pointer-events-none transition-all duration-200 ms-px",
                 "group-hover/overflow-agent:opacity-100 group-hover/overflow-agent:visible group-hover/overflow-agent:pointer-events-auto",
                 "hover:opacity-100 hover:visible hover:pointer-events-auto",
                 activeSubmenu === "agent" &&
@@ -446,12 +452,18 @@ export function ChatInputActions({
             <ToolsContextMenuIconText
               icon={<Cpu width={16} height={16} strokeWidth={2} aria-hidden />}
               text={t(I18nKey.SETTINGS$AGENT_MODEL)}
-              rightIcon={<CarretRightFillIcon width={10} height={10} />}
+              rightIcon={
+                <CarretRightFillIcon
+                  width={10}
+                  height={10}
+                  className="rtl:rotate-180"
+                />
+              }
             />
           </ContextMenuListItem>
           <div
             className={cn(
-              "absolute left-full top-[-4px] z-60 opacity-0 invisible pointer-events-none transition-all duration-200 ml-px",
+              "absolute start-full top-[-4px] z-60 opacity-0 invisible pointer-events-none transition-all duration-200 ms-px",
               "group-hover/overflow-model:opacity-100 group-hover/overflow-model:visible group-hover/overflow-model:pointer-events-auto",
               "hover:opacity-100 hover:visible hover:pointer-events-auto",
               activeSubmenu === "model" &&
@@ -579,7 +591,7 @@ export function ChatInputActions({
       </div>
       <div
         ref={rightSectionRef}
-        className="ml-auto flex shrink-0 items-center gap-2"
+        className="ms-auto flex shrink-0 items-center gap-2"
       >
         {conversationId && (
           <AgentStatus

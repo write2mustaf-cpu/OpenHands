@@ -90,7 +90,7 @@ export function ConversationStartupProgress({
               aria-label={t(
                 expanded ? I18nKey.BUTTON$COLLAPSE : I18nKey.BUTTON$EXPAND,
               )}
-              className="flex max-w-full items-center gap-2 text-left cursor-pointer"
+              className="flex max-w-full items-center gap-2 text-start cursor-pointer"
             >
               {title}
               <DisclosureCaret open={expanded} />

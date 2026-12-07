@@ -135,7 +135,7 @@ export default function ApiKeyEntryScreen() {
           MODAL_MAX_WIDTH_VIEWPORT,
         )}
       >
-        <div className="px-6 pt-6 pb-2 pr-12">
+        <div className="px-6 pt-6 pb-2 pe-12">
           <h2 className="text-lg font-semibold">
             {t(I18nKey.BACKEND$ADD_TITLE)}
           </h2>

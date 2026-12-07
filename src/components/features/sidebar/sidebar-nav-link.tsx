@@ -116,7 +116,7 @@ export function SidebarNavLink({
         disabled && "opacity-50",
         disabled && "pointer-events-none",
         // Constant right reserve so label truncation doesn't reflow on hover.
-        showPinAction && "pr-9",
+        showPinAction && "pe-9",
       )}
     >
       {icon ? (
@@ -148,7 +148,7 @@ export function SidebarNavLink({
               addAction.onClick();
             }}
             className={cn(
-              "absolute right-1.5 top-1/2 -translate-y-1/2",
+              "absolute end-1.5 top-1/2 -translate-y-1/2",
               "flex shrink-0 cursor-pointer items-center justify-center rounded-md p-1",
               "text-muted hover:bg-contrast/10 hover:text-contrast",
             )}
@@ -177,7 +177,7 @@ export function SidebarNavLink({
             pinAction.onToggle();
           }}
           className={cn(
-            "absolute right-1.5 top-1/2 -translate-y-1/2",
+            "absolute end-1.5 top-1/2 -translate-y-1/2",
             "flex shrink-0 cursor-pointer items-center justify-center rounded-md p-1",
             "text-muted hover:bg-contrast/10 hover:text-contrast",
             hoverRevealActionClassName(pinAction.pinned),

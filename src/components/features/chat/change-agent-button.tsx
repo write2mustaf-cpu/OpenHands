@@ -183,7 +183,7 @@ export function ChangeAgentButton() {
             ),
         )}
       >
-        <div className="flex items-center gap-1 pl-1.5">
+        <div className="flex items-center gap-1 ps-1.5">
           {buttonIcon}
           <Typography.Text className="text-2xs text-inherit not-italic font-normal leading-5">
             {buttonLabel}

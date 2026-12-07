@@ -109,7 +109,7 @@ export function BuiltInIntegrationChoiceModal({
           testId="built-in-integration-choice-modal-close"
         />
         <header className="flex-shrink-0 px-6 pb-4 pt-6">
-          <h2 className={cn("pr-6", modalTitleLgClassName)}>
+          <h2 className={cn("pe-6", modalTitleLgClassName)}>
             {t(I18nKey.AUTOMATION_SETUP_CHOICE$TITLE)}
           </h2>
           <p className="mt-2 text-sm text-muted">

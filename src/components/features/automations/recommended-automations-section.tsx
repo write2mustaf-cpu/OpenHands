@@ -335,7 +335,7 @@ function AutomationCardGrid({
             data-testid={`recommended-automation-card-${automation.id}`}
             onClick={() => onSelect(automation)}
             className={cn(
-              "flex min-w-0 overflow-hidden p-4 text-left",
+              "flex min-w-0 overflow-hidden p-4 text-start",
               extensionModuleCardSurfaceClassName,
               extensionModuleCardInteractiveClassName,
             )}
@@ -349,7 +349,10 @@ function AutomationCardGrid({
               <div className="flex min-w-0 flex-1 flex-col gap-3">
                 <header className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-sm font-semibold text-contrast">
+                    <h3
+                      dir="auto"
+                      className="truncate text-sm font-semibold text-contrast"
+                    >
                       {automation.name}
                     </h3>
                     <p className="mt-0.5 truncate text-xs text-tertiary-alt">
@@ -357,7 +360,7 @@ function AutomationCardGrid({
                       {!isProvenAutomation(automation) && (
                         <span
                           data-testid={`recommended-automation-beta-${automation.id}`}
-                          className="ml-2 rounded border border-border px-1.5 text-xs leading-none"
+                          className="ms-2 rounded border border-border px-1.5 text-xs leading-none"
                         >
                           {translate(
                             I18nKey.RECOMMENDED_AUTOMATIONS$BETA_LABEL,
@@ -380,7 +383,10 @@ function AutomationCardGrid({
                     />
                   </div>
                 </header>
-                <p className="line-clamp-2 text-xs leading-relaxed text-tertiary-light">
+                <p
+                  dir="auto"
+                  className="line-clamp-2 text-xs leading-relaxed text-tertiary-light"
+                >
                   {automation.description}
                 </p>
 

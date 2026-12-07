@@ -1,7 +1,7 @@
 import React from "react";
 import type { MermaidConfig } from "mermaid";
 import { useColorTheme } from "#/hooks/use-color-theme";
-import { COLOR_THEMES } from "#/themes/color-themes";
+import { resolveColorThemeAppearance } from "#/themes/color-themes";
 import { cn } from "#/utils/utils";
 
 interface MermaidDiagramProps {
@@ -118,7 +118,7 @@ export function MermaidDiagram({
   className,
 }: MermaidDiagramProps) {
   const colorTheme = useColorTheme();
-  const isDark = COLOR_THEMES[colorTheme]?.appearance === "dark";
+  const isDark = resolveColorThemeAppearance(colorTheme) === "dark";
   const key = `${colorTheme}\n${source}`;
   const hostRef = React.useRef<HTMLDivElement>(null);
   const [state, setState] = React.useState<RenderState>(() =>

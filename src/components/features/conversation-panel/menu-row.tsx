@@ -77,11 +77,11 @@ export function MenuRow({
         <ToggleSwitchVisual
           enabled={Boolean(selected)}
           size="sm"
-          className="ml-auto"
+          className="ms-auto"
         />
       ) : selected ? (
         <Check
-          className="ml-auto h-3.5 w-3.5 shrink-0 text-contrast"
+          className="ms-auto h-3.5 w-3.5 shrink-0 text-contrast"
           aria-hidden
         />
       ) : null}

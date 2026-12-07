@@ -14,7 +14,10 @@ import {
   sidebarNavLabelClassName,
   sidebarNavRowClassName,
 } from "#/components/features/sidebar/sidebar-layout";
-import { EXTENSIONS_NAV_ITEMS } from "./extensions-navigation";
+import {
+  EXTENSIONS_NAV_ITEMS,
+  localizedExtensionLabel,
+} from "./extensions-navigation";
 
 /**
  * The Skills item points to a cloud-hosted page; so does the MCP Servers item
@@ -67,7 +70,7 @@ export function ExtensionsMobileHub() {
                 <span className={cn(sidebarNavLabelClassName(false), "flex-1")}>
                   {isCloudSkillsLink
                     ? t(I18nKey.SIDEBAR$SKILLS_AND_PLUGINS_CLOUD_LINK)
-                    : item.label}
+                    : localizedExtensionLabel(t, item)}
                 </span>
                 <ExternalLink
                   className="size-4 shrink-0 text-muted"
@@ -81,7 +84,7 @@ export function ExtensionsMobileHub() {
             <SidebarNavLink
               key={item.to}
               to={item.to}
-              label={item.label}
+              label={localizedExtensionLabel(t, item)}
               end={item.end}
               testId={`sidebar-extensions-${item.to}`}
               icon={item.icon}

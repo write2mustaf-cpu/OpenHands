@@ -140,7 +140,7 @@ export function ConversationCardFooter({
 
   // Match title text start: 18px status column + gap-2 (8px).
   const metadataIndentClass =
-    executionStatus !== undefined ? "pl-6.5" : undefined;
+    executionStatus !== undefined ? "ps-6.5" : undefined;
 
   const projects = useProjectNames();
   // A ``project`` tag holds the project's id; show its name when known, and
@@ -179,9 +179,9 @@ export function ConversationCardFooter({
           ) : (
             <NoRepository workspaceWorkingDir={workspaceWorkingDir} />
           ))}
-        <div className="flex items-center gap-2 shrink-0 ml-auto">
+        <div className="flex items-center gap-2 shrink-0 ms-auto">
           {showTimestamp && (createdAt ?? lastUpdatedAt) && (
-            <p className="text-xs text-muted text-right">
+            <p className="text-xs text-muted text-end">
               <time>
                 {`${formatTimeDelta(lastUpdatedAt ?? createdAt)} ${t(I18nKey.CONVERSATION$AGO)}`}
               </time>

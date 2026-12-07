@@ -140,7 +140,7 @@ function ProjectCard({
           {t(conversationStateLabel(conversation))}
         </span>
         <span>{formatTimeDelta(conversation.updated_at)}</span>
-        <span className="ml-auto flex gap-3">
+        <span className="ms-auto flex gap-3">
           <button
             type="button"
             data-testid="project-card-resolve"

@@ -19,8 +19,8 @@ export function table({
       <table
         className={[
           "my-4 w-max min-w-full border-separate border-spacing-0 overflow-hidden rounded-xl border border-border text-sm",
-          "[&_td]:border-b [&_td]:border-r [&_th]:border-b [&_th]:border-r",
-          "[&_td:last-child]:border-r-0 [&_th:last-child]:border-r-0",
+          "[&_td]:border-b [&_td]:border-e [&_th]:border-b [&_th]:border-e",
+          "[&_td:last-child]:border-e-0 [&_th:last-child]:border-e-0",
           "[&_tbody_tr:last-child_td]:border-b-0",
         ].join(" ")}
       >
@@ -38,7 +38,7 @@ export function th({
   ExtraProps) {
   return (
     <th
-      className={`${CELL_WIDTH_CLASS} border-border bg-surface px-3 py-2 text-left font-semibold text-contrast`}
+      className={`${CELL_WIDTH_CLASS} border-border bg-surface px-3 py-2 text-start font-semibold text-contrast`}
     >
       {children}
     </th>

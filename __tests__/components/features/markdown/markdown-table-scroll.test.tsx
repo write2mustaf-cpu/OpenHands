@@ -68,6 +68,29 @@ describe("readScrollFadeState", () => {
 
     expect(readScrollFadeState(element)).toEqual({ left: true, right: false });
   });
+
+  it("maps RTL offsets from the right edge back to the start and end edges", () => {
+    const wrapper = document.createElement("div");
+    wrapper.dir = "rtl";
+    const element = document.createElement("div");
+    wrapper.append(element);
+    document.body.append(wrapper);
+
+    mockScrollMetrics(element, {
+      scrollWidth: 800,
+      clientWidth: 300,
+      scrollLeft: 0,
+    });
+    expect(readScrollFadeState(element)).toEqual({ left: false, right: true });
+
+    element.scrollLeft = -250;
+    expect(readScrollFadeState(element)).toEqual({ left: true, right: true });
+
+    element.scrollLeft = -500;
+    expect(readScrollFadeState(element)).toEqual({ left: true, right: false });
+
+    wrapper.remove();
+  });
 });
 
 describe("MarkdownTableScroll", () => {

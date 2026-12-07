@@ -89,9 +89,8 @@ function MobileSidebarDrawer({
       onKeyDown={handleKeyDown}
       aria-hidden={!visible}
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex min-h-0 w-[min(300px,85vw)] flex-col bg-canvas-base sidebar-text-scale",
-        "rtl:left-auto rtl:right-0",
-        "border-r border-border rtl:border-r-0 rtl:border-l md:hidden mobile-sidebar-drawer-safe-area",
+        "fixed inset-y-0 start-0 z-50 flex min-h-0 w-[min(300px,85vw)] flex-col bg-canvas-base sidebar-text-scale",
+        "border-e border-border md:hidden mobile-sidebar-drawer-safe-area",
         "transition-transform duration-(--mobile-drawer-transition-duration) ease-in-out motion-reduce:transition-none",
         visible ? "translate-x-0" : "-translate-x-full rtl:translate-x-full",
       )}
@@ -325,11 +324,10 @@ export function Sidebar() {
         className={cn(
           "max-md:hidden relative flex bg-canvas-base flex-col min-h-0 sidebar-text-scale",
           !isResizingSidebar && "transition-sidebar-width duration-200",
-          "md:border-r md:border-border md:h-full",
-          "md:rtl:border-r-0 md:rtl:border-l",
+          "md:border-e md:border-border md:h-full",
           collapsed
             ? "md:w-15 md:min-w-15 md:px-2.5"
-            : "md:sidebar-expanded-width pb-2 md:pl-2.5 md:pr-0 md:rtl:pl-0 md:rtl:pr-2.5",
+            : "md:sidebar-expanded-width pb-2 md:ps-2.5 md:pe-0",
           currentPath === "/" && "md:pb-3",
         )}
         style={
@@ -346,7 +344,7 @@ export function Sidebar() {
         {collapsed ? null : (
           <ResizeHandle
             testId={SIDEBAR_RESIZE_HANDLE_TEST_ID}
-            className="absolute inset-y-0 -right-px rtl:right-auto rtl:-left-px"
+            className="absolute inset-y-0 -end-px"
             onMouseDown={handleSidebarResizeStart}
             isDragging={isResizingSidebar}
           />

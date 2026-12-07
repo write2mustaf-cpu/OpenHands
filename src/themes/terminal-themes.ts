@@ -1,5 +1,8 @@
 import type { ITheme } from "@xterm/xterm";
-import { COLOR_THEMES, type ColorThemeKey } from "./color-themes";
+import {
+  resolveColorThemeAppearance,
+  type ColorThemeKey,
+} from "./color-themes";
 
 // Specify every ANSI slot so switching back to dark also resets light colors.
 const dark: ITheme = {
@@ -82,6 +85,7 @@ const paper: ITheme = {
 };
 
 const palettes: Record<ColorThemeKey, ITheme> = {
+  ios: light,
   "openhands-deepsea": dark,
   "openhands-neutral": dark,
   "openhands-neo": dark,
@@ -94,14 +98,18 @@ export function getTerminalTheme(
   key: ColorThemeKey,
   foreground: string,
 ): ITheme {
+  const palette =
+    key === "ios" && resolveColorThemeAppearance(key) === "dark"
+      ? dark
+      : palettes[key];
   return {
-    ...palettes[key],
+    ...palette,
     background: "rgba(0, 0, 0, 0)",
     foreground,
     cursor: foreground,
     selectionBackground:
-      palettes[key].selectionBackground ??
-      (COLOR_THEMES[key].appearance === "light"
+      palette.selectionBackground ??
+      (resolveColorThemeAppearance(key) === "light"
         ? "rgba(0, 80, 160, 0.2)"
         : "rgba(255, 255, 255, 0.25)"),
   };

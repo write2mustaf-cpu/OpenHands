@@ -11,7 +11,7 @@ export function SuccessIndicator({ status }: SuccessIndicatorProps) {
       {status === "timeout" && (
         <FaClock
           data-testid="status-icon"
-          className="h-4 w-4 ml-2 inline fill-feedback-warning"
+          className="h-4 w-4 ms-2 inline fill-feedback-warning"
         />
       )}
     </span>

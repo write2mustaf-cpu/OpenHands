@@ -118,14 +118,14 @@ export function AlertBanner({
       className={cn(
         "bg-canvas-base border border-primary text-contrast p-4 rounded",
         "flex flex-row items-center justify-between m-1",
-        currentPath === "/" && "mt-3 mr-3",
+        currentPath === "/" && "mt-3 me-3",
       )}
     >
       <div className="flex items-center">
         <div className="flex-shrink-0">
           <FaTriangleExclamation className="text-primary align-middle" />
         </div>
-        <div className="ml-3 flex flex-col gap-1">{renderMessages()}</div>
+        <div className="ms-3 flex flex-col gap-1">{renderMessages()}</div>
       </div>
 
       <button

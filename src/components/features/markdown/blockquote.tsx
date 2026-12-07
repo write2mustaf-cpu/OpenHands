@@ -23,31 +23,31 @@ const ALERT_CONFIG: Record<AlertType, AlertConfig> = {
     label: "Note",
     icon: FaCircleInfo,
     containerClass:
-      "border-l-markdown-alert-note bg-markdown-alert-note/5 text-markdown-alert-note",
+      "border-s-markdown-alert-note bg-markdown-alert-note/5 text-markdown-alert-note",
   },
   tip: {
     label: "Tip",
     icon: FaLightbulb,
     containerClass:
-      "border-l-markdown-alert-tip bg-markdown-alert-tip/5 text-markdown-alert-tip",
+      "border-s-markdown-alert-tip bg-markdown-alert-tip/5 text-markdown-alert-tip",
   },
   important: {
     label: "Important",
     icon: FaCircleExclamation,
     containerClass:
-      "border-l-markdown-alert-important bg-markdown-alert-important/5 text-markdown-alert-important",
+      "border-s-markdown-alert-important bg-markdown-alert-important/5 text-markdown-alert-important",
   },
   warning: {
     label: "Warning",
     icon: FaTriangleExclamation,
     containerClass:
-      "border-l-markdown-alert-warning bg-markdown-alert-warning/5 text-markdown-alert-warning",
+      "border-s-markdown-alert-warning bg-markdown-alert-warning/5 text-markdown-alert-warning",
   },
   caution: {
     label: "Caution",
     icon: FaCircleStop,
     containerClass:
-      "border-l-markdown-alert-caution bg-markdown-alert-caution/5 text-markdown-alert-caution",
+      "border-s-markdown-alert-caution bg-markdown-alert-caution/5 text-markdown-alert-caution",
   },
 };
 
@@ -83,7 +83,7 @@ export function blockquote({
       <div
         data-testid={`markdown-alert-${alertType}`}
         className={cn(
-          "my-3 rounded-r-sm border-l-4 px-3 py-2",
+          "my-3 rounded-e-sm border-s-4 px-3 py-2",
           config.containerClass,
         )}
       >
@@ -99,7 +99,7 @@ export function blockquote({
   }
 
   return (
-    <blockquote className="my-2 border-l-4 border-border pl-3 italic text-content-muted">
+    <blockquote className="my-2 border-s-4 border-border ps-3 italic text-content-muted">
       {children}
     </blockquote>
   );

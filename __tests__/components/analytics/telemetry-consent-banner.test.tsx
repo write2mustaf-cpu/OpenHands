@@ -81,10 +81,10 @@ describe("TelemetryConsentBanner", () => {
       await screen.findByTestId("telemetry-consent-form"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "This preference is saved for Local Dev at http://localhost:12000.",
-      ),
-    ).toBeInTheDocument();
+      screen.getByText(/This preference is saved for Local Dev at/),
+    ).toHaveTextContent(
+      "This preference is saved for Local Dev at http://localhost:12000.",
+    );
   });
 
   it("does not render until the local backend settings are connected", async () => {
@@ -194,5 +194,4 @@ describe("TelemetryConsentBanner", () => {
     expect(setTelemetryConsentMock).not.toHaveBeenCalled();
     expect(screen.getByTestId("telemetry-consent-form")).toBeInTheDocument();
   });
-
 });

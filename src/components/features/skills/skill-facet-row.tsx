@@ -34,7 +34,7 @@ export function SkillFacetRow({
       disabled={disabled}
       onClick={onToggle}
       className={cn(
-        "flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-sm",
+        "flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-start text-sm",
         disabled
           ? "cursor-default text-tertiary-alt/40"
           : // Same hover pair as the extensions nav links: a raised surface the

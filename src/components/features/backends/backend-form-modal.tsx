@@ -1154,8 +1154,8 @@ function BackendOptionTab({
       data-testid={testId}
       onClick={() => onSelect(value)}
       className={cn(
-        "relative flex min-h-14 w-full cursor-pointer items-center gap-2.5 px-2.5 py-2.5 text-left transition-colors",
-        "not-last:border-r not-last:border-r-border",
+        "relative flex min-h-14 w-full cursor-pointer items-center gap-2.5 px-2.5 py-2.5 text-start transition-colors",
+        "not-last:border-e not-last:border-e-border",
         "focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
         isSelected
           ? "bg-surface-raised text-contrast after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary"
@@ -1282,7 +1282,7 @@ function AgentServerGuidance({ location }: { location: AgentServerLocation }) {
           className={cn(
             // Padding lives on the button rather than the card so the hover
             // fill spans the full row.
-            "flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left font-medium",
+            "flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-start font-medium",
             "transition-colors hover:bg-interactive-hover",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
           )}
@@ -1393,7 +1393,7 @@ function AddBackendChooser({
           type="button"
           data-testid="add-backend-provider-digitalocean"
           onClick={onSelectProvider}
-          className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-base-secondary px-4 py-3 text-left transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-base-secondary px-4 py-3 text-start transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <span
             className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-raised"
@@ -1653,7 +1653,7 @@ function AddBackendAddModeBody({
           )}
         >
           {hideCloseButton ? null : (
-            <div className="pr-8">
+            <div className="pe-8">
               <h2 className={modalTitleLgClassName}>
                 {t(I18nKey.BACKEND$CHOOSER_TITLE)}
               </h2>
@@ -1672,7 +1672,7 @@ function AddBackendAddModeBody({
                 >
                   {t(I18nKey.CTA$LEARN_MORE)}
                   <ExternalLinkIcon
-                    className="ml-1 inline size-3.5 backend-chooser-learn-more-icon"
+                    className="ms-1 inline size-3.5 backend-chooser-learn-more-icon"
                     aria-hidden
                   />
                 </a>
@@ -1705,7 +1705,7 @@ function AddBackendAddModeBody({
               >
                 {t(I18nKey.BUTTON$BACK)}
               </BackNavButton>
-              <div className="flex min-w-0 items-center gap-3 pr-8">
+              <div className="flex min-w-0 items-center gap-3 pe-8">
                 <span
                   className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-raised"
                   aria-hidden
@@ -1788,7 +1788,7 @@ export function BackendFormModal({
         )}
       >
         <ModalCloseButton onClose={onClose} testId={`${testIdRoot}-close`} />
-        <h2 className={cn("shrink-0 pr-6", modalTitleLgClassName)}>
+        <h2 className={cn("shrink-0 pe-6", modalTitleLgClassName)}>
           {t(I18nKey.BACKEND$EDIT_TITLE)}
         </h2>
         <div className="min-h-0 overflow-y-auto">

@@ -149,7 +149,7 @@ export function GitProviderDropdown({
       <div className="group relative text-muted hover:text-contrast">
         {/* Provider icon */}
         {selectedItem && (
-          <div className="absolute left-2 top-1/2 transform -translate-y-1/2 z-10">
+          <div className="absolute start-2 top-1/2 transform -translate-y-1/2 z-10">
             <GitProviderIcon
               gitProvider={selectedItem.provider}
               className="min-w-3.5 min-h-3.5 w-3.5 h-3.5"
@@ -168,15 +168,15 @@ export function GitProviderDropdown({
               "text-inherit bg-tertiary placeholder:text-muted",
               "focus:outline-none focus:ring-0 focus:border-border-input",
               "disabled:bg-tertiary disabled:cursor-not-allowed disabled:opacity-60",
-              "pl-1.5 pr-px cursor-pointer text-xs font-normal leading-5", // Space for toggle button and pointer cursor
-              selectedItem && "pl-6",
+              "ps-1.5 pe-px cursor-pointer text-xs font-normal leading-5", // Space for toggle button and pointer cursor
+              selectedItem && "ps-6",
               inputClassName,
             ),
           })}
           data-testid="git-provider-dropdown"
         />
 
-        <div className="absolute right-0 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
+        <div className="absolute end-0 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
           <ToggleButton
             isOpen={isOpen}
             disabled={disabled}

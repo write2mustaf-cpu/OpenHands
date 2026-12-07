@@ -257,7 +257,7 @@ export function FolderBrowserModal({
           {/* Sidebar */}
           <aside
             data-testid="folder-browser-sidebar"
-            className="w-28 md:w-45 shrink-0 border-r border-border-input bg-surface py-3 overflow-y-auto"
+            className="w-28 md:w-45 shrink-0 border-e border-border-input bg-surface py-3 overflow-y-auto"
           >
             <SidebarSection
               label={t(I18nKey.HOME$FAVORITES)}
@@ -285,7 +285,11 @@ export function FolderBrowserModal({
                 aria-label={t(I18nKey.COMMON$UP)}
                 className="p-1 rounded hover:bg-interactive-hover text-contrast disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
-                <ChevronLeft width={16} height={16} />
+                <ChevronLeft
+                  width={16}
+                  height={16}
+                  className="rtl:rotate-180"
+                />
               </button>
               <span
                 className="text-xs text-muted truncate"
@@ -347,7 +351,7 @@ export function FolderBrowserModal({
                     onClick={() => setCurrentPath(entry.path)}
                     className={cn(
                       FOLDER_BROWSER_COLUMNS_CLASS_NAME,
-                      "items-center w-full text-left px-4 py-1.5 text-sm text-contrast hover:bg-interactive-hover cursor-pointer",
+                      "items-center w-full text-start px-4 py-1.5 text-sm text-contrast hover:bg-interactive-hover cursor-pointer",
                     )}
                     data-testid={`folder-browser-entry-${entry.name}`}
                   >

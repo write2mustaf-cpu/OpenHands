@@ -45,7 +45,7 @@ export function CollapsibleThinking({
           expanded ? t(I18nKey.THINKING$COLLAPSE) : t(I18nKey.THINKING$EXPAND)
         }
         data-testid="collapsible-thinking-toggle"
-        className="w-full flex items-center gap-2 text-left cursor-pointer"
+        className="w-full flex items-center gap-2 text-start cursor-pointer"
       >
         <span className="font-normal text-muted">
           {t(I18nKey.THINKING$TITLE)}
@@ -54,7 +54,7 @@ export function CollapsibleThinking({
       </button>
 
       {expanded && (
-        <div className="mt-1.5 pl-6" data-testid="collapsible-thinking-content">
+        <div className="mt-1.5 ps-6" data-testid="collapsible-thinking-content">
           <MarkdownRenderer>{content}</MarkdownRenderer>
         </div>
       )}
@@ -95,7 +95,7 @@ export function StepThinking({ content }: CollapsibleThinkingProps) {
         <LightbulbIcon className="h-4 w-4 fill-muted flex-shrink-0" />
         {t(I18nKey.THINKING$TITLE)}
       </span>
-      <div className="pl-6 text-muted">
+      <div className="ps-6 text-muted">
         <MarkdownRenderer>{content}</MarkdownRenderer>
       </div>
     </div>

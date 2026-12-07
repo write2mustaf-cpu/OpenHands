@@ -175,7 +175,7 @@ export function SecretsSettingsScreen() {
                 <th
                   className={cn(
                     settingsListTableHeaderCellClassName,
-                    "w-1/4 text-right",
+                    "w-1/4 text-end",
                   )}
                 >
                   {t(I18nKey.SETTINGS$ACTIONS)}

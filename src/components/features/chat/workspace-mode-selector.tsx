@@ -72,7 +72,7 @@ export function WorkspaceModeSelector({
         disabled={disabled}
         onClick={() => setOpen((next) => !next)}
         className={cn(
-          "group flex flex-row items-center justify-between gap-2 pl-2.5 pr-2 py-1 rounded-pill truncate relative",
+          "group flex flex-row items-center justify-between gap-2 ps-2.5 pe-2 py-1 rounded-pill truncate relative",
           "border border-border-input bg-transparent dark:border-git-control text-contrast",
           disabled
             ? "cursor-not-allowed opacity-50"
@@ -93,7 +93,7 @@ export function WorkspaceModeSelector({
           role="menu"
           data-testid={`${testId}-menu`}
           className={cn(
-            "absolute left-0 top-full z-50 mt-1 min-w-45 rounded-lg border border-border bg-surface p-1 shadow-lg",
+            "absolute start-0 top-full z-50 mt-1 min-w-45 rounded-lg border border-border bg-surface p-1 shadow-lg",
             dropdownMenuListClassName,
           )}
         >

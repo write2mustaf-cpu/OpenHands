@@ -105,7 +105,7 @@ export function PlanPreview({
               <button
                 type="button"
                 onClick={handleViewClick}
-                className="text-[#4a67bd] cursor-pointer hover:underline text-left"
+                className="text-[#4a67bd] cursor-pointer hover:underline text-start"
                 data-testid="plan-preview-read-more-button"
               >
                 {t(I18nKey.COMMON$READ_MORE)}

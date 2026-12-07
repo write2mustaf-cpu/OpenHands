@@ -109,7 +109,7 @@ describe("color themes", () => {
         type,
         title: inheritedInk(title),
         icon: inheritedInk(title.querySelector("svg")!),
-        border: declaration(alert, "border-left-color"),
+        border: declaration(alert, "border-inline-start-color"),
         background,
         body: inheritedInk(alert.querySelector(":scope > div")!),
         tintWeight:

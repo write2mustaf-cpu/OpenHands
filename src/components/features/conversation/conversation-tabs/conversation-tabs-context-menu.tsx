@@ -220,7 +220,7 @@ export function ConversationTabsContextMenu({
                   data-testid={`conversation-tabs-menu-open-${tab}`}
                   disabled={isArchivedConversation}
                   className={cn(
-                    "flex min-w-0 flex-1 items-center gap-2 rounded-l p-2 text-start text-contrast",
+                    "flex min-w-0 flex-1 items-center gap-2 rounded-s p-2 text-start text-contrast",
                     dropdownInstantColorClassName,
                     isArchivedConversation
                       ? "cursor-not-allowed"
@@ -241,7 +241,7 @@ export function ConversationTabsContextMenu({
                   data-testid={`conversation-tabs-menu-pin-${tab}`}
                   disabled={isArchivedConversation}
                   className={cn(
-                    "flex shrink-0 items-center justify-center rounded-r px-2 text-contrast",
+                    "flex shrink-0 items-center justify-center rounded-e px-2 text-contrast",
                     dropdownInstantColorClassName,
                     isArchivedConversation
                       ? "cursor-not-allowed"
@@ -258,7 +258,7 @@ export function ConversationTabsContextMenu({
                   {pinned ? (
                     <span
                       className={cn(
-                        "-mr-1.25 ml-auto",
+                        "-me-1.25 ms-auto",
                         dropdownMenuRowIconWrapperClassName,
                       )}
                       aria-hidden
@@ -268,7 +268,7 @@ export function ConversationTabsContextMenu({
                   ) : (
                     <span
                       className={cn(
-                        "ml-auto",
+                        "ms-auto",
                         dropdownMenuRowIconWrapperClassName,
                       )}
                       aria-hidden

@@ -20,7 +20,7 @@ export function SystemMessageHeader({
   return (
     <>
       <ModalCloseButton onClose={onClose} testId="close-system-message-modal" />
-      <div className="flex w-full min-w-0 flex-col gap-2 pr-6">
+      <div className="flex w-full min-w-0 flex-col gap-2 pe-6">
         <BaseModalTitle title={t(I18nKey.SYSTEM_MESSAGE_MODAL$TITLE)} />
         {(agentClass || openhandsVersion) && (
           <div className="flex flex-col gap-2">

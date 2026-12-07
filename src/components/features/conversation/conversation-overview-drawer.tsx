@@ -14,7 +14,9 @@ import {
 } from "./conversation-overview-drawer.constants";
 
 function getOverviewDrawerClass(isOpen: boolean) {
-  return isOpen ? "translate-x-0 opacity-100" : "translate-x-full opacity-0";
+  return isOpen
+    ? "translate-x-0 opacity-100"
+    : "translate-x-full rtl:-translate-x-full opacity-0";
 }
 
 interface ConversationOverviewDrawerProps {
@@ -73,7 +75,7 @@ export function ConversationOverviewDrawer({
           } as CSSProperties
         }
       >
-        <div className="w-(--conversation-overview-drawer-width) flex h-full flex-col overflow-hidden border-l border-border bg-base-secondary">
+        <div className="w-(--conversation-overview-drawer-width) flex h-full flex-col overflow-hidden border-s border-border bg-base-secondary">
           {isOpen ? (
             <ConversationOverviewDrawerContent className="h-full" />
           ) : null}

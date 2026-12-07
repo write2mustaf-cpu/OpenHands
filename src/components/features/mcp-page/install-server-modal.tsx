@@ -756,7 +756,7 @@ export function InstallServerModal({
           testId="mcp-install-modal-close"
           disabled={isPending}
         />
-        <div className="flex items-start gap-3 pr-6">
+        <div className="flex items-start gap-3 pe-6">
           <McpLogoBadge entry={entry} />
           <div className="flex flex-col flex-1">
             <h2 className={modalTitleLgClassName}>{entry.name}</h2>

@@ -826,6 +826,29 @@ describe("ConversationTabs localStorage behavior", () => {
       expect(screen.getByTestId("conversation-tab-usage")).toHaveFocus();
     });
 
+    it("reverses arrow-key focus order in RTL", async () => {
+      setActiveTabState("files");
+      const user = userEvent.setup();
+      document.documentElement.dir = "rtl";
+
+      try {
+        render(<ConversationTabs />, {
+          wrapper: createWrapper(REAL_CONVERSATION_ID),
+        });
+
+        screen.getByTestId("conversation-tab-files").focus();
+        await user.keyboard("{ArrowRight}");
+
+        expect(screen.getByTestId("conversation-tab-usage")).toHaveFocus();
+        expect(useConversationStore.getState().selectedTab).toBe("files");
+
+        await user.keyboard("{ArrowLeft}{ArrowLeft}");
+        expect(screen.getByTestId("conversation-tab-commits")).toHaveFocus();
+      } finally {
+        document.documentElement.dir = "ltr";
+      }
+    });
+
     it("keeps a later selected tab visible when the strip overflows", async () => {
       setActiveTabState("usage");
       const originalRect = HTMLElement.prototype.getBoundingClientRect;

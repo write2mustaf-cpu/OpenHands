@@ -119,7 +119,7 @@ export function AdvancedConversationOptionsModal({
           onClose={onClose}
           testId="advanced-options-modal-close"
         />
-        <div className="flex w-full flex-col gap-2 pr-8">
+        <div className="flex w-full flex-col gap-2 pe-8">
           <BaseModalTitle
             title={t(I18nKey.CONVERSATION_PANEL$ADVANCED_OPTIONS)}
           />

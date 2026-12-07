@@ -229,7 +229,7 @@ export function WorkspaceSelectionForm({
         }
         onClick={handleLaunch}
         className={
-          onConfirm ? "w-full" : "w-auto absolute bottom-5 left-5 right-5"
+          onConfirm ? "w-full" : "w-auto absolute bottom-5 start-5 end-5"
         }
       >
         {onConfirm

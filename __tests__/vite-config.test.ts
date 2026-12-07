@@ -426,7 +426,11 @@ describe("vite library build", () => {
     };
     expect(declarations(scheduleRow)).toMatchObject(scheduleWidths);
     for (const property of Object.keys(scheduleWidths)) {
-      expect(declarations(recipe(`w-(${property})`))).toMatchObject({
+      const utility =
+        property === "--automation-setup-timezone-width"
+          ? `sm:w-(${property})`
+          : `w-(${property})`;
+      expect(declarations(recipe(utility))).toMatchObject({
         width: `var(${property})`,
       });
       const owners: Rule[] = [];

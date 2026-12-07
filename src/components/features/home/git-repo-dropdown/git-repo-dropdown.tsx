@@ -297,7 +297,7 @@ export function GitRepoDropdown({
 
     return (
       <div>
-        <Typography.Text className="text-xs text-content-2 font-semibold leading-4 pl-2">
+        <Typography.Text className="text-xs text-content-2 font-semibold leading-4 ps-2">
           {t(I18nKey.COMMON$MOST_RECENT)}
         </Typography.Text>
       </div>
@@ -307,7 +307,7 @@ export function GitRepoDropdown({
   return (
     <div className={cn("relative", className)}>
       <div className="group relative text-muted hover:text-contrast">
-        <div className="absolute left-2 top-1/2 transform -translate-y-1/2 z-10">
+        <div className="absolute start-2 top-1/2 transform -translate-y-1/2 z-10">
           {isLoadingState ? (
             <div className="animate-spin h-4 w-4 border-2 border-transparent border-t-contrast rounded-full" />
           ) : (
@@ -321,7 +321,7 @@ export function GitRepoDropdown({
               placeholder ?? t(I18nKey.COMMON$SEARCH_REPOSITORIES_PLACEHOLDER),
             className: cn(
               formControlFieldClassName,
-              "text-inherit shadow-none pl-7 pr-16 text-sm font-normal leading-5",
+              "text-inherit shadow-none ps-7 pe-16 text-sm font-normal leading-5",
               "placeholder:text-muted",
               "disabled:cursor-not-allowed disabled:opacity-60",
             ),
@@ -333,7 +333,7 @@ export function GitRepoDropdown({
           data-testid="git-repo-dropdown"
         />
 
-        <div className="absolute right-1 top-1/2 transform -translate-y-1/2 flex items-center">
+        <div className="absolute end-1 top-1/2 transform -translate-y-1/2 flex items-center">
           {effectiveSelectedRepository && (
             <ClearButton disabled={disabled} onClear={handleClear} />
           )}

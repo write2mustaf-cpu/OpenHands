@@ -31,18 +31,25 @@ export function BackendSyncedSettingsBadge() {
   const { t } = useTranslation();
   const active = useActiveBackend();
   const name = useActiveBackendDisplayName();
+  const hostPlaceholder = "__OH_BACKEND_HOST__";
+  const [badgeBeforeHost, badgeAfterHost = ""] = t(
+    I18nKey.SETTINGS$BACKEND_SYNCED_BADGE,
+    {
+      name,
+      host: hostPlaceholder,
+      interpolation: { escapeValue: false },
+    },
+  ).split(`(${hostPlaceholder})`);
 
   return (
     <div
       data-testid="backend-synced-settings-badge"
       className="flex items-center"
     >
-      <Typography.Text className="text-2xs font-medium text-text-secondary leading-5">
-        {t(I18nKey.SETTINGS$BACKEND_SYNCED_BADGE, {
-          name,
-          host: active.backend.host,
-          interpolation: { escapeValue: false },
-        })}
+      <Typography.Text className="text-xs font-medium text-text-secondary leading-5">
+        {badgeBeforeHost}
+        <bdi dir="ltr">({active.backend.host})</bdi>
+        {badgeAfterHost}
       </Typography.Text>
     </div>
   );

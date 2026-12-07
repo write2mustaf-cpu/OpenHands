@@ -23,7 +23,7 @@ export function MenuHeading({
       >
         <span
           className={cn(
-            "min-w-0 truncate text-left",
+            "min-w-0 truncate text-start",
             MENU_SECTION_HEADING_TEXT,
           )}
         >

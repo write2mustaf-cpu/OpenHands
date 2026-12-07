@@ -66,7 +66,7 @@ export function ProjectMemory({ projectId }: { projectId: string }) {
             >
               <button
                 type="button"
-                className="w-fit text-left text-sm font-medium text-foreground hover:underline"
+                className="w-fit text-start text-sm font-medium text-foreground hover:underline"
                 aria-expanded={open === file.name}
                 onClick={() =>
                   setOpen((current) =>

@@ -8,7 +8,7 @@ export function ul({
   React.HTMLAttributes<HTMLUListElement> &
   ExtraProps) {
   return (
-    <ul className="my-2 list-disc ml-5 pl-2 whitespace-normal leading-6">
+    <ul className="my-2 list-disc ms-5 ps-2 whitespace-normal leading-6">
       {children}
     </ul>
   );
@@ -23,7 +23,7 @@ export function ol({
   ExtraProps) {
   return (
     <ol
-      className="my-2 list-decimal ml-5 pl-2 whitespace-normal leading-6"
+      className="my-2 list-decimal ms-5 ps-2 whitespace-normal leading-6"
       start={start}
     >
       {children}

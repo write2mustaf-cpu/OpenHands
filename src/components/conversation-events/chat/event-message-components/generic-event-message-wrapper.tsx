@@ -150,7 +150,7 @@ export function GenericEventMessageWrapper({
         !isSkillReadyEvent(event) && isUserRejectObservation(event) ? (
           <span
             data-testid="rejected-indicator"
-            className="ml-2 flex-shrink-0 text-danger"
+            className="ms-2 flex-shrink-0 text-danger"
           >
             {t(I18nKey.EVENT$REJECTED)}
           </span>
@@ -158,7 +158,7 @@ export function GenericEventMessageWrapper({
       }
       titleIcon={
         skillKnowledge ? (
-          <SkillsIcon className="h-4 w-4 stroke-muted flex-shrink-0 mr-2" />
+          <SkillsIcon className="h-4 w-4 stroke-muted flex-shrink-0 me-2" />
         ) : undefined
       }
     />

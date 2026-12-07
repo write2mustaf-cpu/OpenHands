@@ -18,7 +18,7 @@ export function EmptyState() {
         <CreateInstructions />
       </div>
 
-      <div className="mt-8 w-full text-left">
+      <div className="mt-8 w-full text-start">
         <RecommendedAutomationsLauncher className="pb-0" variant="rail" />
       </div>
     </div>

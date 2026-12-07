@@ -72,7 +72,7 @@ export function ConversationTabNav({
 
   const buttonClassName = cn(
     "flex items-center rounded-md cursor-pointer",
-    "pl-1.5 pr-2 py-1 lg:py-1.5",
+    "ps-1.5 pe-2 py-1 lg:py-1.5",
     "text-muted bg-transparent",
     isActive && "bg-interactive-active text-contrast",
     isActive

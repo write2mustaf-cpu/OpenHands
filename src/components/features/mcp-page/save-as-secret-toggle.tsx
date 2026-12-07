@@ -42,7 +42,7 @@ export function SaveAsSecretToggle({
       <span className="text-sm text-contrast">
         {t(I18nKey.MCP$ALSO_SAVE_AS_SECRET)}
       </span>
-      <span className="ml-auto flex min-w-0 max-w-full items-center gap-2">
+      <span className="ms-auto flex min-w-0 max-w-full items-center gap-2">
         <code
           className={cn(
             "min-w-0 break-all text-2xs text-contrast font-mono tracking-tight border rounded px-1.5 py-0.5",

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useLeftEdgeSwipe } from "#/hooks/use-left-edge-swipe";
 
 const onSwipe = vi.fn();
@@ -204,5 +204,50 @@ describe("useLeftEdgeSwipe", () => {
     swipe(screen.getByTestId("target"), [40, 300], [200, 300]);
 
     expect(onSwipe).not.toHaveBeenCalled();
+  });
+
+  describe("right-to-left", () => {
+    beforeEach(() => {
+      document.documentElement.dir = "rtl";
+    });
+
+    afterEach(() => {
+      document.documentElement.dir = "";
+    });
+
+    it("fires for a leftward swipe from the right third", () => {
+      renderSurface(
+        <SwipeSurface>
+          <p data-testid="target">message</p>
+        </SwipeSurface>,
+      );
+
+      swipe(
+        screen.getByTestId("target"),
+        [350, 300],
+        [300, 304],
+        [240, 310],
+        [180, 312],
+      );
+
+      expect(onSwipe).toHaveBeenCalledOnce();
+    });
+
+    it.each<[string, Point, ...Point[]]>([
+      ["starts in the OS edge gutter", [367, 300], [200, 300]],
+      ["starts beyond the right third", [259, 300], [100, 300]],
+      ["is too short", [350, 300], [300, 300]],
+      ["moves rightward", [300, 300], [360, 300]],
+    ])("does not fire for a touch that %s", (_name, from, ...moves) => {
+      renderSurface(
+        <SwipeSurface>
+          <p data-testid="target">message</p>
+        </SwipeSurface>,
+      );
+
+      swipe(screen.getByTestId("target"), from, ...moves);
+
+      expect(onSwipe).not.toHaveBeenCalled();
+    });
   });
 });

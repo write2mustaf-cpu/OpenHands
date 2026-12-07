@@ -9,7 +9,7 @@ import {
 } from "#/stores/use-workspace-mutation-counter";
 import { MarkdownRenderer } from "#/components/features/markdown/markdown-renderer";
 import { isMarkdownFilePath } from "#/utils/is-markdown-file-path";
-import { COLOR_THEMES } from "#/themes/color-themes";
+import { resolveColorThemeAppearance } from "#/themes/color-themes";
 import { cn } from "#/utils/utils";
 import { HighlightedSourceView } from "./highlighted-source-view";
 import type { ViewMode } from "./view-mode";
@@ -72,7 +72,7 @@ function UnpreviewableFallback({ path }: { path: string }) {
 export function FileContentViewer({ path, viewMode }: FileContentViewerProps) {
   const { t } = useTranslation("openhands");
   const colorTheme = useColorTheme();
-  const isLightTheme = COLOR_THEMES[colorTheme].appearance === "light";
+  const isLightTheme = resolveColorThemeAppearance(colorTheme) === "light";
   const query = useWorkspaceFileContent(path);
   // Subscribe to the workspace mutation counter so the iframe / <img> src
   // changes after every agent file-editor edit and every Files tab Refresh,

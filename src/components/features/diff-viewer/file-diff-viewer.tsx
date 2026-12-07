@@ -19,7 +19,10 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { useUnifiedGitDiff } from "#/hooks/query/use-unified-git-diff";
 import { useColorTheme } from "#/hooks/use-color-theme";
 import { MarkdownRenderer } from "#/components/features/markdown/markdown-renderer";
-import { COLOR_THEMES, type ColorThemeKey } from "#/themes/color-themes";
+import {
+  type ColorThemeKey,
+  resolveColorThemeAppearance,
+} from "#/themes/color-themes";
 import { Typography } from "#/ui/typography";
 import { LoadingSpinner } from "./loading-spinner";
 import { EditorContainer } from "./editor-container";
@@ -62,6 +65,7 @@ const STATUS_MAP: Record<GitChangeStatus, string | IconType> = {
 };
 
 const MONACO_THEME_NAMES: Record<ColorThemeKey, string> = {
+  ios: "openhands-diff-light-plus",
   "openhands-deepsea": "openhands-diff-dark",
   "openhands-neutral": "openhands-diff-dark",
   "openhands-neo": "openhands-diff-dark",
@@ -241,8 +245,11 @@ export function FileDiffViewer({
 }: FileDiffViewerProps) {
   const { t } = useTranslation("openhands");
   const colorTheme = useColorTheme();
-  const monacoTheme = MONACO_THEME_NAMES[colorTheme];
-  const isLightTheme = COLOR_THEMES[colorTheme].appearance === "light";
+  const monacoTheme =
+    colorTheme === "ios" && resolveColorThemeAppearance(colorTheme) === "dark"
+      ? "openhands-diff-dark"
+      : MONACO_THEME_NAMES[colorTheme];
+  const isLightTheme = resolveColorThemeAppearance(colorTheme) === "light";
   const [uncontrolledExpanded, setUncontrolledExpanded] = React.useState(false);
   const isControlled = controlledExpanded !== undefined;
   const isExpanded = isControlled ? controlledExpanded : uncontrolledExpanded;

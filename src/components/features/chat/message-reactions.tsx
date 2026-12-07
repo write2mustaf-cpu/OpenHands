@@ -344,8 +344,8 @@ export function MessageReactions({
                 placement.above
                   ? // A measured shift, so it has no theme-scale value.
                     // eslint-disable-next-line shadcn/no-arbitrary-values
-                    "bottom-full left-[var(--picker-shift)] mb-1"
-                  : "left-7 top-1/2 -translate-y-1/2",
+                    "bottom-full start-[var(--picker-shift)] mb-1"
+                  : "start-7 top-1/2 -translate-y-1/2",
               )}
             >
               {EMOJI_ORDER.map((emoji) => (

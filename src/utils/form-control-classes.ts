@@ -128,7 +128,7 @@ export const formControlButtonClassName = cn(
 );
 
 /** Helper text under a left-aligned {@link SettingsSwitch} (40px track + gap-2). */
-export const formControlSwitchDescriptionClassName = "pl-12";
+export const formControlSwitchDescriptionClassName = "ps-12";
 
 /** Outlined back navigation control with tertiary hover fill (settings sub-pages, detail views). */
 export const formControlBackNavButtonClassName = cn(

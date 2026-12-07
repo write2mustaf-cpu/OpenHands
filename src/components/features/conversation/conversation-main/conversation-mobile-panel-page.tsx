@@ -41,7 +41,7 @@ export function ConversationMobilePanelPage({
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <div
         data-testid="conversation-mobile-panel-top"
-        className="flex h-10 min-h-10 shrink-0 items-center gap-1.5 border-b border-border pl-2.5"
+        className="flex h-10 min-h-10 shrink-0 items-center gap-1.5 border-b border-border ps-2.5"
       >
         <button
           type="button"
@@ -52,7 +52,7 @@ export function ConversationMobilePanelPage({
         >
           <ChevronLeft
             size={20}
-            className={mobileTopBarIconClassName}
+            className={`${mobileTopBarIconClassName} rtl:rotate-180`}
             aria-hidden
             strokeWidth={2}
           />

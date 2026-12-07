@@ -47,7 +47,7 @@ export function ConversationSubConversationGroup({
             aria-label={label}
             onClick={() => onToggle(conversation.id)}
             className={cn(
-              "ml-3 flex items-center gap-1 rounded px-1 py-0.5 text-2xs text-muted",
+              "ms-3 flex items-center gap-1 rounded px-1 py-0.5 text-2xs text-muted",
               "transition-colors hover:bg-surface hover:text-contrast",
             )}
           >
@@ -60,7 +60,7 @@ export function ConversationSubConversationGroup({
               role="group"
               aria-label={label}
               data-testid={`conversation-sub-conversations-${conversation.id}`}
-              className="ml-4 border-l border-border pl-1"
+              className="ms-4 border-s border-border ps-1"
             >
               {subConversations.map((row) => (
                 <ConversationSubConversationGroup

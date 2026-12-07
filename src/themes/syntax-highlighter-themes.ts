@@ -3,7 +3,10 @@ import {
   vs,
   vscDarkPlus,
 } from "react-syntax-highlighter/dist/esm/styles/prism";
-import type { ColorThemeKey } from "#/themes/color-themes";
+import {
+  resolveColorThemeAppearance,
+  type ColorThemeKey,
+} from "#/themes/color-themes";
 
 // Paper sets code like a printed listing: reserved words in bold ink,
 // literals in the spot red and the status inks, comments faded italic.
@@ -51,6 +54,7 @@ const paper: typeof vs = {
 
 // Exhaustive: adding a Canvas theme requires an explicit syntax palette.
 const SYNTAX_THEMES: Record<ColorThemeKey, typeof vs> = {
+  ios: vs,
   "openhands-deepsea": vscDarkPlus,
   "openhands-neutral": vscDarkPlus,
   "openhands-neo": vscDarkPlus,
@@ -60,5 +64,8 @@ const SYNTAX_THEMES: Record<ColorThemeKey, typeof vs> = {
 };
 
 export function getSyntaxHighlighterTheme(theme: ColorThemeKey) {
+  if (theme === "ios") {
+    return resolveColorThemeAppearance(theme) === "dark" ? vscDarkPlus : vs;
+  }
   return SYNTAX_THEMES[theme];
 }

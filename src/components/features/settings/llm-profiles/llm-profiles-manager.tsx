@@ -140,7 +140,7 @@ export function LlmProfilesManager({
             <h2 className="text-base font-medium text-contrast">
               {t(I18nKey.SETTINGS$AVAILABLE_PROFILES)}
             </h2>
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ms-auto flex items-center gap-2">
               {canManage && supportsConnections ? (
                 <BrandButton
                   testId="add-models-from-provider"

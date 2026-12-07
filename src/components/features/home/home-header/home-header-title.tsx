@@ -6,8 +6,11 @@ export function HomeHeaderTitle() {
   const { t } = useTranslation("openhands");
 
   return (
-    <div className="flex w-full flex-col items-center gap-2 py-2">
-      <Typography.H1 className="w-full text-center leading-normal">
+    <div
+      data-testid="home-header-title"
+      className="flex w-full flex-col items-center gap-2 py-2"
+    >
+      <Typography.H1 className="w-full text-center leading-[1.12]">
         {t(I18nKey.HOME$WHAT_TO_WORK_ON)}
       </Typography.H1>
       <p

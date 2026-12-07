@@ -78,8 +78,8 @@ export function FileQuickRow({
                 className={cn(
                   "group/file-tab relative flex shrink-0 items-stretch",
                   // Vertical edges on every tab (left on the first, right on all).
-                  "border-r border-r-border",
-                  index === 0 && "border-l border-l-border",
+                  "border-e border-e-border",
+                  index === 0 && "border-s border-s-border",
                   "border-b-2 -mb-px transition-colors",
                   isSelected
                     ? "border-b-contrast text-contrast"
@@ -93,7 +93,7 @@ export function FileQuickRow({
                   onClick={() => onSelectFile(path)}
                   title={path}
                   data-testid={`file-quick-row-item-${path}`}
-                  className="flex min-w-0 max-w-40 items-center pl-2.5 pr-1 text-xs cursor-pointer text-inherit"
+                  className="flex min-w-0 max-w-40 items-center ps-2.5 pe-1 text-xs cursor-pointer text-inherit"
                 >
                   <span className="truncate">{fileName}</span>
                 </button>
@@ -103,7 +103,7 @@ export function FileQuickRow({
                   aria-label={t(I18nKey.FILES$CLOSE_TAB, { path })}
                   title={t(I18nKey.FILES$CLOSE_TAB, { path })}
                   className={cn(
-                    "inline-flex items-center justify-center size-5 self-center mr-1 rounded-sm shrink-0 cursor-pointer",
+                    "inline-flex items-center justify-center size-5 self-center me-1 rounded-sm shrink-0 cursor-pointer",
                     "text-inherit hover:bg-contrast/10",
                     // Always visible on small / touch-first viewports; hover to
                     // reveal on fine pointers (desktop).
@@ -123,7 +123,7 @@ export function FileQuickRow({
       )}
 
       {actions ? (
-        <div className="ml-auto shrink-0 self-center flex items-center gap-1">
+        <div className="ms-auto shrink-0 self-center flex items-center gap-1">
           {actions}
         </div>
       ) : null}

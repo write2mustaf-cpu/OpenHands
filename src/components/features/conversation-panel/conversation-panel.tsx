@@ -1541,15 +1541,15 @@ export function ConversationPanel({
       {showConversationHeader && (
         <div
           className={cn(
-            // Pull flush to the sidebar edges: `-ml-2.5` matches aside `pl-2.5`;
-            // width extends by that inset on the right now that aside is `pr-0`.
-            "-ml-2.5 w-[calc(100%+0.625rem)] max-w-none box-border border-b",
+            // Pull flush to the sidebar edges: `-ms-2.5` matches aside `ps-2.5`;
+            // width extends by that inset on the right now that aside is `pe-0`.
+            "-ms-2.5 w-[calc(100%+0.625rem)] max-w-none box-border border-b",
             isListScrolled ? "border-border" : "border-transparent",
           )}
         >
           <div
             data-testid="older-conversations-summary"
-            className="flex min-w-0 flex-nowrap items-center gap-x-2 py-2 pl-4 pr-2.5 text-muted"
+            className="flex min-w-0 flex-nowrap items-center gap-x-2 py-2 ps-4 pe-2.5 text-muted"
           >
             {hasVisibleGroups && !showSharedList ? (
               <button
@@ -1558,7 +1558,7 @@ export function ConversationPanel({
                 aria-expanded={!allGroupsCollapsed}
                 onClick={toggleAllGroupsCollapsed}
                 className={cn(
-                  "min-w-0 cursor-pointer truncate text-left text-sm font-medium",
+                  "min-w-0 cursor-pointer truncate text-start text-sm font-medium",
                   "text-muted transition-colors hover:text-contrast",
                   "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border",
                 )}
@@ -1570,7 +1570,7 @@ export function ConversationPanel({
                 {t(I18nKey.SIDEBAR$CONVERSATIONS)}
               </span>
             )}
-            <div className="ml-auto flex shrink-0 items-center gap-0.5">
+            <div className="ms-auto flex shrink-0 items-center gap-0.5">
               <ConversationPanelNewThreadPicker
                 backendKind={activeBackend.kind}
               />
@@ -1590,7 +1590,7 @@ export function ConversationPanel({
             </div>
           </div>
           {canShowSharedList && (
-            <div className="pb-2 pl-4 pr-2.5">
+            <div className="pb-2 ps-4 pe-2.5">
               <SegmentedToggle
                 value={listScope}
                 options={[

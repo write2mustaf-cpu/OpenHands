@@ -77,12 +77,16 @@ interface SlideProps {
  *
  * Each slide is translated horizontally by `(index - currentStep) *
  * 100%` so the active step sits at offset 0, with prior steps off to
- * the left and upcoming steps off to the right. Changes to
- * `currentStep` smoothly animate the transform.
+ * the start and upcoming steps off to the end. The sign follows the
+ * document direction so the carousel advances left-to-right in LTR and
+ * right-to-left in RTL. Changes to `currentStep` animate the transform.
  */
 function Slide({ index, currentStep, children }: SlideProps) {
   const isActive = index === currentStep;
-  const offsetPct = (index - currentStep) * 100;
+  const isRtl =
+    typeof document !== "undefined" && document.documentElement.dir === "rtl";
+  const direction = isRtl ? -1 : 1;
+  const offsetPct = (index - currentStep) * 100 * direction;
   return (
     <div
       data-testid={`onboarding-slide-${index}`}

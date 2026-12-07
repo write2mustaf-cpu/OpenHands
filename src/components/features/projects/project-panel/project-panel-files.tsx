@@ -51,7 +51,7 @@ function FileRow({
         <button
           type="button"
           aria-expanded={isOpen}
-          className="flex min-w-0 flex-1 flex-col gap-0.5 text-left"
+          className="flex min-w-0 flex-1 flex-col gap-0.5 text-start"
           onClick={onToggle}
         >
           <span className="truncate text-sm text-foreground">

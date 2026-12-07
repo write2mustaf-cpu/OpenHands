@@ -30,7 +30,7 @@ export function SettingsDesktopSidebar({
       data-testid="settings-navbar-desktop"
       className={cn(
         "hidden lg:flex lg:w-65 lg:shrink-0 lg:flex-col lg:gap-2",
-        "lg:sticky lg:top-8 lg:self-start lg:pl-8",
+        "lg:sticky lg:top-8 lg:self-start lg:ps-8",
       )}
     >
       <Typography.Text className="px-2 text-sm font-normal text-contrast">

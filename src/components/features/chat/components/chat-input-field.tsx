@@ -57,7 +57,7 @@ export function ChatInputField({
     >
       {/* Keep a fixed 16px input size; text-base scales with the host root font size. */}
       {/* eslint-disable-next-line shadcn/no-arbitrary-values */}
-      <div className="basis-0 flex flex-col font-normal grow justify-center leading-[0] min-h-px min-w-px overflow-ellipsis overflow-hidden relative shrink-0 text-text-tertiary text-[16px] text-left">
+      <div className="basis-0 flex flex-col font-normal grow justify-center leading-[0] min-h-px min-w-px overflow-ellipsis overflow-hidden relative shrink-0 text-text-tertiary text-[16px] text-start">
         <div
           ref={chatInputRef}
           className={cn(

@@ -12,6 +12,7 @@ import { displayErrorToast } from "./utils/custom-toast-handlers";
 import { getActiveBackend } from "#/api/backend-registry/active-store";
 import { recordBackendSuccess } from "#/api/backend-registry/health-store";
 import { getQueryRetryDelay } from "./utils/rate-limit-retry";
+import { isAgentServerUnavailableError } from "#/api/agent-server-compatibility";
 import { isTransientRequestError } from "./utils/transient-error-retry";
 
 const handle401Error = (error: AxiosError, client: QueryClient) => {
@@ -73,7 +74,10 @@ export const createAgentServerQueryClient = () => {
           return;
 
         if (!disableToast && !isActiveCloudBackendAuthError(error)) {
-          const errorMessage = retrieveAxiosErrorMessage(error);
+          const errorMessage =
+            isAgentServerUnavailableError(error) && error.noBackendConfigured
+              ? i18n.t(I18nKey.BACKEND$NO_BACKEND_AVAILABLE)
+              : retrieveAxiosErrorMessage(error);
           if (reportedQueryErrors.get(query) === (errorMessage || "")) return;
           reportedQueryErrors.set(query, errorMessage || "");
 
@@ -96,7 +100,10 @@ export const createAgentServerQueryClient = () => {
           mutation?.meta?.disableToast ?? mutation?.options.meta?.disableToast;
 
         if (!disableToast && !isActiveCloudBackendAuthError(error)) {
-          const message = retrieveAxiosErrorMessage(error);
+          const message =
+            isAgentServerUnavailableError(error) && error.noBackendConfigured
+              ? i18n.t(I18nKey.BACKEND$NO_BACKEND_AVAILABLE)
+              : retrieveAxiosErrorMessage(error);
           displayErrorToast(message || i18n.t(I18nKey.ERROR$GENERIC));
         }
       },

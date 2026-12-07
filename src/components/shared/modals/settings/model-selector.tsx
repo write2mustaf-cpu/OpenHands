@@ -296,7 +296,7 @@ export function ModelSelector({
               {isLoadingModels ? (
                 <Spinner
                   size="sm"
-                  className="mr-2"
+                  className="me-2"
                   aria-label={t(I18nKey.HOME$LOADING)}
                 />
               ) : null}
@@ -351,7 +351,7 @@ export function ModelSelector({
             <>
               <span
                 ref={selectedModelMeasureRef}
-                className="pointer-events-none absolute left-3 top-1/2 whitespace-pre text-sm opacity-0"
+                className="pointer-events-none absolute start-3 top-1/2 whitespace-pre text-sm opacity-0"
                 aria-hidden
               >
                 {selectedModel}

@@ -328,7 +328,7 @@ export function CloudNewConversationMenu({
                 width={16}
                 height={16}
                 aria-hidden
-                className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-muted"
+                className="pointer-events-none absolute start-0 top-1/2 -translate-y-1/2 text-muted"
               />
               <input
                 type="text"
@@ -338,7 +338,7 @@ export function CloudNewConversationMenu({
                 placeholder={t(I18nKey.COMMON$SEARCH_REPOSITORIES)}
                 disabled={!selectedProvider}
                 className={cn(
-                  "w-full border-0 bg-transparent py-1.5 pl-6 pr-0 text-sm text-contrast",
+                  "w-full border-0 bg-transparent py-1.5 ps-6 pe-0 text-sm text-contrast",
                   "outline-none placeholder:text-muted",
                   "focus:outline-none focus:ring-0",
                   "disabled:cursor-not-allowed disabled:opacity-60",

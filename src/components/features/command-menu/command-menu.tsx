@@ -303,7 +303,7 @@ export function CommandMenu() {
                         };
 
                         const optionClassName = cn(
-                          "group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-150",
+                          "group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition-colors duration-150",
                           isActive
                             ? "bg-contrast/[0.09] text-contrast command-menu-active-option"
                             : "text-muted hover:bg-contrast/[0.05] hover:text-contrast",

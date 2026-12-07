@@ -129,7 +129,7 @@ export function AutomationCard({
         if (event.key === "Enter") handleView();
       }}
       className={cn(
-        "group relative flex min-w-0 flex-col overflow-hidden p-4 text-left",
+        "group relative flex min-w-0 flex-col overflow-hidden p-4 text-start",
         extensionModuleCardSurfaceClassName,
         extensionModuleCardInteractiveClassName,
       )}
@@ -173,7 +173,10 @@ export function AutomationCard({
           </div>
         </div>
         {automation.prompt ? (
-          <p className="line-clamp-2 text-xs leading-relaxed text-text-secondary">
+          <p
+            dir="auto"
+            className="line-clamp-2 text-xs leading-relaxed text-text-secondary"
+          >
             {automation.prompt}
           </p>
         ) : null}

@@ -242,7 +242,7 @@ export function ConversationTagChips({ tags }: ConversationTagChipsProps) {
       <div
         ref={measureRef}
         aria-hidden
-        className="pointer-events-none fixed top-0 -left-2500 -z-1 flex flex-nowrap items-center gap-1 opacity-0"
+        className="pointer-events-none fixed top-0 -start-2500 -z-1 flex flex-nowrap items-center gap-1 opacity-0"
       >
         {tags.map(([key, value]) => (
           <span key={key} className={CONVERSATION_CARD_META_CHIP_CLASSNAME}>
@@ -337,7 +337,7 @@ export function ConversationTagChips({ tags }: ConversationTagChipsProps) {
                     </span>
                   </dt>
                   <dd
-                    className="m-0 whitespace-normal break-words text-left leading-4 text-foreground"
+                    className="m-0 whitespace-normal break-words text-start leading-4 text-foreground"
                     title={value}
                   >
                     {getConversationTagValueLabel(key, value, t)}

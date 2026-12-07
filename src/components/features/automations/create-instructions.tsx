@@ -95,7 +95,7 @@ export function CreateInstructions({
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
           aria-expanded={isExpanded}
-          className="flex w-full items-center justify-between rounded-lg p-4 text-left transition-colors hover:bg-surface-raised"
+          className="flex w-full items-center justify-between rounded-lg p-4 text-start transition-colors hover:bg-surface-raised"
         >
           <span className="text-sm font-normal text-content">
             {t(I18nKey.AUTOMATIONS$EMPTY_HOW_TO_CREATE_TITLE)}

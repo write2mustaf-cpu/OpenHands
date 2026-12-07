@@ -38,7 +38,7 @@ export function CopyableContentWrapper({
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
     >
-      <div className="absolute top-2 right-2 z-10">
+      <div className="absolute top-2 end-2 z-10">
         <CopyToClipboardButton
           isHidden={!isHovering}
           isDisabled={isCopied}

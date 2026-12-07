@@ -163,7 +163,7 @@ export const DecisionCard = React.memo(function DecisionCard({
                 <span className="min-w-0 wrap-anywhere">
                   <span className="font-medium">{option.label}</span>
                   {action.recommended === index && (
-                    <span className="ml-2 text-xs text-muted">
+                    <span className="ms-2 text-xs text-muted">
                       {t(I18nKey.ASK_USER$RECOMMENDED)}
                     </span>
                   )}
@@ -211,14 +211,14 @@ export const DecisionCard = React.memo(function DecisionCard({
             >
               {answer?.option_index === index && (
                 <Check
-                  className="mr-1 inline h-4 w-4"
+                  className="me-1 inline h-4 w-4"
                   role="img"
                   aria-label={t(I18nKey.ASK_USER$ANSWERED)}
                 />
               )}
               {option.label}
               {pending && action.recommended === index && (
-                <span className="ml-2 text-xs text-muted">
+                <span className="ms-2 text-xs text-muted">
                   {t(I18nKey.ASK_USER$RECOMMENDED)}
                 </span>
               )}

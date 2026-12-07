@@ -530,7 +530,7 @@ export function HomeChatLauncher() {
             {pendingWorkspace && (
               <button
                 type="button"
-                className="ml-2 underline"
+                className="ms-2 underline"
                 onClick={() => setPendingWorkspace(null)}
               >
                 {t(I18nKey.HOME$CLEAR_HOST_WORKSPACE)}

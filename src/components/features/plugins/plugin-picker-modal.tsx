@@ -37,7 +37,7 @@ export function PluginPickerModal({
         )}
       >
         <ModalCloseButton onClose={onClose} testId="plugin-picker-close" />
-        <div className="pr-6">
+        <div className="pe-6">
           <Typography.H2>{t(I18nKey.PLUGINS$PICKER_TITLE)}</Typography.H2>
           <Typography.Text className="mt-1 block text-sm text-tertiary-light">
             {t(I18nKey.PLUGINS$PICKER_SUBTITLE)}

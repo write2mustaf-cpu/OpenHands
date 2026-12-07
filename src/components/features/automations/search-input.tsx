@@ -23,7 +23,7 @@ export function SearchInput({ value, onChange, className }: SearchInputProps) {
       )}
     >
       <SearchIcon
-        className="ml-3 size-4 shrink-0 text-tertiary-alt"
+        className="ms-3 size-4 shrink-0 text-tertiary-alt"
         aria-hidden
       />
       <input

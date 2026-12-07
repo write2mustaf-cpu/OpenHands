@@ -118,7 +118,7 @@ describe("ConversationOverviewDrawerContent", () => {
     expect(header).not.toBeNull();
     expect(header).toHaveClass("h-10");
     expect(header).toHaveClass("min-h-10");
-    expect(header).toHaveClass("pr-4");
+    expect(header).toHaveClass("pe-4");
     const closeButton = within(header as HTMLElement).getByTestId(
       "conversation-overview-drawer-close",
     );

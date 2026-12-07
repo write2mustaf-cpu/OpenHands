@@ -44,7 +44,7 @@ function SectionDisclosure({
         className={cn(dropdownTriggerShellClassName, "min-h-11 text-sm")}
       >
         <span className="shrink-0 text-muted">{label}</span>
-        <span className="min-w-0 flex-1 truncate text-left text-contrast">
+        <span className="min-w-0 flex-1 truncate text-start text-contrast">
           {currentLabel}
         </span>
         <ChevronDown className="size-4 shrink-0" aria-hidden />

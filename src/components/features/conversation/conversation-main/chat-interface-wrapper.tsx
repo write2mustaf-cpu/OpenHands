@@ -81,7 +81,7 @@ export function ChatInterfaceWrapper({
               enableOverviewMotion ? { width: 0, opacity: 0 } : { opacity: 0 }
             }
             transition={CONVERSATION_OVERVIEW_PANEL_TRANSITION}
-            className="flex shrink-0 flex-col items-start overflow-hidden pt-4 pl-3 pr-4"
+            className="flex shrink-0 flex-col items-start overflow-hidden pt-4 ps-3 pe-4"
           >
             <div
               className="w-(--conversation-overview-column-width) shrink-0"

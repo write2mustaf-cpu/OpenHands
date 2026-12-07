@@ -21,15 +21,15 @@ export function UsageSection({ usage }: UsageSectionProps) {
         value={usage.prompt_tokens.toLocaleString()}
       />
 
-      <div className="grid grid-cols-2 gap-2 pl-4 text-sm">
+      <div className="grid grid-cols-2 gap-2 ps-4 text-sm">
         <span className="text-muted">{t(I18nKey.CONVERSATION$CACHE_HIT)}</span>
-        <span className="text-right">
+        <span className="text-end">
           {usage.cache_read_tokens.toLocaleString()}
         </span>
         <span className="text-muted">
           {t(I18nKey.CONVERSATION$CACHE_WRITE)}
         </span>
-        <span className="text-right">
+        <span className="text-end">
           {usage.cache_write_tokens.toLocaleString()}
         </span>
       </div>

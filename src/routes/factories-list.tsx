@@ -118,7 +118,7 @@ export default function FactoriesList() {
               </span>
               <StatusBadge count={factory.automation_count} />
               <ChevronRight
-                className="ml-auto size-4 shrink-0 text-muted"
+                className="ms-auto size-4 shrink-0 text-muted"
                 aria-hidden
               />
             </NavigationLink>

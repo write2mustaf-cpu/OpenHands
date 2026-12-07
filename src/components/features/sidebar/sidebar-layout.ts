@@ -15,7 +15,7 @@ export const SIDEBAR_COLLAPSED_ICON_SLOT_CLASS =
 export function sidebarHeaderRowClassName(collapsed: boolean): string {
   return cn(
     "flex h-10 min-h-10 shrink-0 items-center w-full",
-    collapsed ? "px-0" : "gap-2 pl-2.5 pr-2.5",
+    collapsed ? "px-0" : "gap-2 ps-2.5 pe-2.5",
   );
 }
 
@@ -27,7 +27,7 @@ export const SIDEBAR_ROW_INTERACTIVE_CLASS = {
 export function sidebarNavListClassName(collapsed: boolean): string {
   return cn(
     "flex flex-col gap-0.5 w-full shrink-0 items-stretch",
-    !collapsed && "pr-2.5 rtl:pr-0 rtl:pl-2.5",
+    !collapsed && "pe-2.5",
   );
 }
 
@@ -43,7 +43,7 @@ export function sidebarNavRowClassName(options?: {
     collapsed
       ? "group gap-0 px-0 overflow-visible bg-transparent hover:bg-transparent"
       : "gap-2 px-2.5 overflow-hidden",
-    indent && !collapsed && "pl-7 rtl:pl-0 rtl:pr-7",
+    indent && !collapsed && "ps-7",
   );
 }
 
@@ -58,9 +58,9 @@ export function sidebarCollapsedIconBgClassName(active: boolean): string {
 /** Matches expanded row `px-2.5` + 18px icon column alignment. */
 export function sidebarCollapsedIconGlyphClassName(active: boolean): string {
   return cn(
-    // Full width inside the 36px-tall slot; `pl-2.5` aligns with expanded `px-2.5` rows.
+    // Full width inside the 36px-tall slot; `ps-2.5` aligns with expanded `px-2.5` rows.
     // Do not set a narrow `w-4.5` here — with horizontal padding it shrinks the glyph.
-    "relative z-1 flex h-full w-full items-center justify-start pl-2.5 rtl:pl-0 rtl:pr-2.5 [&_svg]:shrink-0",
+    "relative z-1 flex h-full w-full items-center justify-start ps-2.5 [&_svg]:shrink-0",
     active
       ? "text-contrast font-normal"
       : "text-muted group-hover:text-contrast",

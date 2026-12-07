@@ -19,7 +19,7 @@ export function PastedImageUploadAsFileButton({
   const label = active ? doNotUploadLabel : uploadLabel;
 
   return (
-    <div className="absolute bottom-2 left-1 z-10 h-4 w-4">
+    <div className="absolute bottom-2 start-1 z-10 h-4 w-4">
       <StyledTooltip
         content={label}
         placement="bottom"

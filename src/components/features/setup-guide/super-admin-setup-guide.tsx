@@ -290,7 +290,7 @@ export default function SuperAdminSetupGuide() {
 
   return (
     <div
-      className="fixed bottom-5 right-5 z-30 flex flex-col items-end gap-2"
+      className="fixed bottom-5 end-5 z-30 flex flex-col items-end gap-2"
       data-testid="super-admin-setup-guide"
     >
       {open ? (

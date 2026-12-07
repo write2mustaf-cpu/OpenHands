@@ -104,7 +104,7 @@ export default function MCPPage() {
     return (
       <div
         data-testid="mcp-page"
-        className="flex h-full gap-4 lg:gap-10 lg:pl-10"
+        className="flex h-full gap-4 lg:gap-10 lg:ps-10"
       >
         <ExtensionsNavigation />
         <div className="flex h-full flex-1 items-center justify-center px-4 lg:px-0">
@@ -118,7 +118,7 @@ export default function MCPPage() {
     return (
       <div
         data-testid="mcp-page"
-        className="flex h-full gap-4 lg:gap-10 lg:pl-10"
+        className="flex h-full gap-4 lg:gap-10 lg:ps-10"
       >
         <ExtensionsNavigation />
         <main className={settingsLikeMainScrollClassName}>
@@ -134,7 +134,7 @@ export default function MCPPage() {
   return (
     <div
       data-testid="mcp-page"
-      className="flex h-full gap-4 lg:gap-10 lg:pl-10"
+      className="flex h-full gap-4 lg:gap-10 lg:ps-10"
     >
       <ExtensionsNavigation />
       <main className={settingsLikeMainScrollClassName}>

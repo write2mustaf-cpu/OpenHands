@@ -33,7 +33,7 @@ export function ModelBreakdown({ entries }: ModelBreakdownProps) {
               usage.prompt_tokens + usage.completion_tokens,
             )}
           />
-          <div className="pl-4 text-sm text-muted">
+          <div className="ps-4 text-sm text-muted">
             {t(I18nKey.CONVERSATION$INPUT)}{" "}
             {usage.prompt_tokens.toLocaleString()} ·{" "}
             {t(I18nKey.CONVERSATION$OUTPUT)}{" "}

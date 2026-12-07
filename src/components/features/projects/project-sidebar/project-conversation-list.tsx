@@ -274,7 +274,7 @@ function ConversationRow({
       </NavigationLink>
       {hasMarks ? (
         // Lined up under the title: the mark is 16px wide, with a 10px gap.
-        <div className="pr-2 pb-1.5 pl-8.5">
+        <div className="pe-2 pb-1.5 ps-8.5">
           <span className="flex flex-wrap items-center gap-1">
             {pullRequests.map((item) => (
               <PullRequestChip key={item.ref} item={item} />

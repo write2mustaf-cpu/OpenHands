@@ -612,7 +612,7 @@ export function SetupDialog({ entry, onClose }: SetupDialogProps) {
           disabled={isSubmitting}
         />
         <header className="flex-shrink-0 px-6 pb-4 pt-6">
-          <h2 className={cn("pr-6", modalTitleLgClassName)}>{title}</h2>
+          <h2 className={cn("pe-6", modalTitleLgClassName)}>{title}</h2>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6">

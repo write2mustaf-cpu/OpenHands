@@ -62,7 +62,7 @@ function SessionChildRow({ session, launcher, onOpen }: SessionChildRowProps) {
         disabled={launcher.isBusy || !isConnectableSession(session)}
         aria-label={t(I18nKey.DO_AGENTS$OPEN_AGENT, { name })}
         data-testid={`digitalocean-session-${session.session_id}`}
-        className="flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-start hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
       >
         <SessionStatusDot phase={phase} className="size-1.5" />
         <span className="min-w-0 flex-1 truncate text-xs text-white">
@@ -127,7 +127,7 @@ function AgentRow({
 
   return (
     <li data-testid={`digitalocean-agent-${config.id}`}>
-      <div className="flex items-center gap-1 pl-1 pr-2">
+      <div className="flex items-center gap-1 ps-1 pe-2">
         <button
           type="button"
           onClick={() => setIsExpanded((value) => !value)}
@@ -156,7 +156,7 @@ function AgentRow({
           disabled={launcher.isBusy}
           aria-label={t(I18nKey.DO_AGENTS$OPEN_AGENT, { name })}
           data-testid={`digitalocean-agent-open-${config.id}`}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-left hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-start hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed"
         >
           <span
             aria-hidden
@@ -166,7 +166,7 @@ function AgentRow({
             {latest ? (
               <SessionStatusDot
                 phase={getSessionPhase(latest.status)}
-                className="absolute -bottom-0.5 -right-0.5 ring-2 ring-surface"
+                className="absolute -bottom-0.5 -end-0.5 ring-2 ring-surface"
               />
             ) : null}
           </span>
@@ -207,7 +207,7 @@ function AgentRow({
       {isExpanded ? (
         <ul
           id={sessionsId}
-          className="mb-1 ml-14 mr-2 flex flex-col border-l border-border pl-2"
+          className="mb-1 ms-14 me-2 flex flex-col border-s border-border ps-2"
         >
           {sessions.length === 0 ? (
             <li className="px-2 py-1.5 text-xs text-muted">
@@ -432,7 +432,7 @@ export function DigitalOceanConnectPanel({
         >
           {t(I18nKey.BACKEND$DIGITALOCEAN_SIGN_OUT)}
         </button>
-        <SignInStorageNote authState={authState} className="w-full pl-4.5" />
+        <SignInStorageNote authState={authState} className="w-full ps-4.5" />
       </div>
     </div>
   );

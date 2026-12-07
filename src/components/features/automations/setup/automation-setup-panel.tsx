@@ -559,7 +559,7 @@ function DraftStatusBar({
   // @spec FF-001 — Theme-aware validation and load errors
   // A 5% tint keeps the error text at 4.5:1 on every theme's surface.
   const validityClassName = cn(
-    "max-w-full min-w-0 whitespace-normal rounded-full px-2.5 py-0.5 text-left text-xs leading-4",
+    "max-w-full min-w-0 whitespace-normal rounded-full px-2.5 py-0.5 text-start text-xs leading-4",
     validationMessage
       ? "w-fit bg-feedback-error/5 text-feedback-error"
       : cn(
@@ -2586,7 +2586,7 @@ export function AutomationSetupPanel({
                             }
                             className={cn(
                               addOptionButtonClassName,
-                              "ml-auto gap-1.5",
+                              "ms-auto gap-1.5",
                               streamingHighlightClassName(
                                 streamingField === "kind",
                               ),
@@ -2904,7 +2904,7 @@ export function AutomationSetupPanel({
                           }
                           className={cn(
                             formControlFieldClassName,
-                            "appearance-none pr-8",
+                            "appearance-none pe-8",
                           )}
                         >
                           <option value="">
@@ -2933,7 +2933,7 @@ export function AutomationSetupPanel({
                             ))}
                         </select>
                         <ChevronDown
-                          className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+                          className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted"
                           aria-hidden
                         />
                       </div>
@@ -2953,7 +2953,7 @@ export function AutomationSetupPanel({
                           }
                           className={cn(
                             formControlFieldClassName,
-                            "appearance-none pr-8",
+                            "appearance-none pe-8",
                           )}
                         >
                           <option value="organization">
@@ -2966,7 +2966,7 @@ export function AutomationSetupPanel({
                           </option>
                         </select>
                         <ChevronDown
-                          className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+                          className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted"
                           aria-hidden
                         />
                       </div>
@@ -2988,7 +2988,7 @@ export function AutomationSetupPanel({
                           type="button"
                           data-testid="automation-setup-timeout-remove"
                           aria-label={`${t(I18nKey.COMMON$REMOVE)} ${t(I18nKey.AUTOMATION_SETUP$TIMEOUT_SECONDS)}`}
-                          className="ml-auto inline-flex size-6 items-center justify-center rounded-md text-muted hover:bg-white/10 hover:text-white"
+                          className="ms-auto inline-flex size-6 items-center justify-center rounded-md text-muted hover:bg-white/10 hover:text-white"
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => {
                             updateField("showTimeout", false);
@@ -3213,7 +3213,7 @@ function CustomCodeFields({
         </div>
         <div
           data-testid="automation-setup-custom-code-grip"
-          className="group absolute bottom-0 left-0 z-20 h-3 w-full"
+          className="group absolute bottom-0 start-0 z-20 h-3 w-full"
         >
           <div
             className="absolute inset-0 z-1 cursor-ns-resize select-none"
@@ -3224,7 +3224,7 @@ function CustomCodeFields({
           <div
             ref={gripRef}
             className={cn(
-              "pointer-events-none absolute bottom-0 left-0 z-2 h-px w-full bg-white transition-opacity duration-200",
+              "pointer-events-none absolute bottom-0 start-0 z-2 h-px w-full bg-white transition-opacity duration-200",
               isGripDragging
                 ? "opacity-100"
                 : "opacity-0 group-hover:opacity-100",
@@ -3242,7 +3242,7 @@ function CustomCodeFields({
           aria-expanded={detailsOpen}
           aria-controls="automation-setup-custom-details"
           onClick={() => setDetailsOpen((open) => !open)}
-          className="flex w-full items-center gap-2 text-left text-sm"
+          className="flex w-full items-center gap-2 text-start text-sm"
         >
           <ChevronDown
             className={cn(
@@ -3521,7 +3521,7 @@ function ScheduleFields({
               onChange={(event) => setWeekday(event.target.value)}
               className={cn(
                 formControlFieldClassName,
-                "w-auto appearance-none pr-8",
+                "w-auto appearance-none pe-8",
               )}
             >
               {WEEKDAY_KEYS.map((key, index) => (
@@ -3531,7 +3531,7 @@ function ScheduleFields({
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+              className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted"
               aria-hidden
             />
           </div>
@@ -3564,12 +3564,12 @@ function ScheduleFields({
             streamingField === "timezone" ? "true" : undefined
           }
           className={cn(
-            "relative w-(--automation-setup-timezone-width) min-w-0 max-w-full",
+            "relative w-full min-w-0 max-w-full sm:w-(--automation-setup-timezone-width)",
             streamingHighlightClassName(streamingField === "timezone"),
           )}
         >
           <Globe2
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted"
             aria-hidden
           />
           <select
@@ -3579,7 +3579,7 @@ function ScheduleFields({
             onChange={(event) => setTimezone(event.target.value)}
             className={cn(
               formControlFieldClassName,
-              "appearance-none pl-9 pr-8",
+              "appearance-none ps-9 pe-8",
             )}
           >
             {timezoneChoices.map((option) => (
@@ -3589,7 +3589,7 @@ function ScheduleFields({
             ))}
           </select>
           <ChevronDown
-            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted"
             aria-hidden
           />
         </div>
@@ -3667,7 +3667,7 @@ function EventSourceControl({
         onChange={(event) =>
           onChange(commitEventSourceInput(event.target.value, knownSources))
         }
-        className={cn(formControlFieldClassName, "pr-9")}
+        className={cn(formControlFieldClassName, "pe-9")}
       />
       <button
         ref={triggerRef}
@@ -3676,7 +3676,7 @@ function EventSourceControl({
         aria-label={t(I18nKey.AUTOMATION_SETUP$EVENT_SOURCE)}
         aria-haspopup="menu"
         aria-expanded={isMenuOpen}
-        className="absolute top-1/2 right-2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted hover:bg-white/10 hover:text-white"
+        className="absolute top-1/2 end-2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted hover:bg-white/10 hover:text-white"
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => setIsMenuOpen((open) => !open)}
       >
@@ -3687,7 +3687,7 @@ function EventSourceControl({
           ref={menuRef}
           role="menu"
           data-testid="automation-setup-event-source-menu"
-          className="absolute top-full left-0 z-60 mt-1 flex max-h-72 w-full flex-col overflow-hidden rounded-md border border-border-subtle bg-tertiary py-1 shadow-lg"
+          className="absolute top-full start-0 z-60 mt-1 flex max-h-72 w-full flex-col overflow-hidden rounded-md border border-border-subtle bg-tertiary py-1 shadow-lg"
         >
           <div className="min-h-0 flex-1 overflow-y-auto px-1">
             {knownSources.map((source) => (
@@ -3759,7 +3759,7 @@ function EventKeyControl({
         onChange={(event) => onChange(event.target.value)}
         className={cn(
           "min-w-0 w-full border-0 bg-transparent px-3 text-sm text-contrast outline-none",
-          options.length > 0 && "pr-9",
+          options.length > 0 && "pe-9",
         )}
       />
       {options.length > 0 && (
@@ -3770,7 +3770,7 @@ function EventKeyControl({
           aria-label={t(I18nKey.AUTOMATION_SETUP$EVENT_KEY)}
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
-          className="absolute top-1/2 right-2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted hover:bg-interactive-hover hover:text-contrast"
+          className="absolute top-1/2 end-2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted hover:bg-interactive-hover hover:text-contrast"
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => setIsMenuOpen((open) => !open)}
         >
@@ -3782,7 +3782,7 @@ function EventKeyControl({
           ref={menuRef}
           role="menu"
           data-testid="automation-setup-event-key-menu"
-          className="absolute top-full left-0 z-60 mt-1 flex max-h-72 w-full flex-col overflow-y-auto rounded-md border border-border-subtle bg-tertiary p-1 shadow-lg"
+          className="absolute top-full start-0 z-60 mt-1 flex max-h-72 w-full flex-col overflow-y-auto rounded-md border border-border-subtle bg-tertiary p-1 shadow-lg"
         >
           {options.map((option) => (
             <ContextMenuListItem
@@ -3936,7 +3936,7 @@ function EventFields({
                   type="button"
                   data-testid="automation-setup-add-event-filter"
                   onClick={() => setIsEventFilterOpen(true)}
-                  className="inline-flex shrink-0 items-center border-l border-border bg-tertiary px-3 text-sm text-content hover:bg-interactive-hover"
+                  className="inline-flex shrink-0 items-center border-s border-border bg-tertiary px-3 text-sm text-content hover:bg-interactive-hover"
                 >
                   {t(I18nKey.AUTOMATION_SETUP$ADD_FILTER)}
                 </button>
@@ -3975,7 +3975,7 @@ function EventFields({
                 type="button"
                 data-testid="automation-setup-event-filter-remove"
                 aria-label={`${t(I18nKey.COMMON$REMOVE)} ${t(I18nKey.AUTOMATION_SETUP$EVENT_FILTER)}`}
-                className="absolute right-0 top-0 inline-flex size-6 items-center justify-center rounded-md text-muted hover:bg-white/10 hover:text-white"
+                className="absolute end-0 top-0 inline-flex size-6 items-center justify-center rounded-md text-muted hover:bg-white/10 hover:text-white"
                 onClick={() => {
                   setIsEventFilterOpen(false);
                   setEventFilter("");
@@ -4188,7 +4188,7 @@ function EventFields({
                 aria-expanded={isTestPayloadOpen}
                 aria-controls="automation-setup-event-test-payload-panel"
                 onClick={() => setIsTestPayloadOpen((open) => !open)}
-                className="flex w-full items-center gap-2 text-left text-sm"
+                className="flex w-full items-center gap-2 text-start text-sm"
               >
                 <ChevronDown
                   className={cn(
@@ -4307,7 +4307,7 @@ function TriggerCard({
       aria-checked={selected}
       onClick={onClick}
       className={cn(
-        "rounded-lg border px-3 py-2.5 text-left",
+        "rounded-lg border px-3 py-2.5 text-start",
         formControlTransitionClassName,
         selected
           ? "border-interactive-hover bg-surface-raised text-content"

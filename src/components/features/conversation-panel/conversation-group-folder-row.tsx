@@ -99,7 +99,7 @@ export function ConversationGroupFolderRow({
       <div className={cn(isDragging && "opacity-0")}>
         <div
           className={cn(
-            "flex h-8 w-full min-w-0 items-center gap-0.5 rounded-md pl-2 pr-1 text-sm font-normal",
+            "flex h-8 w-full min-w-0 items-center gap-0.5 rounded-md ps-2 pe-1 text-sm font-normal",
             "text-muted transition-colors hover:bg-surface-raised hover:text-contrast",
           )}
         >
@@ -160,7 +160,7 @@ export function ConversationGroupFolderRow({
               onDragEnd();
             }}
             className={cn(
-              "group/folder flex min-h-8 min-w-0 flex-1 cursor-grab items-center gap-2 rounded-md py-1 text-left text-inherit outline-none active:cursor-grabbing",
+              "group/folder flex min-h-8 min-w-0 flex-1 cursor-grab items-center gap-2 rounded-md py-1 text-start text-inherit outline-none active:cursor-grabbing",
               "focus-visible:ring-1 focus-visible:ring-border",
             )}
           >
@@ -221,7 +221,7 @@ export function ConversationGroupFolderRow({
           >
             {visibleConversations.map(renderConversationCard)}
             {isPreviewTruncated ? (
-              <div className="pl-2">
+              <div className="ps-2">
                 <button
                   type="button"
                   data-testid={`thread-folder-view-more-${groupTestIdSuffix}`}

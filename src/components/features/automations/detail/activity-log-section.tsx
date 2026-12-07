@@ -258,7 +258,7 @@ export function ActivityLogSection({
         <h3 className="text-sm font-medium text-content">
           {t(I18nKey.AUTOMATIONS$DETAIL$RUNS)}
         </h3>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ms-auto flex items-center gap-3">
           <button
             type="button"
             data-testid="activity-log-export-json"
@@ -369,7 +369,7 @@ export function ActivityLogSection({
                         onClick={() =>
                           setExpandedFolds((prev) => new Set([...prev, row.id]))
                         }
-                        className="w-full px-5 py-2 text-left text-xs text-muted hover:bg-surface-raised hover:text-foreground"
+                        className="w-full px-5 py-2 text-start text-xs text-muted hover:bg-surface-raised hover:text-foreground"
                       >
                         {t(I18nKey.AUTOMATIONS$DETAIL$COLLAPSED_RUNS, {
                           count: row.runs.length,

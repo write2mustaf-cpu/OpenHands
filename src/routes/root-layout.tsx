@@ -15,6 +15,7 @@ import {
   useSidebarMobileNav,
 } from "#/components/features/sidebar/sidebar-mobile-nav-context";
 import { SidebarMobileMenuBar } from "#/components/features/sidebar/sidebar-mobile-menu-bar";
+import { MobileTabBar } from "#/components/features/sidebar/mobile-tab-bar";
 import { LicenseBanner } from "#/components/features/alerts/license-banner";
 import { useSettings } from "#/hooks/query/use-settings";
 import { useActiveBackend } from "#/contexts/active-backend-context";
@@ -257,6 +258,7 @@ function MainAppContent() {
               >
                 <Outlet />
               </div>
+              {!isConversationRoute ? <MobileTabBar /> : null}
             </MobileNavBackgroundContent>
           </div>
           <React.Suspense fallback={null}>

@@ -1,6 +1,6 @@
 export const CONVERSATION_OVERVIEW_PANEL_WIDTH_PX = 240;
 export const CONVERSATION_OVERVIEW_COLUMN_MIN_GAP_PX = 8;
-/** Horizontal padding on the overview column (`pl-3` + `pr-4`). */
+/** Horizontal padding on the overview column (`ps-3` + `pe-4`). */
 export const CONVERSATION_OVERVIEW_COLUMN_LEFT_PADDING_PX = 12;
 export const CONVERSATION_OVERVIEW_COLUMN_RIGHT_PADDING_PX = 16;
 export const CONVERSATION_OVERVIEW_COLUMN_HORIZONTAL_PADDING_PX =

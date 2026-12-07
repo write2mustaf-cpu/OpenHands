@@ -43,7 +43,7 @@ export function ConversationPanelPinnedSection({
         showDivider ? "mb-2 border-b border-border-subtle pb-2" : "pb-2",
       )}
     >
-      <h3 className="flex items-center gap-1.5 py-1.5 pl-2 text-sm font-normal text-muted">
+      <h3 className="flex items-center gap-1.5 py-1.5 ps-2 text-sm font-normal text-muted">
         <Pin className="h-3.5 w-3.5 shrink-0" aria-hidden />
         {t(I18nKey.CONVERSATION_PANEL$PINNED)}
       </h3>
@@ -51,7 +51,7 @@ export function ConversationPanelPinnedSection({
         {visibleConversations.map(renderConversationCard)}
       </div>
       {isPreviewTruncated ? (
-        <div className="pl-2 pt-0.5">
+        <div className="ps-2 pt-0.5">
           <button
             type="button"
             data-testid="conversation-panel-pinned-view-more"

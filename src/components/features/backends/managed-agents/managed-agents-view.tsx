@@ -344,7 +344,7 @@ export function ManagedAgentsView({ onBack, onDone }: ManagedAgentsViewProps) {
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative flex min-w-48 flex-1 items-center">
             <Search
-              className="pointer-events-none absolute left-2.5 size-4 text-muted"
+              className="pointer-events-none absolute start-2.5 size-4 text-muted"
               aria-hidden
             />
             <input
@@ -354,7 +354,7 @@ export function ManagedAgentsView({ onBack, onDone }: ManagedAgentsViewProps) {
               placeholder={t(I18nKey.DO_AGENTS$SEARCH_PLACEHOLDER)}
               aria-label={t(I18nKey.DO_AGENTS$SEARCH_PLACEHOLDER)}
               data-testid="managed-agents-search"
-              className="h-9 w-full rounded-md border border-border bg-transparent pl-8 pr-3 text-sm text-white placeholder:text-muted focus:outline-none"
+              className="h-9 w-full rounded-md border border-border bg-transparent ps-8 pe-3 text-sm text-white placeholder:text-muted focus:outline-none"
             />
           </label>
           <SegmentedToggle<StatusFilter>
@@ -468,7 +468,7 @@ export function ManagedAgentsView({ onBack, onDone }: ManagedAgentsViewProps) {
       data-testid="managed-agents-view"
       className="flex min-h-0 flex-1 flex-col"
     >
-      <div className="flex flex-col gap-3 p-5 pb-4 pr-12">
+      <div className="flex flex-col gap-3 p-5 pb-4 pe-12">
         <BackNavButton onClick={onBack} testId="managed-agents-back">
           {t(I18nKey.DO_AGENTS$BACK)}
         </BackNavButton>
@@ -483,7 +483,7 @@ export function ManagedAgentsView({ onBack, onDone }: ManagedAgentsViewProps) {
             </p>
           </div>
           {isSignedIn && connectedCount > 0 ? (
-            <span className="ml-auto shrink-0 rounded-full border border-primary/40 px-2 py-0.5 text-xs text-primary">
+            <span className="ms-auto shrink-0 rounded-full border border-primary/40 px-2 py-0.5 text-xs text-primary">
               {t(I18nKey.DO_AGENTS$CONNECTED_COUNT, { count: connectedCount })}
             </span>
           ) : null}

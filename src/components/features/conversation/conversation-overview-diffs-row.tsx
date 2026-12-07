@@ -13,7 +13,7 @@ import { ConversationGitActionsMenu } from "./conversation-git-actions-menu";
 
 const CHANGES_BUTTON_CLASSNAME = cn(
   "flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5",
-  "cursor-pointer border-0 bg-transparent text-left",
+  "cursor-pointer border-0 bg-transparent text-start",
 );
 
 const ROW_ICON_CLASSNAME = "size-4 shrink-0 text-muted";
@@ -88,7 +88,7 @@ export function ConversationOverviewDiffsRow() {
         </span>
       </button>
 
-      <div className="group/diffstats relative mr-2 flex h-6 min-w-6 shrink-0 items-center justify-center">
+      <div className="group/diffstats relative me-2 flex h-6 min-w-6 shrink-0 items-center justify-center">
         {isLoading ? (
           <span className="text-sm tabular-nums text-muted">…</span>
         ) : (

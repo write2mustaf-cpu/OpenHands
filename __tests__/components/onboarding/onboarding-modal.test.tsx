@@ -890,6 +890,20 @@ describe("OnboardingModal", () => {
     expectSlideOffsets([0, 100, 200]);
   });
 
+  it("mirrors slide offsets when the document is RTL", async () => {
+    const previousDir = document.documentElement.dir;
+    document.documentElement.dir = "rtl";
+    try {
+      renderModal();
+      await waitForConfiguredBackendToBeSkipped();
+
+      const expectSlideOffsets = await createSlideOffsetAssertion();
+      expectSlideOffsets([0, -100, -200]);
+    } finally {
+      document.documentElement.dir = previousDir;
+    }
+  });
+
   it("Skip immediately closes the modal", async () => {
     const onClose = vi.fn();
     renderModal(onClose);

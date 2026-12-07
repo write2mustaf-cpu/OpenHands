@@ -79,7 +79,7 @@ describe("git provider selection", () => {
     );
 
     expect(emptyMarkup).toContain('value=""');
-    expect(selectedMarkup).toContain("pl-6");
+    expect(selectedMarkup).toContain("ps-6");
     expect(selectedMarkup).toContain("min-w-3.5");
   });
 
@@ -117,8 +117,8 @@ describe("git provider selection", () => {
       "disabled:bg-tertiary",
       "disabled:cursor-not-allowed",
       "disabled:opacity-60",
-      "pl-1.5",
-      "pr-px",
+      "ps-1.5",
+      "pe-px",
       "cursor-pointer",
       "text-xs",
       "font-normal",
@@ -150,10 +150,10 @@ describe("git provider selection", () => {
     expect(props.onChange).toHaveBeenCalledWith(option("gitlab"));
     expect(props.onChange).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(input).toHaveValue("GitLab"));
-    expect(input).toHaveClass("pl-6");
+    expect(input).toHaveClass("ps-6");
     expect(input.previousElementSibling).toHaveClass(
       "absolute",
-      "left-2",
+      "start-2",
       "z-10",
     );
     expect(input.previousElementSibling?.querySelector("svg")).toHaveClass(
@@ -265,7 +265,7 @@ describe("git provider selection", () => {
 
     await waitFor(() => expect(input).toHaveValue("GitHub"));
     expect(screen.getByTestId("dropdown-loading").parentElement).toHaveClass(
-      "right-11",
+      "end-11",
     );
 
     rerender(<GitProviderDropdown {...props} value={option("azure_devops")} />);
@@ -273,9 +273,9 @@ describe("git provider selection", () => {
 
     rerender(<GitProviderDropdown {...props} value={null} />);
     await waitFor(() => expect(input).toHaveValue(""));
-    expect(input).not.toHaveClass("pl-6");
+    expect(input).not.toHaveClass("ps-6");
     expect(screen.getByTestId("dropdown-loading").parentElement).toHaveClass(
-      "right-6",
+      "end-6",
     );
   });
 

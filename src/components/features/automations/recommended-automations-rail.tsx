@@ -175,7 +175,7 @@ export function RecommendedAutomationsRail({
       )}
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="text-sm font-medium text-foreground">
+        <h2 className="text-sm-plus font-medium text-foreground">
           {t(I18nKey.RECOMMENDED_AUTOMATIONS$SECTION_LABEL)}
         </h2>
         {/* @spec HL-002 — Named X, revealed on hover or focus, always visible on touch */}
@@ -215,7 +215,7 @@ export function RecommendedAutomationsRail({
                 data-testid={`recommended-automation-rail-card-${automation.id}`}
                 onClick={() => onSelect(automation)}
                 className={cn(
-                  "flex w-55 shrink-0 flex-col gap-3 p-3 text-left",
+                  "flex w-55 shrink-0 flex-col gap-3 p-3 text-start",
                   extensionModuleCardSurfaceClassName,
                   extensionModuleCardInteractiveClassName,
                 )}
@@ -226,10 +226,16 @@ export function RecommendedAutomationsRail({
                   testId={`recommended-automation-rail-icon-${automation.id}`}
                 />
                 <div className="min-w-0">
-                  <h3 className="truncate text-sm font-semibold text-contrast">
+                  <h3
+                    dir="auto"
+                    className="truncate text-sm-plus font-semibold text-contrast"
+                  >
                     {automation.name}
                   </h3>
-                  <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-tertiary-light">
+                  <p
+                    dir="auto"
+                    className="mt-0.5 line-clamp-2 text-sm-plus leading-relaxed text-tertiary-light"
+                  >
                     {automation.description}
                   </p>
                 </div>
@@ -242,8 +248,8 @@ export function RecommendedAutomationsRail({
           data-testid="recommended-automations-rail-fade-left"
           data-visible={fadeState.left ? "true" : "false"}
           className={cn(
-            "pointer-events-none absolute inset-y-0 left-0 z-10 w-10",
-            "bg-gradient-to-r from-scroll-fade to-transparent",
+            "pointer-events-none absolute inset-y-0 start-0 z-10 w-10",
+            "bg-gradient-to-r from-scroll-fade to-transparent rtl:bg-gradient-to-l",
             "transition-opacity duration-300 ease-out motion-reduce:transition-none",
             fadeState.left ? "opacity-100" : "opacity-0",
           )}
@@ -253,8 +259,8 @@ export function RecommendedAutomationsRail({
           data-testid="recommended-automations-rail-fade-right"
           data-visible={fadeState.right ? "true" : "false"}
           className={cn(
-            "pointer-events-none absolute inset-y-0 right-0 z-10 w-10",
-            "bg-gradient-to-l from-scroll-fade to-transparent",
+            "pointer-events-none absolute inset-y-0 end-0 z-10 w-10",
+            "bg-gradient-to-l from-scroll-fade to-transparent rtl:bg-gradient-to-r",
             "transition-opacity duration-300 ease-out motion-reduce:transition-none",
             fadeState.right ? "opacity-100" : "opacity-0",
           )}

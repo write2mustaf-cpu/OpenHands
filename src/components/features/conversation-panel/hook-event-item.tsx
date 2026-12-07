@@ -44,7 +44,7 @@ export function HookEventItem({
       <button
         type="button"
         onClick={() => onToggle(hookEvent.event_type)}
-        className="w-full py-3 px-3 text-left flex items-center justify-between hover:bg-tertiary transition-colors"
+        className="w-full py-3 px-3 text-start flex items-center justify-between hover:bg-tertiary transition-colors"
       >
         <div className="flex items-center">
           <Typography.Text className="font-bold text-content-2">

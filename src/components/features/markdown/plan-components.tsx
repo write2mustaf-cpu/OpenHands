@@ -96,7 +96,7 @@ export function createPlanComponents(extraClassName?: string) {
     ul: ({ children, className }: ElementProps) => (
       <ul
         className={cn(
-          "list-disc ml-5 pl-2 whitespace-normal",
+          "list-disc ms-5 ps-2 whitespace-normal",
           className,
           extraClassName,
         )}
@@ -107,7 +107,7 @@ export function createPlanComponents(extraClassName?: string) {
     ol: ({ children, className, start }: ListProps) => (
       <ol
         className={cn(
-          "list-decimal ml-5 pl-2 whitespace-normal",
+          "list-decimal ms-5 ps-2 whitespace-normal",
           className,
           extraClassName,
         )}

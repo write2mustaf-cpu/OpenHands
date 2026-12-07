@@ -121,7 +121,7 @@ export function OpenRepositoryModal({
           onClose={handleClose}
           testId="close-open-repository-modal"
         />
-        <div className="w-full pr-6">
+        <div className="w-full pe-6">
           <BaseModalTitle title={t(I18nKey.CONVERSATION$OPEN_REPOSITORY)} />
         </div>
 

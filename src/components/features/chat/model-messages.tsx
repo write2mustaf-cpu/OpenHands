@@ -36,7 +36,7 @@ function ProfileRow({ profile, entryId }: ProfileRowProps) {
         onClick={() => toggleExpanded()}
         aria-expanded={expanded}
         aria-label={`Toggle details for ${profile.name}`}
-        className="w-full py-1.5 px-2 text-left flex items-center gap-2 hover:bg-interactive-hover-low transition-colors cursor-pointer"
+        className="w-full py-1.5 px-2 text-start flex items-center gap-2 hover:bg-interactive-hover-low transition-colors cursor-pointer"
       >
         <span className="text-text-tertiary">
           {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
@@ -117,7 +117,7 @@ export function ModelMessages({
               />
               {(entry.initiator === "agent" || entry.initiator === "router") &&
                 entry.reason?.trim() && (
-                  <p className="text-sm text-muted whitespace-pre-wrap break-words pl-5">
+                  <p className="text-sm text-muted whitespace-pre-wrap break-words ps-5">
                     <span className="font-medium">
                       <Trans
                         i18nKey={

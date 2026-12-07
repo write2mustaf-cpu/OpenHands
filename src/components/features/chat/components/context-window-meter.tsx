@@ -98,7 +98,7 @@ export function ContextWindowMeter() {
           ref={popoverRef}
           data-testid="context-window-meter-popover"
           className={cn(
-            "absolute bottom-full right-0 z-60 mb-2 w-70",
+            "absolute bottom-full end-0 z-60 mb-2 w-70",
             "flex flex-col gap-0.5 rounded-md border border-border-subtle bg-surface-raised px-1 py-1 shadow-lg",
           )}
         >
@@ -125,7 +125,7 @@ export function ContextWindowMeter() {
             >
               <span
                 className={cn(
-                  "absolute inset-y-0 left-0 w-(--context-fill-width) rounded-full transition-all duration-300",
+                  "absolute inset-y-0 start-0 w-(--context-fill-width) rounded-full transition-all duration-300",
                   TONE_BAR_CLASS[tone],
                 )}
                 style={

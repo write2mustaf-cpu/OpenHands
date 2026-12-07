@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@100..900&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=Outfit:wght@100..900&display=swap");
 
 @import "./themes/color-theme/definitions/paper/newsreader.css";
@@ -83,8 +84,8 @@ code {
    faces cover other platforms. Code keeps its own monospace face below. */
 body:lang(ar) {
   font-family:
-    "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro",
-    "Arial", sans-serif;
+    -apple-system, "SF Arabic", "Segoe UI", Tahoma, "Noto Naskh Arabic",
+    "Noto Sans Arabic", "Geeza Pro", "Arial", sans-serif;
 }
 
 :lang(ar) code,
@@ -98,10 +99,10 @@ body:lang(ar) {
 
 /* Mixed Arabic/English prose: code, paths and inline tokens stay left-to-right
    and isolated so they do not reorder inside a right-to-left sentence. */
-[dir="rtl"] code,
-[dir="rtl"] pre,
-[dir="rtl"] kbd,
-[dir="rtl"] samp {
+:dir(rtl) code,
+:dir(rtl) pre,
+:dir(rtl) kbd,
+:dir(rtl) samp {
   direction: ltr;
   unicode-bidi: isolate;
 }

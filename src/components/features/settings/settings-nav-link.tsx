@@ -36,7 +36,7 @@ export function SettingsNavLink({ item, onClick }: SettingsNavLinkProps) {
         <Typography.Text
           className={cn(
             "block truncate whitespace-nowrap text-muted group-hover:text-contrast",
-            "transition-transform duration-300 motion-reduce:transition-none group-hover:translate-x-1",
+            "transition-transform duration-300 motion-reduce:transition-none group-hover:translate-x-1 rtl:group-hover:-translate-x-1",
           )}
         >
           {t(text as I18nKey)}

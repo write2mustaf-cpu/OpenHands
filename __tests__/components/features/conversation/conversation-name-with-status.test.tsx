@@ -197,7 +197,7 @@ describe("conversation name status controls", () => {
     expect(screen.getByTestId("conversation-name")).toBeInTheDocument();
     // The toolbar wrapper carries the trailing margin around the toggles.
     expect(screen.getByTestId("right-panel-toggle").parentElement).toHaveClass(
-      "mr-2",
+      "me-2",
     );
     expect(screen.getByTestId("conversation-status-dot")).toHaveAttribute(
       "data-color",

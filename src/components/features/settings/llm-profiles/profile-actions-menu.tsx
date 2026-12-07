@@ -152,10 +152,10 @@ export function ProfileActionsMenu({
     <div
       ref={menuRef}
       className={cn(
-        "absolute right-0 top-full z-10 mt-2 w-40 rounded-md border border-border-subtle bg-tertiary px-1 py-1 shadow-lg",
+        "absolute end-0 top-full z-10 mt-2 w-40 rounded-md border border-border-subtle bg-tertiary px-1 py-1 shadow-lg",
         dropdownMenuListClassName,
         isPortaled &&
-          "!static !top-auto !bottom-auto !left-auto !right-auto !mt-0",
+          "!static !top-auto !bottom-auto !start-auto !end-auto !mt-0",
       )}
       role="menu"
       aria-orientation="vertical"

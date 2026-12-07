@@ -72,8 +72,8 @@ export function ManagedAgentsSessionRow({
     <li
       data-testid={`managed-agents-session-${session.session_id}`}
       className={cn(
-        "flex flex-col gap-1 border-l-2 px-3 py-2.5",
-        isConnected ? "border-l-primary" : "border-l-transparent",
+        "flex flex-col gap-1 border-s-2 px-3 py-2.5",
+        isConnected ? "border-s-primary" : "border-s-transparent",
       )}
     >
       <div className="flex items-center gap-3">
@@ -87,7 +87,7 @@ export function ManagedAgentsSessionRow({
             data-testid={`managed-agents-session-status-${session.session_id}`}
           >
             {meta}
-            <span className="ml-2 font-mono text-2xs text-text-tertiary">
+            <span className="ms-2 font-mono text-2xs text-text-tertiary">
               {shortSessionId(session)}
             </span>
           </span>
@@ -177,7 +177,7 @@ export function ManagedAgentsSessionRow({
         <p
           role="alert"
           data-testid={`managed-agents-session-error-${session.session_id}`}
-          className="pl-5 text-xs text-status-error whitespace-pre-wrap break-words"
+          className="ps-5 text-xs text-status-error whitespace-pre-wrap break-words"
         >
           {error}
         </p>

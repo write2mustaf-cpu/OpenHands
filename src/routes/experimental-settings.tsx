@@ -72,7 +72,7 @@ function ExperimentalSettingsScreen() {
           >
             {feature.label}
           </SettingsSwitch>
-          <p className="max-w-prose pl-12 text-xs text-muted">
+          <p className="max-w-prose ps-12 text-xs text-muted">
             {feature.description}
           </p>
         </div>

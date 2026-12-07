@@ -23,7 +23,7 @@ export function SectionCard({
         <span className="size-4 text-muted">{icon}</span>
         <h3 className="text-sm font-medium text-content">{title}</h3>
         {meta ? (
-          <span className="ml-auto text-xs text-muted">{meta}</span>
+          <span className="ms-auto text-xs text-muted">{meta}</span>
         ) : null}
       </div>
       <div className="px-5 py-5">{children}</div>

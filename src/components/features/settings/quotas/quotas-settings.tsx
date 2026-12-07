@@ -209,7 +209,7 @@ function QuotaCard({
         <div>
           <p className="text-3xl font-semibold leading-none text-contrast">
             {bucket.remaining}
-            <span className="ml-1 text-base font-normal text-muted">
+            <span className="ms-1 text-base font-normal text-muted">
               {copy.of} {bucket.limit}
             </span>
           </p>

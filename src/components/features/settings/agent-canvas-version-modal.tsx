@@ -110,7 +110,7 @@ export function AgentCanvasVersionModal({
           testId="agent-canvas-version-modal-close"
         />
 
-        <header className="flex items-center gap-3 pr-8">
+        <header className="flex items-center gap-3 pe-8">
           {updateAvailable ? (
             <ArrowUpCircle
               className="size-7 shrink-0 text-info dark:text-canvas-update"

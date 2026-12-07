@@ -79,14 +79,14 @@ export function GenericEventMessage({
           event.currentTarget.blur();
         }
       }}
-      className="cursor-pointer text-left"
+      className="cursor-pointer text-start"
       aria-label={
         showDetails ? t(I18nKey.BUTTON$COLLAPSE) : t(I18nKey.BUTTON$EXPAND)
       }
     >
       <DisclosureCaret
         open={showDetails}
-        className={chevronPosition === "after" ? "ml-2" : "mr-2"}
+        className={chevronPosition === "after" ? "ms-2" : "me-2"}
       />
     </button>
   ) : null;
@@ -162,7 +162,7 @@ export function GenericEventMessage({
         <div
           className={cn(
             "flex flex-col gap-1.5",
-            !detailsOnly && "ml-1 border-l border-border-subtle pl-3",
+            !detailsOnly && "ms-1 border-s border-border-subtle ps-3",
           )}
         >
           {/* The row's shared state belongs to this message, not to anything

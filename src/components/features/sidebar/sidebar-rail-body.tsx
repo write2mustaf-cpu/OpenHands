@@ -156,7 +156,7 @@ export function SidebarRailBody({
             className={cn(
               collapsed &&
                 showCollapseToggle &&
-                "flex h-full w-full items-center justify-start pl-2.5 transition-opacity duration-150",
+                "flex h-full w-full items-center justify-start ps-2.5 transition-opacity duration-150",
               collapsed && showCollapsedExpandButton && "opacity-0",
             )}
           >
@@ -181,7 +181,7 @@ export function SidebarRailBody({
                   : "opacity-0 pointer-events-none",
               )}
             >
-              <ChevronRight width={14} height={14} />
+              <ChevronRight width={14} height={14} className="rtl:rotate-180" />
             </button>
           ) : null}
         </div>
@@ -193,12 +193,12 @@ export function SidebarRailBody({
             aria-label={collapseToggleLabel}
             onClick={onCollapse}
             className={cn(
-              "hidden md:inline-flex ml-auto",
+              "hidden md:inline-flex ms-auto",
               SIDEBAR_ICON_BUTTON_CLASS,
               "text-muted hover:text-contrast hover:bg-surface-raised",
             )}
           >
-            <ChevronLeft width={14} height={14} />
+            <ChevronLeft width={14} height={14} className="rtl:rotate-180" />
           </button>
         ) : null}
         {!collapsed && showMobileCloseButton ? (
@@ -208,12 +208,12 @@ export function SidebarRailBody({
             onClick={onCloseMobile}
             aria-label={t(I18nKey.SIDEBAR$CLOSE_MENU)}
             className={cn(
-              "inline-flex ml-auto",
+              "inline-flex ms-auto",
               SIDEBAR_ICON_BUTTON_CLASS,
               "text-muted hover:text-contrast hover:bg-surface-raised",
             )}
           >
-            <ChevronLeft width={14} height={14} />
+            <ChevronLeft width={14} height={14} className="rtl:rotate-180" />
           </button>
         ) : null}
       </div>
@@ -228,7 +228,13 @@ export function SidebarRailBody({
             label={t(I18nKey.PROJECTS$ALL_PROJECTS)}
             testId="sidebar-projects-link"
             collapsed={collapsed}
-            icon={<ChevronLeft width={ICON_SIZE} height={ICON_SIZE} />}
+            icon={
+              <ChevronLeft
+                width={ICON_SIZE}
+                height={ICON_SIZE}
+                className="rtl:rotate-180"
+              />
+            }
           />
         ) : (
           <>
@@ -421,7 +427,7 @@ export function SidebarRailBody({
                 <span className="relative inline-flex size-4.5 shrink-0 items-center justify-center">
                   <BackendStatusDot
                     isConnected={activeBackendHealth?.isConnected ?? null}
-                    className="absolute -left-0.5 -top-0.5 z-1 pointer-events-none"
+                    className="absolute -start-0.5 -top-0.5 z-1 pointer-events-none"
                   />
                   <Server width={ICON_SIZE} height={ICON_SIZE} />
                 </span>
@@ -432,7 +438,7 @@ export function SidebarRailBody({
             </button>
             {collapsedBackendPopoverOpen ? (
               <div
-                className="absolute bottom-[-4px] left-full pl-2.5 z-40 w-68"
+                className="absolute bottom-[-4px] start-full ps-2.5 z-40 w-68"
                 onClick={(event) => event.stopPropagation()}
               >
                 <BackendSelector
@@ -456,7 +462,7 @@ export function SidebarRailBody({
               list above doesn't jump when the menu opens on hover. */}
           <div
             className={cn(
-              "mb-2 shrink-0 pr-2.5",
+              "mb-2 shrink-0 pe-2.5",
               backendMenuOpen && "invisible",
             )}
           >
@@ -465,7 +471,7 @@ export function SidebarRailBody({
           <div
             className={cn(
               "flex flex-col items-stretch max-w-none box-border shrink-0 gap-2",
-              "-ml-2.5 w-[calc(100%+0.625rem)] border-t border-border pt-2 px-2.5",
+              "-ms-2.5 w-[calc(100%+0.625rem)] border-t border-border pt-2 px-2.5",
             )}
           >
             <QuotaSidebarStatus />

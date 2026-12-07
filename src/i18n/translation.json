@@ -27611,6 +27611,24 @@
     "ca": "Personalitza",
     "id": "Sesuaikan"
   },
+  "NAV$APPS": {
+    "en": "Apps",
+    "ja": "アプリ",
+    "zh-CN": "应用",
+    "zh-TW": "應用",
+    "ko-KR": "앱",
+    "no": "Apper",
+    "ar": "التطبيقات",
+    "de": "Apps",
+    "fr": "Applications",
+    "it": "App",
+    "pt": "Aplicativos",
+    "es": "Aplicaciones",
+    "tr": "Uygulamalar",
+    "uk": "Застосунки",
+    "ca": "Aplicacions",
+    "id": "Aplikasi"
+  },
   "SETTINGS$APPS_PAGE_TITLE": {
     "en": "Apps for Agent Canvas",
     "ja": "Agent Canvas 向けアプリ",

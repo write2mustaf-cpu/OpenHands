@@ -43,7 +43,7 @@ function ProjectRow({ project }: { project: Project }) {
         ) : null}
       </span>
       {project.description ? (
-        <span className="line-clamp-2 text-sm text-muted">
+        <span dir="auto" className="line-clamp-2 text-sm text-muted">
           {project.description}
         </span>
       ) : null}
@@ -112,7 +112,7 @@ export default function ProjectsPage() {
                 {t(I18nKey.PROJECTS$DESCRIPTION)}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 rtl:flex-row-reverse">
               <NavigationLink
                 to="/projects/fusion"
                 data-testid="repository-fusion-link"

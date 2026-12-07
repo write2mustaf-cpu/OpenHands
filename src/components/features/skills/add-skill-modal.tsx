@@ -70,7 +70,7 @@ function AddSkillExampleBlock() {
         data-testid="add-skill-modal-example"
         className={cn(
           "overflow-x-auto rounded-sm border border-border-subtle",
-          "bg-surface-raised p-2 pr-10 text-xs text-contrast",
+          "bg-surface-raised p-2 pe-10 text-xs text-contrast",
         )}
       >
         {ADD_SKILL_EXAMPLE_COMMAND}
@@ -82,7 +82,7 @@ function AddSkillExampleBlock() {
         disabled={copied}
         onClick={handleCopy}
         className={cn(
-          "absolute right-2 top-2 cursor-pointer rounded-sm border border-border-subtle",
+          "absolute end-2 top-2 cursor-pointer rounded-sm border border-border-subtle",
           "bg-base-secondary p-1 text-tertiary-alt transition-colors",
           "hover:bg-surface hover:text-contrast disabled:cursor-default [&_path]:fill-current",
         )}
@@ -130,7 +130,7 @@ export function AddSkillModal({ onClose }: AddSkillModalProps) {
       >
         <ModalCloseButton onClose={onClose} testId="add-skill-modal-close" />
         <header className="flex-shrink-0 px-6 pb-4 pt-6">
-          <h2 className={cn("pr-6", modalTitleLgClassName)}>
+          <h2 className={cn("pe-6", modalTitleLgClassName)}>
             {t(I18nKey.SETTINGS$SKILLS_ADD_MODAL_TITLE)}
           </h2>
           <p className="mt-4 text-sm text-tertiary-light">
@@ -150,7 +150,7 @@ export function AddSkillModal({ onClose }: AddSkillModalProps) {
               {t(I18nKey.SETTINGS$SKILLS_ADD_MODAL_EXAMPLE_LABEL)}
             </p>
             <AddSkillExampleBlock />
-            <ol className="list-decimal space-y-1 pl-4 text-xs leading-relaxed text-tertiary-light">
+            <ol className="list-decimal space-y-1 ps-4 text-xs leading-relaxed text-tertiary-light">
               {ADD_SKILL_STEP_KEYS.map((key) => (
                 <li key={key}>
                   {key === I18nKey.SETTINGS$SKILLS_ADD_MODAL_STEP_3 ? (

@@ -210,9 +210,9 @@ describe("FilesTab", () => {
     const secondTab = screen.getByTestId(
       "file-quick-row-item-src/main.ts",
     ).parentElement;
-    expect(firstTab).toHaveClass("border-l");
-    expect(firstTab).toHaveClass("border-r");
-    expect(secondTab).toHaveClass("border-r");
+    expect(firstTab).toHaveClass("border-s");
+    expect(firstTab).toHaveClass("border-e");
+    expect(secondTab).toHaveClass("border-e");
   });
 
   it("renders the binary fallback in plain mode for binary files", async () => {

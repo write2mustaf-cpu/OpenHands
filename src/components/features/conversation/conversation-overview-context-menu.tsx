@@ -121,7 +121,7 @@ function OverviewPinButton({
       type="button"
       data-testid={testId}
       className={cn(
-        "flex shrink-0 cursor-pointer items-center justify-center rounded-r px-2 text-contrast",
+        "flex shrink-0 cursor-pointer items-center justify-center rounded-e px-2 text-contrast",
         dropdownInstantColorClassName,
         "hover:bg-contrast/10",
       )}
@@ -131,7 +131,7 @@ function OverviewPinButton({
     >
       <span
         className={cn(
-          "ml-auto overflow-hidden",
+          "ms-auto overflow-hidden",
           dropdownMenuRowIconWrapperClassName,
         )}
         aria-hidden
@@ -295,7 +295,7 @@ export function ConversationOverviewContextMenu({
         <div
           className={cn(
             "group flex h-7.5 w-full min-w-0 items-stretch rounded hover:bg-interactive-hover",
-            indent && "pl-4",
+            indent && "ps-4",
           )}
         >
           {isActionable ? (
@@ -303,7 +303,7 @@ export function ConversationOverviewContextMenu({
               type="button"
               data-testid={testIdOpen}
               className={cn(
-                "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-l p-2 text-start text-contrast",
+                "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-s p-2 text-start text-contrast",
                 dropdownInstantColorClassName,
               )}
               onClick={onOpen}
@@ -314,7 +314,7 @@ export function ConversationOverviewContextMenu({
             <div
               data-testid={testIdOpen}
               className={cn(
-                "flex min-w-0 flex-1 items-center gap-2 rounded-l p-2 text-start text-contrast",
+                "flex min-w-0 flex-1 items-center gap-2 rounded-s p-2 text-start text-contrast",
                 dropdownInstantColorClassName,
               )}
             >

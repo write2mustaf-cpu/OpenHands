@@ -80,7 +80,7 @@ export function ContextMeter({
         <div
           data-testid="context-meter-bar"
           className={cn(
-            "absolute inset-y-0 left-0 w-(--context-fill-width) rounded-full transition-all duration-300",
+            "absolute inset-y-0 start-0 w-(--context-fill-width) rounded-full transition-all duration-300",
             isDanger
               ? "bg-status-error"
               : isWarning

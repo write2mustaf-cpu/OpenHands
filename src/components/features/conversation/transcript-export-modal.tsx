@@ -142,9 +142,9 @@ export function TranscriptExportModal({
         <ModalCloseButton
           onClose={handleClose}
           testId="close-transcript-export-modal"
-          className="absolute right-4 top-4"
+          className="absolute end-4 top-4"
         />
-        <div className="flex flex-col gap-2 pr-8">
+        <div className="flex flex-col gap-2 pe-8">
           <BaseModalTitle title={t(I18nKey.TRANSCRIPT_EXPORT$TITLE)} />
           <BaseModalDescription
             description={t(I18nKey.TRANSCRIPT_EXPORT$DESCRIPTION)}

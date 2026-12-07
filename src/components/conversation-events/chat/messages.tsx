@@ -1259,7 +1259,7 @@ export const Messages: React.FC<MessagesProps> = React.memo(
                 ref={rowVirtualizer.measureElement}
                 data-testid="virtualized-message-row"
                 // The scroll column is a flex column and the user bubble
-                // right-aligns with `self-end`; an absolutely positioned row
+                // end-aligns with `self-end`; an absolutely positioned row
                 // would drop it out of that context, so the row reproduces the
                 // column layout for its own children.
                 //

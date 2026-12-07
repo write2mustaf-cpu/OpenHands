@@ -69,7 +69,7 @@ export function SkillItemExpanded({ content }: SkillItemExpandedProps) {
   const hasMetadata = matchInfo || filePath;
 
   return (
-    <div className="pl-6 pr-2 pt-2 pb-2">
+    <div className="ps-6 pe-2 pt-2 pb-2">
       {hasMetadata && (
         <div className="mb-3 text-sm text-muted space-y-1">
           {matchInfo && <p>{matchInfo}</p>}

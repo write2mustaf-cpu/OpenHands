@@ -202,7 +202,7 @@ export function CriticResultDisplay({
       (categorized.other ?? []).length > 0);
 
   return (
-    <div className="border-l-2 border-border pl-2 my-2 py-1.5 text-sm">
+    <div className="border-s-2 border-border ps-2 my-2 py-1.5 text-sm">
       <div className="flex items-center gap-1">
         <span className="font-semibold text-text-tertiary text-xs">
           {t(I18nKey.CRITIC$SUCCESS_LIKELIHOOD_LABEL)}
@@ -220,7 +220,7 @@ export function CriticResultDisplay({
           <button
             type="button"
             onClick={() => toggleExpanded()}
-            className="cursor-pointer ml-1"
+            className="cursor-pointer ms-1"
             aria-label={
               expanded
                 ? t(I18nKey.BUTTON$COLLAPSE_DETAILS)

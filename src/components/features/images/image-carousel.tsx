@@ -42,7 +42,7 @@ export function ImageCarousel({
   return (
     <div data-testid="image-carousel" className="relative">
       {isScrollable && (
-        <div className="absolute right-full transform top-1/2 -translate-y-1/2">
+        <div className="absolute end-full transform top-1/2 -translate-y-1/2">
           <ChevronLeft active={!isAtStart} />
         </div>
       )}
@@ -65,7 +65,7 @@ export function ImageCarousel({
         ))}
       </div>
       {isScrollable && (
-        <div className="absolute left-full transform top-1/2 -translate-y-1/2">
+        <div className="absolute start-full transform top-1/2 -translate-y-1/2">
           <ChevronRight active={!isAtEnd} />
         </div>
       )}

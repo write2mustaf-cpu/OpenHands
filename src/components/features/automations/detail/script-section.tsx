@@ -74,7 +74,7 @@ function ScriptFile({
         aria-expanded={isBinary ? undefined : isOpen}
         disabled={isBinary}
         onClick={() => setIsOpen((open) => !open)}
-        className="flex w-full items-center gap-2 bg-surface-deep px-3 py-2 text-left font-mono text-xs text-content enabled:hover:bg-surface-raised dark:bg-black/20"
+        className="flex w-full items-center gap-2 bg-surface-deep px-3 py-2 text-start font-mono text-xs text-content enabled:hover:bg-surface-raised dark:bg-black/20"
       >
         <ChevronRight
           className={cn(
@@ -91,7 +91,7 @@ function ScriptFile({
           </span>
         ) : null}
         {isBinary ? (
-          <span className="ml-auto shrink-0 font-sans italic text-muted">
+          <span className="ms-auto shrink-0 font-sans italic text-muted">
             {t(I18nKey.AUTOMATIONS$DETAIL$SCRIPT_BINARY_FILE)}
           </span>
         ) : null}

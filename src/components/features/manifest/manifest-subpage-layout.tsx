@@ -30,7 +30,13 @@ interface ManifestSubpageLayoutProps {
   children: React.ReactNode;
 }
 
-function SubPageNavLink({ item }: { item: SubPageNavItem }) {
+function SubPageNavLink({
+  item,
+  compact = false,
+}: {
+  item: SubPageNavItem;
+  compact?: boolean;
+}) {
   return (
     <NavigationLink
       to={item.to}
@@ -39,6 +45,7 @@ function SubPageNavLink({ item }: { item: SubPageNavItem }) {
       className={({ isActive }) =>
         cn(
           sidebarNavRowClassName(),
+          compact && "!w-auto shrink-0",
           "truncate whitespace-nowrap",
           isActive
             ? SIDEBAR_ROW_INTERACTIVE_CLASS.active
@@ -67,7 +74,7 @@ export function ManifestSubpageLayout({
   children,
 }: ManifestSubpageLayoutProps) {
   return (
-    <div className="flex h-full gap-4 lg:gap-10 lg:pl-10">
+    <div className="flex h-full gap-4 lg:gap-10 lg:ps-10">
       <aside
         data-testid={`${navTestIdBase}-desktop`}
         className="hidden lg:flex lg:w-65 lg:shrink-0 lg:flex-col lg:gap-2 lg:sticky lg:top-8 lg:self-start"
@@ -88,7 +95,7 @@ export function ManifestSubpageLayout({
             className="lg:hidden flex gap-1 overflow-x-auto border-b border-border pb-2"
           >
             {items.map((item) => (
-              <SubPageNavLink key={item.to} item={item} />
+              <SubPageNavLink key={item.to} item={item} compact />
             ))}
           </nav>
           {children}

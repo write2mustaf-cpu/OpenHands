@@ -87,12 +87,12 @@ export function HideOlderConversationsRow() {
           ariaLabel={t(I18nKey.CONVERSATION_PANEL$OLDER_CUTOFF_LABEL)}
           emphasizeNonDefault={false}
           triggerClassName={cn(
-            "h-7 gap-1 rounded py-0 pl-2 pr-1.5 font-normal",
+            "h-7 gap-1 rounded py-0 ps-2 pe-1.5 font-normal",
             "text-foreground [&_svg]:h-3 [&_svg]:w-3 [&_svg]:text-muted",
           )}
         />
       </div>
-      <ToggleSwitchVisual enabled={hideOlder} size="sm" className="ml-auto" />
+      <ToggleSwitchVisual enabled={hideOlder} size="sm" className="ms-auto" />
     </div>
   );
 }

@@ -24,8 +24,11 @@ export {
   COLOR_THEME_BOOTSTRAP_SCRIPT,
   getColorThemeCss,
   getActiveColorTheme,
+  getPreferredDark,
   persistColorTheme,
   readPersistedColorTheme,
+  resolveColorThemeAppearance,
   setColorTheme,
   subscribeColorTheme,
+  subscribePreferredDark,
 } from "./color-theme/runtime";

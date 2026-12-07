@@ -210,7 +210,7 @@ export function ManageWorkspacesModal({
                             {children.map((child) => (
                               <li
                                 key={child.id}
-                                className="flex items-center gap-3 px-5 pl-10 py-1 text-xs text-text-secondary"
+                                className="flex items-center gap-3 px-5 ps-10 py-1 text-xs text-text-secondary"
                                 data-testid={`manage-workspaces-child-${child.name}`}
                               >
                                 <FolderIcon

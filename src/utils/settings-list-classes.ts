@@ -47,7 +47,7 @@ export const settingsListTableHeadClassName = cn(
 
 export const settingsListTableHeaderCellClassName = cn(
   settingsListRowHeightClassName,
-  "px-3 text-left text-sm font-medium align-middle",
+  "px-3 text-start text-sm font-medium align-middle",
 );
 
 export const settingsListTableCellClassName = cn(

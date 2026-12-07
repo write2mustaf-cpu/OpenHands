@@ -305,7 +305,7 @@ export function ProjectFiles({
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <button
                   type="button"
-                  className="w-fit text-left text-sm font-medium text-foreground hover:underline"
+                  className="w-fit text-start text-sm font-medium text-foreground hover:underline"
                   aria-expanded={open === artifact.name}
                   onClick={() =>
                     setOpen((current) =>

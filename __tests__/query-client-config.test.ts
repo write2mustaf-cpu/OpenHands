@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAgentServerQueryClient } from "#/query-client-config";
 import { __resetActiveStoreForTests } from "#/api/backend-registry/active-store";
 import * as ToastHandlers from "#/utils/custom-toast-handlers";
+import { AgentServerUnavailableError } from "#/api/agent-server-compatibility";
+import i18n from "#/i18n";
+import { I18nKey } from "#/i18n/declaration";
 
 afterEach(() => {
   window.localStorage.clear();
@@ -28,6 +31,27 @@ describe("createAgentServerQueryClient", () => {
     ).rejects.toThrow("suppressed query error");
 
     expect(toastSpy).not.toHaveBeenCalled();
+  });
+
+  it("shows the localized no-backend message instead of the raw error", async () => {
+    const toastSpy = vi.spyOn(ToastHandlers, "displayErrorToast");
+    const client = createAgentServerQueryClient();
+
+    await expect(
+      client.fetchQuery({
+        queryKey: ["config", "no-backend"],
+        queryFn: async () => {
+          throw new AgentServerUnavailableError("No backend configured", {
+            noBackendConfigured: true,
+          });
+        },
+        retry: false,
+      }),
+    ).rejects.toThrow(/backend is configured/);
+
+    expect(toastSpy).toHaveBeenCalledWith(
+      i18n.t(I18nKey.BACKEND$NO_BACKEND_AVAILABLE),
+    );
   });
 
   it("shows a toast when query meta does not disable toasts", async () => {

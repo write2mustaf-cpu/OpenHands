@@ -43,7 +43,7 @@ export function PluginsToolbar({
         )}
       >
         <Search
-          className="ml-3 h-4 w-4 shrink-0 text-tertiary-alt"
+          className="ms-3 h-4 w-4 shrink-0 text-tertiary-alt"
           aria-hidden
         />
         <input
@@ -64,7 +64,7 @@ export function PluginsToolbar({
             type="button"
             onClick={() => onSearchChange("")}
             aria-label={t(I18nKey.MCP$SEARCH_CLEAR)}
-            className="mr-2 p-1 rounded text-tertiary-alt hover:text-contrast cursor-pointer"
+            className="me-2 p-1 rounded text-tertiary-alt hover:text-contrast cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden />
           </button>

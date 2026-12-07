@@ -352,7 +352,7 @@ export function WorkspaceDropdown({
   const control = (
     <div className={cn("relative", className)}>
       <div className="group relative text-muted hover:text-contrast">
-        <div className="absolute left-2 top-1/2 transform -translate-y-1/2 z-10">
+        <div className="absolute start-2 top-1/2 transform -translate-y-1/2 z-10">
           <RepoIcon width={16} height={16} />
         </div>
         <input
@@ -364,7 +364,7 @@ export function WorkspaceDropdown({
                 : (placeholder ?? t(I18nKey.HOME$WORKSPACE_PLACEHOLDER)),
             className: cn(
               formControlFieldClassName,
-              "text-inherit shadow-none pl-7 pr-16 text-sm font-normal leading-5",
+              "text-inherit shadow-none ps-7 pe-16 text-sm font-normal leading-5",
               "placeholder:text-muted",
               "disabled:cursor-not-allowed disabled:opacity-60",
             ),
@@ -376,7 +376,7 @@ export function WorkspaceDropdown({
           data-testid="workspace-dropdown"
         />
 
-        <div className="absolute right-1 top-1/2 transform -translate-y-1/2 flex items-center">
+        <div className="absolute end-1 top-1/2 transform -translate-y-1/2 flex items-center">
           {value && <ClearButton disabled={disabled} onClear={handleClear} />}
           <ToggleButton
             isOpen={isOpen}

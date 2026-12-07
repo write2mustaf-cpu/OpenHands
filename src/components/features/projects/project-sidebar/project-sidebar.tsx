@@ -31,7 +31,7 @@ export function ProjectSidebar({
     >
       {/* A break from the app's navigation above, then the project's name
           as the title of the list under it, set like the project page's. */}
-      <header className="-ml-2.5 mt-2 w-[calc(100%+0.625rem)] border-t border-border pb-1 pl-4 pr-2.5 pt-3">
+      <header className="-ms-2.5 mt-2 w-[calc(100%+0.625rem)] border-t border-border pb-1 ps-4 pe-2.5 pt-3">
         <p className="text-2xs font-medium uppercase tracking-wide text-muted">
           {t(I18nKey.PROJECTS$PROJECT_TAB)}
         </p>
@@ -62,7 +62,7 @@ export function ProjectSidebar({
           )}
         </h2>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3 pl-1.5 pr-2.5 pt-1 custom-scrollbar-always">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3 ps-1.5 pe-2.5 pt-1 custom-scrollbar-always">
         <ProjectConversationList
           projectId={projectId}
           conversationId={conversationId}

@@ -1,4 +1,5 @@
 import { cn } from "#/utils/utils";
+import { hapticFeedback } from "#/utils/haptics";
 
 export type ToggleSwitchSize = "md" | "sm";
 
@@ -78,6 +79,7 @@ export function ToggleSwitch({
       disabled={disabled}
       onClick={(e) => {
         e.stopPropagation();
+        hapticFeedback("light");
         onToggle();
       }}
       className={cn("cursor-pointer", className)}

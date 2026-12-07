@@ -46,9 +46,9 @@ export function AutomationPageHeader({
               to={backTo}
               aria-label={backLabel}
               data-testid="automation-page-back"
-              className="-ml-1.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-raised hover:text-content"
+              className="-ms-1.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-raised hover:text-content"
             >
-              <ArrowLeft className="size-4" aria-hidden />
+              <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
             </NavigationLink>
           </StyledTooltip>
           <h1 className="min-w-0 truncate text-lg font-medium text-content">

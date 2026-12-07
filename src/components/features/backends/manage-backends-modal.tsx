@@ -184,7 +184,7 @@ export function ManageBackendsModal({
             />
           ) : (
             <>
-              <div className={cn("p-5", !recoveryMode && "pr-12")}>
+              <div className={cn("p-5", !recoveryMode && "pe-12")}>
                 <h2 className={modalTitleLgClassName}>{modalTitle}</h2>
               </div>
 

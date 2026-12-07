@@ -245,7 +245,7 @@ function FilesTab() {
             {isTreeVisible && (
               <>
                 <aside
-                  className="w-(--files-tab-tree-width) shrink-0 border-r border-border overflow-y-auto custom-scrollbar-always"
+                  className="w-(--files-tab-tree-width) shrink-0 border-e border-border overflow-y-auto custom-scrollbar-always"
                   data-testid="files-tab-tree"
                   style={
                     {
@@ -283,7 +283,7 @@ function FilesTab() {
                       ]}
                       onChange={setFilesTabContentViewMode}
                     />
-                    <div className="ml-auto flex items-center gap-1">
+                    <div className="ms-auto flex items-center gap-1">
                       {downloadableFile ? (
                         <button
                           type="button"

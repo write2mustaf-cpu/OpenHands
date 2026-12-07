@@ -89,7 +89,7 @@ function AutomationSetupDockedComposer({
 function getDesktopTabPanelClass(isRightPanelShown: boolean) {
   return isRightPanelShown
     ? "translate-x-0 opacity-100"
-    : "w-0 translate-x-full opacity-0";
+    : "w-0 translate-x-full rtl:-translate-x-full opacity-0";
 }
 
 export function ConversationMain({ children }: { children?: ReactNode } = {}) {
@@ -358,7 +358,7 @@ export function ConversationMain({ children }: { children?: ReactNode } = {}) {
               data-testid="chat-pane-header"
               className={cn(
                 "flex h-10 min-h-10 shrink-0 items-center",
-                isSidebarRailHidden && "h-12 min-h-12 gap-2 pl-2.5",
+                isSidebarRailHidden && "h-12 min-h-12 gap-2 ps-2.5",
               )}
             >
               {isSidebarRailHidden ? <SidebarMobileMenuToggle /> : null}
@@ -447,7 +447,7 @@ export function ConversationMain({ children }: { children?: ReactNode } = {}) {
                 className={cn(
                   "relative flex flex-col flex-1 min-h-0 bg-surface overflow-hidden",
                   !(isAutomationSetupMode && isAutomationAgentHidden) &&
-                    "border-l border-border",
+                    "border-s border-border",
                 )}
               >
                 {automationSetupDraft ? (

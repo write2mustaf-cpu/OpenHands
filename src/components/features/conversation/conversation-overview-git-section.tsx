@@ -192,7 +192,7 @@ export function ConversationOverviewGitSection() {
                 onClick={openCommits}
                 className={cn(
                   "flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5",
-                  "cursor-pointer bg-transparent text-left transition-colors hover:bg-contrast/5",
+                  "cursor-pointer bg-transparent text-start transition-colors hover:bg-contrast/5",
                 )}
               >
                 <GitCommitHorizontal
@@ -223,7 +223,7 @@ export function ConversationOverviewGitSection() {
                 onClick={openPullRequests}
                 className={cn(
                   "flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5",
-                  "cursor-pointer bg-transparent text-left transition-colors hover:bg-contrast/5",
+                  "cursor-pointer bg-transparent text-start transition-colors hover:bg-contrast/5",
                 )}
               >
                 <PrIcon className={ROW_ICON_CLASSNAME} aria-hidden />

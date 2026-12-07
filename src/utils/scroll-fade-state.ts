@@ -10,15 +10,25 @@ export interface VerticalScrollEdgeState {
   bottom: boolean;
 }
 
-/** Whether a horizontal scroller is clipped on each edge. */
+/** Whether a horizontal scroller is clipped at its start and end edges. */
 export function readScrollFadeState(element: HTMLElement): ScrollFadeState {
-  const { scrollLeft, scrollWidth, clientWidth } = element;
+  const { scrollWidth, clientWidth } = element;
   const maxScroll = scrollWidth - clientWidth;
   const hasOverflow = maxScroll > SCROLL_EDGE_THRESHOLD_PX;
+  // RTL scrollers report either negative (Chrome/Firefox) or positive
+  // (legacy Safari) offsets from the right edge. Normalize both to a distance
+  // from the logical start so `left`/`right` stay start/end for callers.
+  const isRtl =
+    typeof window !== "undefined" &&
+    window.getComputedStyle(element).direction === "rtl";
+  const scrollFromStart = isRtl
+    ? Math.abs(element.scrollLeft)
+    : element.scrollLeft;
 
   return {
-    left: hasOverflow && scrollLeft > SCROLL_EDGE_THRESHOLD_PX,
-    right: hasOverflow && scrollLeft < maxScroll - SCROLL_EDGE_THRESHOLD_PX,
+    left: hasOverflow && scrollFromStart > SCROLL_EDGE_THRESHOLD_PX,
+    right:
+      hasOverflow && scrollFromStart < maxScroll - SCROLL_EDGE_THRESHOLD_PX,
   };
 }
 

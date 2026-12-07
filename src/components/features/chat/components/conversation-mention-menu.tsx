@@ -34,7 +34,7 @@ export function ConversationMentionMenu({
     <div
       role="listbox"
       aria-label={t(I18nKey.CHAT_INTERFACE$CONVERSATIONS)}
-      className="absolute bottom-full left-0 w-full mb-1 bg-surface border border-border-subtle rounded-lg shadow-lg max-h-75 overflow-y-auto custom-scrollbar z-50"
+      className="absolute bottom-full start-0 w-full mb-1 bg-surface border border-border-subtle rounded-lg shadow-lg max-h-75 overflow-y-auto custom-scrollbar z-50"
       data-testid="conversation-mention-menu"
     >
       <div className="px-3 py-2 text-xs text-muted border-b border-border-subtle">
@@ -51,7 +51,7 @@ export function ConversationMentionMenu({
             }}
             type="button"
             className={cn(
-              "w-full px-3 py-2.5 text-left",
+              "w-full px-3 py-2.5 text-start",
               dropdownInstantColorClassName,
               index === selectedIndex
                 ? "bg-tertiary"

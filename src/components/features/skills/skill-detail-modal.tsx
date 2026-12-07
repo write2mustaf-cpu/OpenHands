@@ -110,7 +110,7 @@ export function SkillDetailModal({
         className="relative flex w-130 extension-dialog-viewport flex-col overflow-hidden rounded-xl border border-border bg-base-secondary"
       >
         <ModalCloseButton onClose={onClose} testId="skill-detail-modal-close" />
-        <header className="flex flex-shrink-0 items-start gap-3 pb-4 pl-6 pr-12 pt-6">
+        <header className="flex flex-shrink-0 items-start gap-3 pb-4 ps-6 pe-12 pt-6">
           <SkillIconBadge skillName={skill.name} />
           <div className="min-w-0 flex-1">
             <h2

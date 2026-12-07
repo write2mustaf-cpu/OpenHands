@@ -246,7 +246,7 @@ export function CustomServerEditor({
             testId="mcp-custom-editor-close"
             disabled={isDismissBlocked}
           />
-          <h2 className={cn("mb-4 pr-6", modalTitleLgClassName)}>
+          <h2 className={cn("mb-4 pe-6", modalTitleLgClassName)}>
             {isEditing
               ? t(I18nKey.MCP$EDIT_CUSTOM_TITLE)
               : t(I18nKey.MCP$ADD_CUSTOM_TITLE)}

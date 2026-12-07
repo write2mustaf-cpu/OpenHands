@@ -57,7 +57,7 @@ export function AgentProfilesManager({
               testId="add-agent-profile"
               type="button"
               variant="secondary"
-              className="ml-auto"
+              className="ms-auto"
               onClick={onAddProfile}
             >
               {t(I18nKey.SETTINGS$ADD_AGENT_PROFILE)}

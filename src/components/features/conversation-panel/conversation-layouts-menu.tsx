@@ -179,7 +179,7 @@ export function ConversationLayoutsMenu({
   };
 
   return (
-    <div ref={menuRef} className="relative shrink-0 pr-0.5">
+    <div ref={menuRef} className="relative shrink-0 pe-0.5">
       <button
         ref={triggerRef}
         type="button"
@@ -211,7 +211,7 @@ export function ConversationLayoutsMenu({
           data-testid="conversation-layouts-menu"
           onKeyDown={handleMenuKeyDown}
           className={cn(
-            "absolute right-0 top-full z-50 mt-0 w-64 rounded-md border border-border-subtle bg-tertiary px-1 py-1 text-foreground shadow-lg",
+            "absolute end-0 top-full z-50 mt-0 w-64 rounded-md border border-border-subtle bg-tertiary px-1 py-1 text-foreground shadow-lg",
             dropdownMenuListClassName,
             dropdownMenuViewportScrollClassName,
           )}

@@ -43,7 +43,7 @@ export function CommitRow({
         onClick={onToggle}
         aria-expanded={isExpanded}
         data-testid="commit-row-toggle"
-        className="w-full flex h-10 items-center gap-2 px-3 border-b border-border text-sm text-content text-left hover:cursor-pointer"
+        className="w-full flex h-10 items-center gap-2 px-3 border-b border-border text-sm text-content text-start hover:cursor-pointer"
       >
         <code className="w-commit-sha flex-shrink-0 text-center font-mono text-xs text-muted">
           {commit.shortSha}
@@ -69,7 +69,7 @@ export function CommitRow({
       <AccordionPanel
         open={isExpanded}
         testId="commit-row-content"
-        className="w-full flex flex-col pl-6"
+        className="w-full flex flex-col ps-6"
       >
         {isLoading && (
           <div className="p-3">

@@ -231,7 +231,7 @@ function SavedDraftsGroup({
               <button
                 type="button"
                 data-testid={`automation-setup-draft-resume-${draft.id}`}
-                className="flex min-w-0 flex-1 items-center px-3 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
+                className="flex min-w-0 flex-1 items-center px-3 py-2.5 text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
                 disabled={isBusy}
                 aria-label={
                   isResuming
@@ -247,7 +247,7 @@ function SavedDraftsGroup({
                   {title}
                 </span>
               </button>
-              <div className="flex shrink-0 items-center gap-1.5 pr-1.5">
+              <div className="flex shrink-0 items-center gap-1.5 pe-1.5">
                 <button
                   type="button"
                   data-testid={`automation-setup-draft-edit-${draft.id}`}

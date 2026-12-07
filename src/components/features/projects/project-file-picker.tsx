@@ -48,7 +48,7 @@ export function ProjectFilePicker({
             <button
               type="button"
               data-testid="project-file-pick"
-              className="flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left text-sm text-foreground hover:bg-contrast/10 disabled:opacity-50"
+              className="flex w-full items-baseline justify-between gap-3 px-3 py-2 text-start text-sm text-foreground hover:bg-contrast/10 disabled:opacity-50"
               disabled={attach.isPending}
               aria-busy={attach.isPending && attach.variables === artifact.name}
               onClick={() => attach.mutate(artifact.name)}

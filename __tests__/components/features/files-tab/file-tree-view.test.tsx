@@ -119,7 +119,7 @@ describe("FileTreeView", () => {
         )
         .map(([, , body]) => body)
         .join("\n");
-      const padding = /(?:^|\n)\s*padding-left:\s*var\((--[\w-]+)\);/.exec(
+      const padding = /(?:^|\n)\s*padding-inline-start:\s*var\((--[\w-]+)\);/.exec(
         declarations,
       );
 

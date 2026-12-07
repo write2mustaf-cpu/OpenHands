@@ -34,7 +34,7 @@ export function OpenWorkspaceDialog({
           onClose={onClose}
           testId="close-open-workspace-dialog"
         />
-        <div className="w-full pr-6">
+        <div className="w-full pe-6">
           <BaseModalTitle title={t(I18nKey.HOME$OPEN_WORKSPACE)} />
         </div>
 

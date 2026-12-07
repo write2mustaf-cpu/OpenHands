@@ -444,7 +444,7 @@ function AddRepositoryModal({
           testId="automation-setup-add-repository-modal-close"
         />
         <header className="flex-shrink-0 px-6 pb-4 pt-6">
-          <h2 className={cn("pr-6", modalTitleLgClassName)}>{title}</h2>
+          <h2 className={cn("pe-6", modalTitleLgClassName)}>{title}</h2>
         </header>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 custom-scrollbar">
           <SettingsInput
@@ -648,7 +648,7 @@ export function AutomationSetupPromptStack({
             ) : null}
           </span>
           {titleAction ? (
-            <div className="ml-auto shrink-0">{titleAction}</div>
+            <div className="ms-auto shrink-0">{titleAction}</div>
           ) : null}
         </div>
       ) : null}
@@ -692,7 +692,7 @@ export function AutomationSetupPromptStack({
             </div>
             <div
               data-testid="automation-setup-prompt-grip"
-              className="group absolute bottom-0 left-0 z-20 h-3 w-full"
+              className="group absolute bottom-0 start-0 z-20 h-3 w-full"
             >
               <div
                 className="absolute inset-0 z-1 cursor-ns-resize select-none"
@@ -703,7 +703,7 @@ export function AutomationSetupPromptStack({
               <div
                 ref={gripRef}
                 className={cn(
-                  "pointer-events-none absolute bottom-0 left-0 z-2 h-px w-full bg-white transition-opacity duration-200",
+                  "pointer-events-none absolute bottom-0 start-0 z-2 h-px w-full bg-white transition-opacity duration-200",
                   isGripDragging
                     ? "opacity-100"
                     : "opacity-0 group-hover:opacity-100",
@@ -776,7 +776,7 @@ export function AutomationSetupPromptStack({
                     ref={repositoryMenuRef}
                     role="menu"
                     data-testid="automation-setup-repository-menu"
-                    className="automation-setup-repository-menu absolute top-full left-0 z-60 mt-1 flex max-h-72 flex-col overflow-hidden rounded-md border border-border-subtle bg-tertiary py-1 shadow-lg"
+                    className="automation-setup-repository-menu absolute top-full start-0 z-60 mt-1 flex max-h-72 flex-col overflow-hidden rounded-md border border-border-subtle bg-tertiary py-1 shadow-lg"
                   >
                     <div className="shrink-0 px-2">
                       <div className="relative">
@@ -784,7 +784,7 @@ export function AutomationSetupPromptStack({
                           width={16}
                           height={16}
                           aria-hidden
-                          className="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 text-muted"
+                          className="pointer-events-none absolute top-1/2 start-0 -translate-y-1/2 text-muted"
                         />
                         <input
                           type="text"
@@ -796,7 +796,7 @@ export function AutomationSetupPromptStack({
                           onKeyDown={stopMenuKeyPropagation}
                           placeholder={t(I18nKey.COMMON$SEARCH_REPOSITORIES)}
                           aria-label={t(I18nKey.COMMON$SEARCH_REPOSITORIES)}
-                          className="w-full border-0 bg-transparent py-1.5 pr-0 pl-6 text-sm text-contrast outline-none placeholder:text-muted focus:ring-0 focus:outline-none"
+                          className="w-full border-0 bg-transparent py-1.5 pe-0 ps-6 text-sm text-contrast outline-none placeholder:text-muted focus:ring-0 focus:outline-none"
                         />
                       </div>
                     </div>
@@ -942,7 +942,7 @@ export function AutomationSetupPromptStack({
                     data-testid="automation-setup-repository-value"
                     className={cn(
                       extensionModuleCardPillClassName,
-                      "gap-1 pr-1",
+                      "gap-1 pe-1",
                     )}
                   >
                     <span className="truncate" title={item}>

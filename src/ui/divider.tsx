@@ -54,7 +54,7 @@ export function Divider({
       >
         <div
           aria-hidden
-          className="absolute top-1/2 -left-1 -right-1 h-px -translate-y-1/2 bg-border"
+          className="absolute top-1/2 -start-1 -end-1 h-px -translate-y-1/2 bg-border"
         />
       </div>
     );

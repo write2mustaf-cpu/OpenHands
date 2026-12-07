@@ -28,7 +28,7 @@ export function SidebarMobileMenuToggle() {
       )}
     >
       <BlockDrawerLeftIcon
-        className={cn(mobileTopBarIconClassName, "size-6")}
+        className={cn(mobileTopBarIconClassName, "size-6 rtl:-scale-x-100")}
         aria-hidden
       />
     </button>

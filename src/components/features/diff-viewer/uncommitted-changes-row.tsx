@@ -33,7 +33,7 @@ export function UncommittedChangesRow({
         onClick={onToggle}
         aria-expanded={isExpanded}
         data-testid="uncommitted-changes-row-toggle"
-        className="w-full flex h-10 items-center gap-2 px-3 border-b border-border text-sm text-content text-left hover:cursor-pointer"
+        className="w-full flex h-10 items-center gap-2 px-3 border-b border-border text-sm text-content text-start hover:cursor-pointer"
       >
         <code className="w-commit-sha flex-shrink-0 text-center font-mono text-xs text-muted">
           {EMPTY_COMMIT_SHA_PLACEHOLDER}
@@ -59,7 +59,7 @@ export function UncommittedChangesRow({
       <AccordionPanel
         open={isExpanded}
         testId="uncommitted-changes-row-content"
-        className="w-full flex flex-col pl-6"
+        className="w-full flex flex-col ps-6"
       >
         {changes.length > 0 ? <DiffChangeList changes={changes} /> : null}
       </AccordionPanel>

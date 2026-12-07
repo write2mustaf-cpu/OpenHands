@@ -32,12 +32,12 @@ export function ErrorMessage({ errorId, defaultMessage }: ErrorMessageProps) {
         <button
           type="button"
           onClick={() => toggleDetails()}
-          className="cursor-pointer text-left"
+          className="cursor-pointer text-start"
         >
           {showDetails ? (
-            <ArrowUp className="h-4 w-4 ml-2 inline fill-danger" />
+            <ArrowUp className="h-4 w-4 ms-2 inline fill-danger" />
           ) : (
-            <ArrowDown className="h-4 w-4 ml-2 inline fill-danger" />
+            <ArrowDown className="h-4 w-4 ms-2 inline fill-danger" />
           )}
         </button>
       </div>

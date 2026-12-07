@@ -57,7 +57,7 @@ export function AddPluginModal({ onClose, onInstalled }: AddPluginModalProps) {
         <ModalCloseButton onClose={onClose} testId="add-plugin-modal-close" />
 
         <header className="flex-shrink-0 px-6 pb-4 pt-6">
-          <h2 className={cn("pr-6", modalTitleLgClassName)}>
+          <h2 className={cn("pe-6", modalTitleLgClassName)}>
             {t(I18nKey.SETTINGS$PLUGINS_ADD_MODAL_TITLE)}
           </h2>
           <p className="mt-4 text-sm text-tertiary-light">

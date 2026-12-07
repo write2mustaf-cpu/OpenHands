@@ -51,7 +51,7 @@ export function AgentCanvasVersionTile({
         onClick={() => setIsModalOpen(true)}
         aria-label={t(I18nKey.SETTINGS$VERSION_TILE_ARIA_LABEL)}
         className={cn(
-          "flex w-full items-center gap-3 rounded-md border border-border bg-base-secondary px-3 py-2 text-left hover:bg-surface-raised",
+          "flex w-full items-center gap-3 rounded-md border border-border bg-base-secondary px-3 py-2 text-start hover:bg-surface-raised",
           className,
         )}
       >

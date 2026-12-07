@@ -50,7 +50,7 @@ export function PluginDetailModal({
         />
 
         <header className="flex-shrink-0 px-6 pb-4 pt-6">
-          <h2 className={cn("pr-6", modalTitleLgClassName)}>{plugin.name}</h2>
+          <h2 className={cn("pe-6", modalTitleLgClassName)}>{plugin.name}</h2>
           {plugin.source ? (
             <p className="mt-1 break-all text-xs text-tertiary-alt">
               {plugin.source}

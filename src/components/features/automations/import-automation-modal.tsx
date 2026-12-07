@@ -176,7 +176,7 @@ export function ImportAutomationModal({
           disabled={isImporting}
         />
         <header className="px-6 pb-4 pt-6">
-          <h2 className={cn("pr-6", modalTitleLgClassName)}>
+          <h2 className={cn("pe-6", modalTitleLgClassName)}>
             {t(I18nKey.AUTOMATIONS$IMPORT)}
           </h2>
           {spec ? (

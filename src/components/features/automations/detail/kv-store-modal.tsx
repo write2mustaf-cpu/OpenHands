@@ -226,7 +226,7 @@ export function KvStoreModal({
             <div
               role="note"
               data-testid="automation-kv-warning"
-              className="mb-4 rounded-lg border-l-4 border-feedback-warning bg-warning/10 p-4"
+              className="mb-4 rounded-lg border-s-4 border-feedback-warning bg-warning/10 p-4"
             >
               <p className="mb-1 text-sm font-semibold text-feedback-warning">
                 {t(I18nKey.AUTOMATIONS$DETAIL$KV_WARNING_TITLE)}

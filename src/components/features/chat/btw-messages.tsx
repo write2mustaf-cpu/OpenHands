@@ -35,7 +35,7 @@ export function BtwMessages({ conversationId }: BtwMessagesProps) {
                 {isPending && (
                   <span
                     data-testid="btw-spinner"
-                    className="inline-block w-3.5 h-3.5 ml-2 rounded-full border-2 border-transparent border-t-border-input animate-spin"
+                    className="inline-block w-3.5 h-3.5 ms-2 rounded-full border-2 border-transparent border-t-border-input animate-spin"
                   />
                 )}
               </span>

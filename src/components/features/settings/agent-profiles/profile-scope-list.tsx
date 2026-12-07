@@ -42,7 +42,7 @@ export function ProfileScopeList({
             <span className="font-mono">{name}</span>
           </SettingsSwitch>
           {description ? (
-            <Typography.Text className="text-xs text-tertiary-alt pl-11">
+            <Typography.Text className="text-xs text-tertiary-alt ps-11">
               {description}
             </Typography.Text>
           ) : null}

@@ -156,7 +156,7 @@ export default function DeviceVerify() {
                 {userCode}
               </p>
             </div>
-            <div className="mb-6 p-4 bg-warning/5 border-l-2 border-feedback-warning rounded-r-lg">
+            <div className="mb-6 p-4 bg-warning/5 border-s-2 border-feedback-warning rounded-e-lg">
               <p className="text-sm font-medium text-feedback-warning mb-1">
                 {t(I18nKey.DEVICE$SECURITY_NOTICE)}
               </p>

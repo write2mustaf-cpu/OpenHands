@@ -1,9 +1,51 @@
-import { type ColorThemeKey } from "./types";
+import { type ColorThemeAppearance, type ColorThemeKey } from "./types";
 import { COLOR_THEMES, DEFAULT_COLOR_THEME } from "./definitions";
 
 const STORAGE_KEY = "openhands-color-theme";
+const DARK_MEDIA_QUERY = "(prefers-color-scheme: dark)";
 let activeColorTheme: ColorThemeKey | null = null;
 const colorThemeListeners = new Set<() => void>();
+
+export function getPreferredDark(): boolean {
+  // No matchMedia (SSR, jsdom): keep the historical dark shell as the
+  // deterministic fallback. Real browsers always resolve the preference.
+  if (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function"
+  ) {
+    return true;
+  }
+  return window.matchMedia(DARK_MEDIA_QUERY).matches;
+}
+
+export function subscribePreferredDark(listener: () => void): () => void {
+  if (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function"
+  ) {
+    return () => {};
+  }
+  const media = window.matchMedia(DARK_MEDIA_QUERY);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+
+/** Resolve an `auto` theme against the operating system preference. */
+export function resolveColorThemeAppearance(
+  key: ColorThemeKey,
+): ColorThemeAppearance {
+  const definition = COLOR_THEMES[key];
+  if (!definition.auto) return definition.appearance;
+  // No matchMedia (SSR, jsdom): keep the historical dark shell as the
+  // deterministic fallback. Real browsers always resolve the preference.
+  if (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function"
+  ) {
+    return "dark";
+  }
+  return getPreferredDark() ? "dark" : "light";
+}
 
 /** Read the persisted theme key from localStorage, falling back to the default. */
 export function readPersistedColorTheme(): ColorThemeKey {
@@ -69,22 +111,35 @@ const THEME_STYLE_TAG_ID = "oh-color-theme-override";
  *   position in <head>; re-appending on each apply keeps document order
  *   favorable as well.
  */
-export function getColorThemeCss(key: ColorThemeKey): string {
-  const { appearance, scale, heroui, tokens = {} } = COLOR_THEMES[key];
-
+function declarationBlock(
+  colorScheme: string,
+  scale: Record<string, string>,
+  heroui: Record<string, string>,
+  tokens: Record<string, string>,
+): string {
   const scaleDecls = Object.entries(scale)
     .map(([p, v]) => `  ${p}: ${v};`)
     .join("\n");
-
   const herouiDecls = Object.entries(heroui)
     .map(([p, v]) => `  ${p}: ${v};`)
     .join("\n");
-
-  // Omitted tokens fall back to the base/consumer stylesheet. Replacing this
-  // tag on selection removes the previous palette's overrides automatically.
   const tokenDecls = Object.entries(tokens)
     .map(([p, v]) => `  ${p}: ${v};`)
     .join("\n");
+  return `  color-scheme: ${colorScheme};\n${scaleDecls}\n${herouiDecls}\n${tokenDecls}`;
+}
+
+export function getColorThemeCss(key: ColorThemeKey): string {
+  const {
+    appearance,
+    auto,
+    scale,
+    heroui,
+    tokens = {},
+    darkScale,
+    darkHeroui,
+    darkTokens = {},
+  } = COLOR_THEMES[key];
 
   // Target both selectors for heroui vars:
   //   [data-agent-server-ui] — covers document.body (portal destination) so
@@ -94,10 +149,32 @@ export function getColorThemeCss(key: ColorThemeKey): string {
   //     color-scheme too: HeroUI's .dark rule otherwise wins over inheritance.
   // Both are doubled to out-specify the base sheet regardless of stylesheet
   // order (see the doc comment above).
-  return [
-    `[data-agent-server-ui][data-agent-server-ui] {\n  color-scheme: ${appearance};\n${scaleDecls}\n${herouiDecls}\n${tokenDecls}\n}`,
-    `[data-agent-server-ui] [data-theme][data-theme] {\n  color-scheme: ${appearance};\n${herouiDecls}\n}`,
-  ].join("\n");
+  const lightScheme = auto ? "light dark" : appearance;
+  const base = [
+    `[data-agent-server-ui][data-agent-server-ui] {\n${declarationBlock(lightScheme, scale, heroui, tokens)}\n}`,
+    `[data-agent-server-ui] [data-theme][data-theme] {\n  color-scheme: ${lightScheme};\n${Object.entries(
+      heroui,
+    )
+      .map(([p, v]) => `  ${p}: ${v};`)
+      .join("\n")}\n}`,
+  ];
+
+  if (auto && darkScale && darkHeroui) {
+    base.push(
+      `@media ${DARK_MEDIA_QUERY} {\n[data-agent-server-ui][data-agent-server-ui] {\n${declarationBlock(
+        "dark",
+        darkScale,
+        darkHeroui,
+        darkTokens,
+      )}\n}\n[data-agent-server-ui] [data-theme][data-theme] {\n  color-scheme: dark;\n${Object.entries(
+        darkHeroui,
+      )
+        .map(([p, v]) => `  ${p}: ${v};`)
+        .join("\n")}\n}\n}`,
+    );
+  }
+
+  return base.join("\n");
 }
 
 export function applyColorTheme(key: ColorThemeKey): void {
@@ -117,13 +194,15 @@ export function applyColorTheme(key: ColorThemeKey): void {
   document.head.appendChild(styleEl);
 
   activeColorTheme = key;
-  document.documentElement.style.colorScheme = COLOR_THEMES[key].appearance;
+  document.documentElement.style.colorScheme = COLOR_THEMES[key].auto
+    ? "light dark"
+    : COLOR_THEMES[key].appearance;
   for (const listener of colorThemeListeners) listener();
 }
 
 /** Runs in the document head before the body paints or React hydrates. */
 export const COLOR_THEME_BOOTSTRAP_SCRIPT = `(() => {
-  const themes = ${JSON.stringify(Object.fromEntries(Object.keys(COLOR_THEMES).map((key) => [key, { css: getColorThemeCss(key as ColorThemeKey), appearance: COLOR_THEMES[key as ColorThemeKey].appearance }]))).replace(/</g, "\\u003c")};
+  const themes = ${JSON.stringify(Object.fromEntries(Object.keys(COLOR_THEMES).map((key) => [key, { css: getColorThemeCss(key as ColorThemeKey), appearance: COLOR_THEMES[key as ColorThemeKey].auto ? "light dark" : COLOR_THEMES[key as ColorThemeKey].appearance }]))).replace(/</g, "\\u003c")};
   let key = ${JSON.stringify(DEFAULT_COLOR_THEME)};
   try { const stored = localStorage.getItem(${JSON.stringify(STORAGE_KEY)}); if (Object.hasOwn(themes, stored)) key = stored; } catch {}
   const style = document.createElement('style');

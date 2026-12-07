@@ -185,7 +185,7 @@ export function ConversationNameContextMenu({
 
   const isPortaled = Boolean(anchorElement);
   const portalClassName = isPortaled
-    ? "!static !top-auto !bottom-auto !left-auto !right-auto !mt-0"
+    ? "!static !top-auto !bottom-auto !start-auto !end-auto !mt-0"
     : "";
 
   const menu = (
@@ -197,7 +197,7 @@ export function ConversationNameContextMenu({
       className={cn(
         // The mobile offset only applies to the inline, absolutely positioned
         // menu; the portaled menu gets its coordinates from `portalStyle`.
-        !isPortaled && isMobile ? "right-0 translate-x-[34%] left-auto" : "",
+        !isPortaled && isMobile ? "end-0 translate-x-[34%] start-auto" : "",
         portalClassName,
       )}
     >
@@ -312,7 +312,7 @@ export function ConversationNameContextMenu({
           <span className="min-w-0 flex-1 truncate text-sm">{shareLabel}</span>
           <div className="flex shrink-0 items-center">
             {isPublic && shareUrl && onCopyShareLink && (
-              <div className="mr-2 flex items-center gap-0.5">
+              <div className="me-2 flex items-center gap-0.5">
                 <button
                   type="button"
                   data-testid="copy-share-link-button"

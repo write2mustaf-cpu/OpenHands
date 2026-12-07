@@ -27,7 +27,7 @@ export const dropdownTriggerShellClassName = cn(
 
 /** Standard white-label menu row. */
 export const dropdownMenuRowClassName = cn(
-  "group flex w-full cursor-pointer items-center rounded px-2 py-2 text-left text-sm font-normal text-contrast",
+  "group flex w-full cursor-pointer items-center rounded px-2 py-2 text-start text-sm font-normal text-contrast",
   dropdownMenuRowGapClassName,
   "hover:bg-interactive-hover disabled:cursor-not-allowed disabled:opacity-60",
   dropdownInstantColorClassName,

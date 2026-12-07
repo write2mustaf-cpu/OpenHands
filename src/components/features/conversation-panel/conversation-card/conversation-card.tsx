@@ -308,7 +308,7 @@ export function ConversationCard({
       data-active={isActive ? "true" : "false"}
       onClick={onClick}
       className={cn(
-        "group relative h-auto w-full cursor-pointer rounded-md py-1 pl-2 pr-1 transition-colors max-md:flex max-md:min-h-12 max-md:flex-col max-md:justify-center",
+        "group relative h-auto w-full cursor-pointer rounded-md py-1 ps-2 pe-1 transition-colors max-md:flex max-md:min-h-12 max-md:flex-col max-md:justify-center",
         !contextMenuOpen && "hover:bg-surface",
         (isActive || contextMenuOpen) && "bg-surface",
       )}
@@ -333,7 +333,7 @@ export function ConversationCard({
         <div
           data-testid="conversation-card-trailing-slot"
           className={cn(
-            "relative ml-auto pl-2 flex items-center justify-end shrink-0",
+            "relative ms-auto ps-2 flex items-center justify-end shrink-0",
             // The hover action overlay (pin + ellipsis) is absolutely
             // positioned, so reserve its width so the flex-1 title truncates
             // instead of colliding with the buttons. Pinned cards keep the pin
@@ -348,7 +348,7 @@ export function ConversationCard({
           {!showPersistentPinIcon && (createdAt ?? lastUpdatedAt) && (
             <p
               className={cn(
-                "text-xs text-muted text-right whitespace-nowrap transition-opacity -translate-x-1.5",
+                "text-xs text-muted text-end whitespace-nowrap transition-opacity -translate-x-1.5 rtl:translate-x-1.5",
                 hasHoverActions && hoverRevealYieldClassName(contextMenuOpen),
               )}
             >
@@ -362,7 +362,7 @@ export function ConversationCard({
             <div
               data-testid="conversation-card-hover-actions"
               className={cn(
-                "absolute right-0 top-1/2 flex -translate-y-1/2 items-center gap-0.5 transition-opacity",
+                "absolute end-0 top-1/2 flex -translate-y-1/2 items-center gap-0.5 transition-opacity",
                 showPersistentPinIcon
                   ? "pointer-events-auto visible opacity-100"
                   : hoverRevealActionClassName(contextMenuOpen),
@@ -400,7 +400,7 @@ export function ConversationCard({
                   <p
                     className={cn(
                       "pointer-events-none absolute inset-0 items-center justify-end",
-                      "text-xs text-muted whitespace-nowrap -translate-x-1.5",
+                      "text-xs text-muted whitespace-nowrap -translate-x-1.5 rtl:translate-x-1.5",
                       hoverRevealPinnedTimestampClassName(contextMenuOpen),
                     )}
                   >

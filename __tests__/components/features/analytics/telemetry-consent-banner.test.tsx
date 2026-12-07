@@ -220,9 +220,9 @@ describe("telemetry consent banner", () => {
     expect(checkbox).toHaveAttribute("name", "analytics");
     expect(checkbox).toBeChecked();
     // The scope line names the specific backend the consent applies to.
-    expect(
-      screen.getByText("Scope: Local http://localhost:3000"),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId("telemetry-consent-form")).toHaveTextContent(
+      "Scope: Local http://localhost:3000",
+    );
     expect(mocks.useTranslation).toHaveBeenCalledWith("openhands");
   });
 

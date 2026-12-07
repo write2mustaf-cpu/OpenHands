@@ -39,7 +39,7 @@ export function OpenRepositoryDialog({
           onClose={onClose}
           testId="close-open-repository-dialog"
         />
-        <div className="w-full pr-6">
+        <div className="w-full pe-6">
           <BaseModalTitle title={t(I18nKey.COMMON$OPEN_REPOSITORY)} />
         </div>
 

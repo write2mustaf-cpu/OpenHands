@@ -1616,7 +1616,7 @@ export function AgentSettingsScreen({
             />
           ) : null}
           {visibleSkills && currentSkills ? (
-            <div className="max-h-80 overflow-y-auto pr-1">
+            <div className="max-h-80 overflow-y-auto pe-1">
               <ProfileScopeList
                 testId="agent-settings-skills"
                 items={visibleSkills.map((skill) => ({

@@ -1,0 +1,892 @@
+/*
+ * iOS visual language layer.
+ *
+ * The palette itself lives in the `ios` colour theme (light + dark are emitted
+ * from one theme key). This file owns the parts tokens cannot express: the
+ * system font stack, translucency, grouped-list geometry, iMessage bubbles,
+ * the capsule composer, action sheets, spring motion and safe-area handling.
+ *
+ * Every value is derived from semantic --oh-* tokens so an explicit theme
+ * selection (Light+, Paper, …) still colours these surfaces correctly.
+ */
+
+:root {
+  --ios-accent: var(--oh-accent);
+  --ios-label: var(--oh-foreground);
+  --ios-secondary-label: var(--oh-muted);
+  --ios-tertiary-label: var(--oh-text-dim);
+  --ios-base: var(--oh-color-base);
+  --ios-card: var(--oh-surface);
+  --ios-raised: var(--oh-surface-raised);
+  --ios-fill: color-mix(in srgb, var(--oh-foreground) 7%, var(--oh-surface));
+  --ios-fill-strong: color-mix(
+    in srgb,
+    var(--oh-foreground) 12%,
+    var(--oh-surface)
+  );
+  --ios-separator: var(--oh-separator);
+  --ios-blur: saturate(180%) blur(20px);
+  --ios-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ios-radius-card: 16px;
+  --ios-radius-control: 12px;
+  --ios-radius-sheet: 20px;
+  --ios-row-height: 44px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body,
+button,
+input,
+textarea,
+select {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter",
+    "Segoe UI", "SF Arabic", "Noto Sans Arabic", "Geeza Pro", "Tahoma",
+    sans-serif;
+}
+
+body:lang(ar),
+:lang(ar) button,
+:lang(ar) input,
+:lang(ar) textarea,
+:lang(ar) select {
+  font-family:
+    "SF Arabic",
+    "Noto Sans Arabic",
+    "Geeza Pro",
+    "Segoe UI",
+    Tahoma,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Inter",
+    sans-serif;
+}
+
+/* Keep code, paths and inline tokens left-to-right inside Arabic prose. */
+:lang(ar) code,
+:lang(ar) pre,
+:lang(ar) kbd,
+:lang(ar) samp,
+:lang(ar) .font-mono,
+:dir(rtl) code,
+:dir(rtl) pre,
+:dir(rtl) kbd,
+:dir(rtl) samp {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family:
+    "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Courier New", monospace;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--ios-accent) 28%, transparent);
+}
+
+/* ── Navigation chrome ─────────────────────────────────────────────────── */
+
+[data-testid="root-layout"] {
+  background: var(--ios-base);
+}
+
+/* The mobile top bar becomes a translucent iOS navigation bar. */
+header[aria-label] {
+  min-height: 44px;
+}
+
+@media (max-width: 767px) {
+  header[aria-label] {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--ios-base) 78%, transparent);
+    -webkit-backdrop-filter: var(--ios-blur);
+    backdrop-filter: var(--ios-blur);
+    border-bottom: 0.5px solid var(--ios-separator);
+  }
+}
+
+[data-testid="sidebar-mobile-drawer"] {
+  border-radius: 0 var(--ios-radius-sheet) var(--ios-radius-sheet) 0;
+  background: color-mix(in srgb, var(--ios-card) 92%, transparent);
+  -webkit-backdrop-filter: var(--ios-blur);
+  backdrop-filter: var(--ios-blur);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+  transition-timing-function: var(--ios-spring) !important;
+}
+
+[data-testid="sidebar-mobile-drawer"]:dir(rtl) {
+  border-radius: var(--ios-radius-sheet) 0 0 var(--ios-radius-sheet);
+}
+
+[data-testid="sidebar-mobile-drawer"] nav a {
+  min-height: var(--ios-row-height);
+  border-radius: var(--ios-radius-control);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms var(--ios-spring);
+}
+
+[data-testid="sidebar-mobile-drawer"] nav a:active {
+  transform: scale(0.98);
+}
+
+[data-testid="sidebar-mobile-drawer"] nav a[aria-current="page"] {
+  background: color-mix(in srgb, var(--ios-accent) 14%, transparent);
+  color: var(--ios-accent);
+}
+
+[data-testid="sidebar-mobile-drawer"] nav a[aria-current="page"] svg {
+  color: var(--ios-accent);
+}
+
+/* Grouped list cards: the sidebar rows and the mobile drawer read as one
+   inset-grouped table instead of a stack of loose buttons. */
+@media (min-width: 768px) {
+  aside nav a {
+    min-height: 38px;
+    border-radius: 10px;
+  }
+}
+
+/* ── Conversation ──────────────────────────────────────────────────────── */
+
+[data-testid="user-message"],
+[data-testid="agent-message"] {
+  font-size: 17px;
+  line-height: 1.45;
+  border-radius: 20px;
+  padding: 8px 13px;
+  max-width: min(82%, 42rem);
+  transition:
+    background-color 180ms ease,
+    transform 180ms var(--ios-spring);
+}
+
+[data-testid="user-message"] {
+  --oh-scroll-fade-from: var(--ios-accent);
+  background: var(--ios-accent);
+  color: #ffffff;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+  border-bottom-right-radius: 6px;
+}
+
+[data-testid="user-message"]:dir(rtl) {
+  border-bottom-right-radius: 20px;
+  border-bottom-left-radius: 6px;
+}
+
+[data-testid="user-message"] a {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* A message may be English inside an Arabic conversation; let each block pick
+   its own direction so trailing punctuation stays on the correct side. */
+[data-testid="user-message"]
+  :where(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th),
+[data-testid="agent-message"]
+  :where(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) {
+  unicode-bidi: plaintext;
+}
+
+[data-testid="user-message"] code,
+[data-testid="user-message"] pre {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+[data-testid="agent-message"] {
+  --oh-scroll-fade-from: var(--ios-fill);
+  background: var(--ios-fill);
+  color: var(--ios-label);
+  margin-inline-end: auto;
+  margin-inline-start: 0;
+  border-bottom-left-radius: 6px;
+}
+
+[data-testid="agent-message"]:dir(rtl) {
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 6px;
+}
+
+/* Planning-agent messages keep their blue border but inherit the bubble. */
+[data-testid="agent-message"][class*="border-[#597ff4]"] {
+  background: color-mix(in srgb, var(--ios-accent) 9%, var(--ios-fill));
+}
+
+/* ── Composer ──────────────────────────────────────────────────────────── */
+
+.rounded-composer {
+  border-radius: 24px !important;
+  border: 0.5px solid var(--ios-separator);
+  background: var(--ios-card);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--oh-foreground) 4%, transparent);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.rounded-composer:focus-within {
+  border-color: color-mix(in srgb, var(--ios-accent) 55%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ios-accent) 16%, transparent);
+}
+
+.rounded-composer [data-testid="chat-input"] {
+  min-height: 22px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+[data-testid="home-header-subtitle"] {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+aside nav a {
+  font-size: 15px;
+}
+
+[data-testid="submit-button"] {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: var(--ios-accent);
+  transition:
+    transform 160ms var(--ios-spring),
+    opacity 160ms ease;
+}
+
+[data-testid="submit-button"]:not(:disabled) {
+  background: var(--ios-accent);
+}
+
+[data-testid="submit-button"]:not(:disabled) svg {
+  color: #ffffff;
+}
+
+[data-testid="submit-button"]:not(:disabled):active {
+  transform: scale(0.9);
+}
+
+[data-testid="submit-button"]:disabled {
+  background: var(--ios-fill-strong);
+}
+
+[data-testid="submit-button"]:disabled svg {
+  color: var(--ios-secondary-label);
+}
+
+/* ── Controls ──────────────────────────────────────────────────────────── */
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    opacity 160ms ease,
+    transform 160ms var(--ios-spring);
+}
+
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active {
+  transform: scale(0.97);
+}
+
+/* iOS switches: green track, white thumb. The shared visual keeps its
+   geometry; only the paint changes. */
+[role="switch"] > span[aria-hidden="true"] {
+  border-radius: 999px;
+  border-color: transparent !important;
+  background: var(--ios-fill-strong);
+  transition: background-color 220ms var(--ios-spring);
+}
+
+[role="switch"][aria-checked="true"] > span[aria-hidden="true"] {
+  background: #34c759;
+}
+
+[data-color-scheme="dark"]
+  [role="switch"][aria-checked="true"]
+  > span[aria-hidden="true"] {
+  background: #30d158;
+}
+
+[role="switch"] > span[aria-hidden="true"] > span {
+  background: #ffffff;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.15),
+    0 1px 1px rgba(0, 0, 0, 0.16);
+}
+
+/* Inset grouped cards used across Projects, Apps, Support and Settings. */
+[data-testid="projects-list"] > li > a,
+[data-testid="support-settings-screen"] section,
+[data-testid="canvas-extensions-screen"] section {
+  border-radius: var(--ios-radius-card);
+  border: 0.5px solid var(--ios-separator);
+  background: var(--ios-card);
+  box-shadow: none;
+}
+
+[data-testid="projects-list"] > li > a:active {
+  background: var(--ios-fill);
+}
+
+/* Apps grid: squircle icon tiles, Files-style tree rows. */
+[data-testid^="canvas-extension-card-"]
+  img[data-testid="canvas-extension-icon"],
+[data-testid^="canvas-extension-card-"]
+  [data-testid="canvas-extension-default-icon"] {
+  box-sizing: content-box;
+  width: 28px;
+  height: 28px;
+  padding: 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ios-accent) 12%, transparent);
+  color: var(--ios-accent);
+  object-fit: cover;
+}
+
+[data-testid="file-tree-view"] button {
+  min-height: 38px;
+  border-radius: 10px;
+  transition: background-color 140ms ease;
+}
+
+[data-testid="file-tree-view"] button:active {
+  background: var(--ios-fill);
+}
+
+[data-testid="file-tree-view"] button[aria-expanded] > span > svg,
+[data-testid="file-tree-view"] button[aria-expanded] > svg {
+  color: var(--ios-accent);
+}
+
+/* ── Menus, sheets and alerts ──────────────────────────────────────────── */
+
+[data-testid="conversation-name-context-menu"] {
+  border-radius: 14px;
+  border: 0.5px solid var(--ios-separator);
+  background: color-mix(in srgb, var(--ios-raised) 92%, transparent);
+  -webkit-backdrop-filter: var(--ios-blur);
+  backdrop-filter: var(--ios-blur);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24);
+  padding: 6px;
+}
+
+[data-testid="conversation-name-context-menu"] button {
+  min-height: 44px;
+  border-radius: 10px;
+  padding-inline: 12px;
+  font-size: 16px;
+}
+
+[data-testid="conversation-name-context-menu"] button:active {
+  background: var(--ios-fill);
+}
+
+[data-testid="conversation-name-context-menu"] [data-testid="delete-button"],
+[data-testid="conversation-name-context-menu"] [data-testid="stop-button"] {
+  color: var(--oh-danger);
+}
+
+[data-testid="conversation-name-context-menu"]
+  [data-testid="delete-button"]
+  svg,
+[data-testid="conversation-name-context-menu"] [data-testid="stop-button"] svg {
+  color: currentColor;
+}
+
+[data-testid="conversation-name-context-menu"] hr,
+[data-testid="conversation-name-context-menu"] [role="separator"] {
+  border-color: var(--ios-separator);
+}
+
+/* On phones the overflow menu becomes an iOS action sheet: a dimmed backdrop
+   and a rounded panel anchored to the bottom safe area. */
+@media (max-width: 767px) {
+  body:has([data-testid="conversation-name-context-menu"])::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: rgba(0, 0, 0, 0.28);
+    -webkit-backdrop-filter: blur(1px);
+    backdrop-filter: blur(1px);
+    animation: ios-backdrop-in 180ms ease both;
+  }
+
+  [data-testid="conversation-name-context-menu"] {
+    position: fixed !important;
+    inset-inline: 8px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    top: auto !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-height: 72vh;
+    overflow-y: auto;
+    padding: 6px 8px 10px;
+    border-radius: var(--ios-radius-sheet);
+    animation: ios-sheet-in 280ms var(--ios-spring) both;
+  }
+
+  [data-testid="conversation-name-context-menu"]::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 5px;
+    margin: 2px auto 8px;
+    border-radius: 999px;
+    background: var(--ios-separator);
+  }
+
+  [data-testid="conversation-name-context-menu"] button {
+    min-height: 48px;
+    font-size: 17px;
+  }
+}
+
+@keyframes ios-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ios-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Centred dialogs become iOS alerts: tighter radius, thin separators. */
+[role="dialog"] {
+  border-radius: var(--ios-radius-card);
+}
+
+/* Toasts are glass capsules at the top of the screen. */
+div[role="status"].go2072408551,
+.go2072408551 {
+  border-radius: 999px !important;
+  -webkit-backdrop-filter: var(--ios-blur);
+  backdrop-filter: var(--ios-blur);
+}
+
+/* ── Motion ────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-testid="root-outlet"] {
+    animation: ios-content-enter 260ms var(--ios-spring) both;
+  }
+
+  [data-testid="sidebar-mobile-drawer"] {
+    animation: ios-drawer-enter 260ms var(--ios-spring) both;
+  }
+}
+
+@keyframes ios-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ios-drawer-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The drawer is anchored to the right in RTL, so it enters from the right. */
+  [data-testid="sidebar-mobile-drawer"]:dir(rtl) {
+    animation-name: ios-drawer-enter-rtl;
+  }
+}
+
+@keyframes ios-drawer-enter-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Mobile tab bar ────────────────────────────────────────────────────── */
+
+[data-testid="mobile-tab-bar"] {
+  align-items: stretch;
+  justify-content: space-around;
+  gap: 2px;
+  /* The app shell already applies the bottom safe-area inset. */
+  padding: 6px 8px;
+  background: color-mix(in srgb, var(--ios-card) 80%, transparent);
+  -webkit-backdrop-filter: var(--ios-blur);
+  backdrop-filter: var(--ios-blur);
+  border-top: 0.5px solid var(--ios-separator);
+}
+
+[data-testid="mobile-tab-bar"] a {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  border-radius: 12px;
+  color: var(--ios-secondary-label);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms var(--ios-spring);
+}
+
+[data-testid="mobile-tab-bar"] a:active {
+  transform: scale(0.94);
+}
+
+[data-testid="mobile-tab-bar"] a[aria-current="page"] {
+  color: var(--ios-accent);
+}
+
+[data-testid="mobile-tab-bar"] a[aria-current="page"] svg {
+  color: var(--ios-accent);
+}
+
+[data-testid="mobile-tab-bar"] a span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Safe areas ────────────────────────────────────────────────────────── */
+
+.ios-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── Settings: iOS grouped list ─────────────────────────────────────────── */
+
+[data-testid="settings-mobile-hub"] nav {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--ios-raised);
+}
+
+[data-testid="settings-mobile-hub"] nav > a {
+  position: relative;
+  min-height: 44px;
+  border-radius: 0;
+  padding: 0 16px;
+  border-bottom: 0.5px solid var(--ios-separator);
+  background: transparent;
+}
+
+[data-testid="settings-mobile-hub"] nav > a:last-child {
+  border-bottom: 0;
+}
+
+[data-testid="settings-mobile-hub"] nav > a:active {
+  background: var(--ios-fill);
+}
+
+[data-testid="settings-mobile-hub"] nav > a::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-inline-start: auto;
+  border-top: 1.5px solid var(--ios-tertiary-label);
+  border-right: 1.5px solid var(--ios-tertiary-label);
+  transform: rotate(45deg);
+}
+
+[data-testid="settings-mobile-hub"] nav > a:dir(rtl)::after {
+  transform: rotate(-135deg);
+}
+
+[data-testid="settings-mobile-hub"] nav > a > span:first-child {
+  color: var(--ios-accent);
+}
+
+[data-testid="settings-mobile-hub"] nav > a [class*="translate-x"] {
+  transform: none;
+}
+
+[data-testid="settings-mobile-hub"] > h2 {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  [data-testid="home-header-title"] h1 {
+    font-size: 34px;
+    line-height: 1.15;
+    letter-spacing: -0.4px;
+  }
+
+  [data-testid="home-header-subtitle"] {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+}
+
+/* iPhone body text is 17pt; compact desktop density keeps its 14px scale. */
+@media (max-width: 767px) {
+  :root {
+    --text-sm: 17px;
+  }
+}
+
+@media (max-width: 767px) {
+  [data-testid="chat-pane-header"] {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  /* The overview drawer's actions remain in the conversation menu; freeing
+     this slot keeps the title readable on a phone. */
+  [data-testid="conversation-overview-toggle"] {
+    display: none;
+  }
+}
+
+[data-testid="settings-mobile-hub"] nav > a > span:last-child {
+  color: var(--ios-label);
+}
+
+/* Consent is the first screen a new phone user sees: present it as an alert. */
+[data-testid="telemetry-consent-form"] > div {
+  width: min(340px, calc(100vw - 40px));
+  gap: 14px;
+  padding: 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--ios-card);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+}
+
+[data-testid="telemetry-consent-form"] > div > span:first-child {
+  color: var(--ios-label);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+}
+
+[data-testid="telemetry-consent-form"] > div > span:nth-child(2),
+[data-testid="telemetry-consent-form"] > div > p {
+  color: var(--ios-secondary-label);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+[data-testid="telemetry-consent-form"] label {
+  align-self: center;
+  font-size: 15px;
+}
+
+[data-testid="telemetry-consent-form"] input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ios-accent);
+}
+
+[data-testid="telemetry-consent-form"] button[type="submit"] {
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+[data-testid="telemetry-consent-form"] button[type="submit"]:disabled {
+  background: var(--ios-accent);
+  color: #ffffff;
+  opacity: 0.45;
+}
+
+/* Customize uses the same inset-grouped table as Settings on a phone. */
+[data-testid="extensions-mobile-hub"] {
+  padding-top: 8px;
+}
+
+[data-testid="extensions-mobile-hub"] > h2 {
+  display: none;
+}
+
+[data-testid="extensions-mobile-hub"] nav {
+  gap: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--ios-raised);
+}
+
+[data-testid="extensions-mobile-hub"] nav > a {
+  position: relative;
+  min-height: 44px;
+  border-radius: 0;
+  padding: 0 16px;
+  border-bottom: 0.5px solid var(--ios-separator);
+  background: transparent;
+}
+
+[data-testid="extensions-mobile-hub"] nav > a:last-child {
+  border-bottom: 0;
+}
+
+[data-testid="extensions-mobile-hub"] nav > a:active {
+  background: var(--ios-fill);
+}
+
+[data-testid="extensions-mobile-hub"] nav > a:not([target="_blank"])::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-inline-start: auto;
+  border-top: 1.5px solid var(--ios-tertiary-label);
+  border-right: 1.5px solid var(--ios-tertiary-label);
+  transform: rotate(45deg);
+}
+
+[data-testid="extensions-mobile-hub"]
+  nav
+  > a:not([target="_blank"]):dir(rtl)::after {
+  transform: rotate(-135deg);
+}
+
+[data-testid="extensions-mobile-hub"] nav > a > span:first-child {
+  color: var(--ios-accent);
+}
+
+[data-testid="extensions-mobile-hub"] nav > a > span:last-child {
+  color: var(--ios-label);
+}
+
+@media (max-width: 767px) {
+  /* 28vh of top padding pushes the composer under the tab bar on a phone. */
+  [data-testid="home-chat-launcher"] {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  /* The mobile top bar already carries the page title. */
+  [data-testid="projects-page"] h1 {
+    display: none;
+  }
+}
+
+/* ── Consent sheet ─────────────────────────────────────────────────────── */
+
+[data-testid="telemetry-consent-form"] input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 8px;
+  border: 1.5px solid var(--ios-separator);
+  background: var(--ios-fill);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+[data-testid="telemetry-consent-form"] input[type="checkbox"]:checked {
+  border-color: var(--ios-accent);
+  background-color: var(--ios-accent);
+  /* Safari does not render pseudo-elements on replaced inputs. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1 5.5 4.5 9 11 1.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 10px;
+}
+
+[data-testid="telemetry-consent-form"] input[type="checkbox"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ios-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  /* Settings already has the mobile top bar; keep the grouped list near it. */
+  [data-testid="settings-screen"] main {
+    padding-top: 12px;
+  }
+}
+
+/* ── Onboarding ─────────────────────────────────────────────────────────── */
+
+[data-testid="onboarding-backend-next"] {
+  border-color: transparent;
+  background: var(--ios-accent);
+  color: #ffffff;
+}
+
+[data-testid="onboarding-backend-next"]:disabled {
+  opacity: 0.45;
+}
+
+@media (max-width: 767px) {
+  [data-testid="onboarding-modal"] h2 {
+    text-align: center;
+    font-size: 22px;
+    line-height: 1.25;
+  }
+
+  [data-testid="onboarding-modal"] header p {
+    text-align: center;
+  }
+}
