@@ -329,11 +329,19 @@ function AutomationCardGrid({
         ).length;
 
         return (
-          <button
+          // The pill row can render its own overflow button, so the card is a
+          // div with button semantics rather than a nested <button>.
+          <div
             key={automation.id}
-            type="button"
+            role="button"
+            tabIndex={0}
             data-testid={`recommended-automation-card-${automation.id}`}
             onClick={() => onSelect(automation)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              onSelect(automation);
+            }}
             className={cn(
               "flex min-w-0 overflow-hidden p-4 text-start",
               extensionModuleCardSurfaceClassName,
@@ -402,7 +410,7 @@ function AutomationCardGrid({
                 />
               </div>
             </div>
-          </button>
+          </div>
         );
       })}
     </div>

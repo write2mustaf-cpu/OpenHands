@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { I18nKey } from "#/i18n/declaration";
 import { NavigationLink } from "#/components/shared/navigation-link";
 import { CUSTOMIZE_PATH } from "#/hooks/use-pinned-home-route";
+import { useModalOpenCount } from "#/hooks/use-modal-open-count";
 import { PROJECTS_PATH } from "#/utils/project-paths";
 import { hapticFeedback } from "#/utils/haptics";
 
@@ -46,6 +47,9 @@ const TABS = [
  */
 export function MobileTabBar() {
   const { t } = useTranslation("openhands");
+  const modalOpen = useModalOpenCount() > 0;
+
+  if (modalOpen) return null;
 
   return (
     <nav

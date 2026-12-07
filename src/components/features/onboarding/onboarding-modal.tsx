@@ -393,14 +393,14 @@ export function OnboardingModal({
             type="button"
             data-testid="onboarding-skip"
             onClick={handleSkipOrDismiss}
-            className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-contrast/5 hover:text-contrast cursor-pointer"
+            className="cursor-pointer rounded-full bg-base-secondary/85 px-4 py-2 text-sm font-medium text-contrast shadow-sm backdrop-blur transition-colors hover:bg-base-secondary"
           >
             {t(I18nKey.ONBOARDING$SKIP)}
           </button>
         ) : null}
 
         {currentPhase === "hello" ? (
-          <label className="flex cursor-pointer items-center justify-center gap-2 text-sm text-muted">
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-full bg-base-secondary/85 px-3 py-2 text-sm text-contrast shadow-sm backdrop-blur">
             <input
               data-testid="onboarding-skip-getting-started-checklist"
               type="checkbox"

@@ -6,6 +6,7 @@ import { I18nKey } from "#/i18n/declaration";
 import { useNavigation } from "#/context/navigation-context";
 import { useActiveBackend } from "#/contexts/active-backend-context";
 import { useCloseOnEscape } from "#/hooks/use-close-on-escape";
+import { registerModalOpen } from "#/hooks/use-modal-open-count";
 import {
   SIDEBAR_RAIL_COLLAPSE_MAX_WIDTH,
   useBreakpoint,
@@ -87,6 +88,11 @@ export function CommandMenu() {
 
   // Escape closes the modal from any element inside it, not only the input.
   useCloseOnEscape(isOpen, close);
+
+  React.useEffect(() => {
+    if (!isOpen) return undefined;
+    return registerModalOpen();
+  }, [isOpen]);
 
   React.useEffect(() => {
     if (!isOpen) {

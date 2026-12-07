@@ -289,6 +289,28 @@ describe("recommended automations", () => {
     ]);
   });
 
+  it("exposes each recommended card as one keyboard-activatable control", () => {
+    const onSelect = vi.fn();
+    render(
+      <RecommendedAutomationsSection
+        backendKind="local"
+        installedServers={[]}
+        onSelect={onSelect}
+      />,
+    );
+
+    const card = screen.getByTestId(
+      "recommended-automation-card-github-repo-monitor",
+    );
+    expect(card).toHaveAttribute("role", "button");
+    expect(card.querySelector("button button")).toBeNull();
+
+    fireEvent.keyDown(card, { key: "Enter" });
+    fireEvent.keyDown(card, { key: " " });
+
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
   it("suggests the proven automations and lists the rest, tagged Beta, under More templates", () => {
     render(
       <RecommendedAutomationsSection
