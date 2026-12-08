@@ -490,7 +490,7 @@ export function FileDiffViewer({
             className="shrink-0 text-muted"
           >
             {isCollapsed ? (
-              <ChevronRight className="w-4 h-4" aria-hidden />
+              <ChevronRight className="w-4 h-4 rtl:rotate-180" aria-hidden />
             ) : (
               <ChevronDown className="w-4 h-4" aria-hidden />
             )}

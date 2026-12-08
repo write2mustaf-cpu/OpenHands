@@ -181,7 +181,7 @@ export default function CanvasExtensionsScreen() {
       <main className={cn(settingsLikeMainScrollClassName, "h-full")}>
         <div className="mx-auto flex w-full min-w-0 max-w-200 flex-col gap-6">
           <ExtensionsCompactNavigation />
-          <div className="flex min-w-0 items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <div className="min-w-0 space-y-1">
               <h2 className="text-xl font-semibold leading-6 text-foreground">
                 {t(I18nKey.SETTINGS$APPS_PAGE_TITLE)}
@@ -206,7 +206,7 @@ export default function CanvasExtensionsScreen() {
               isDisabled={
                 !backendCanSupportExtensions || unsupported || query.isLoading
               }
-              className="flex-shrink-0 whitespace-nowrap"
+              className="flex-shrink-0 self-start whitespace-nowrap sm:self-auto"
               onClick={() => setShowAddModal(true)}
             >
               {t(I18nKey.SETTINGS$APPS_ADD_BUTTON)}

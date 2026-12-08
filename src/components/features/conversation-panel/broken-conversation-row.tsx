@@ -26,7 +26,7 @@ export function BrokenConversationRow({
     <details className="group rounded-md px-2 py-1 hover:bg-surface">
       <summary className="flex cursor-pointer items-center gap-2 rounded-md focus-visible:outline-2">
         <ChevronRight
-          className="size-3 shrink-0 group-open:rotate-90"
+          className="size-3 shrink-0 group-open:rotate-90 rtl:rotate-180 rtl:group-open:-rotate-90"
           aria-hidden
         />
         <span className="min-w-0 flex-1 truncate text-sm group-open:break-words group-open:whitespace-normal">

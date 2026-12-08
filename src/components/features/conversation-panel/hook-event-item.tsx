@@ -59,7 +59,7 @@ export function HookEventItem({
             {isExpanded ? (
               <ChevronDown size={18} />
             ) : (
-              <ChevronRight size={18} />
+              <ChevronRight size={18} className="rtl:rotate-180" />
             )}
           </Typography.Text>
         </div>

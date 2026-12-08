@@ -39,7 +39,11 @@ function ProfileRow({ profile, entryId }: ProfileRowProps) {
         className="w-full py-1.5 px-2 text-start flex items-center gap-2 hover:bg-interactive-hover-low transition-colors cursor-pointer"
       >
         <span className="text-text-tertiary">
-          {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+          {expanded ? (
+            <ChevronDown size={14} />
+          ) : (
+            <ChevronRight size={14} className="rtl:rotate-180" />
+          )}
         </span>
         <span className="font-normal text-contrast text-sm">
           {profile.name}

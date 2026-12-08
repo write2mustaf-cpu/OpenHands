@@ -166,7 +166,7 @@ export function SkillDetailModal({
               isToggled={enabled}
               onToggle={onToggle}
               isDisabled={isToggleDisabled}
-              togglePosition="right"
+              togglePosition="trailing"
             >
               {t(
                 enabled

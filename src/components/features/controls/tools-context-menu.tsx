@@ -39,6 +39,8 @@ interface ToolsContextMenuProps {
    * without query/navigation providers when the item is off.
    */
   showAgentProfileSwitch?: boolean;
+  /** Render inside a portaled viewport popover instead of an anchored menu. */
+  floating?: boolean;
   /** When set, renders a divider and this action as the last menu item. */
   footerActions?: {
     testId: string;
@@ -58,6 +60,7 @@ export function ToolsContextMenu({
   shouldShowHooks = false,
   shouldShowPlugins = false,
   showAgentProfileSwitch = false,
+  floating = false,
   footerActions = [],
 }: ToolsContextMenuProps) {
   const { t } = useTranslation("openhands");
@@ -91,9 +94,15 @@ export function ToolsContextMenu({
     <ContextMenu
       ref={ref}
       testId="tools-context-menu"
-      position="top"
-      alignment="left"
-      className="tools-menu-offset mb-2 bottom-full overflow-visible min-w-50"
+      position={floating ? "none" : "top"}
+      alignment={floating ? "none" : "left"}
+      spacing={floating ? "none" : "default"}
+      className={cn(
+        "overflow-visible min-w-50",
+        floating
+          ? "!static !top-auto !bottom-auto !start-auto !end-auto !mt-0 w-full"
+          : "tools-menu-offset mb-2 bottom-full",
+      )}
     >
       {/* Switch agent profile — only while starting a new conversation; the
           profile is locked once the conversation starts (OSS-5735). Selecting
@@ -109,16 +118,32 @@ export function ToolsContextMenu({
             <ToolsContextMenuIconText
               icon={<RobotIcon width={16} height={16} aria-hidden />}
               text={t(I18nKey.CHAT$SWITCH_AGENT_PROFILE)}
-              rightIcon={<CarretRightFillIcon width={10} height={10} />}
+              rightIcon={
+                <CarretRightFillIcon
+                  width={10}
+                  height={10}
+                  className="rtl:rotate-180"
+                />
+              }
             />
           </ContextMenuListItem>
           <div
+            data-tools-submenu="agent-profile"
+            data-active={activeSubmenu === "agent-profile"}
             className={cn(
-              "absolute start-full tools-submenu-offset z-60 opacity-0 invisible pointer-events-none transition-all duration-200 ms-px",
-              "group-hover/agent-profile:opacity-100 group-hover/agent-profile:visible group-hover/agent-profile:pointer-events-auto",
-              "hover:opacity-100 hover:visible hover:pointer-events-auto",
-              activeSubmenu === "agent-profile" &&
-                "opacity-100 visible pointer-events-auto",
+              "z-60 transition-all duration-200",
+              floating
+                ? cn(
+                    "w-full",
+                    activeSubmenu === "agent-profile" ? "mt-1 block" : "hidden",
+                  )
+                : cn(
+                    "absolute start-full tools-submenu-offset ms-px opacity-0 invisible pointer-events-none",
+                    "group-hover/agent-profile:opacity-100 group-hover/agent-profile:visible group-hover/agent-profile:pointer-events-auto",
+                    "hover:opacity-100 hover:visible hover:pointer-events-auto",
+                    activeSubmenu === "agent-profile" &&
+                      "opacity-100 visible pointer-events-auto",
+                  ),
             )}
           >
             {/* overflow-y-auto so a long profile list scrolls within the menu;
@@ -126,7 +151,13 @@ export function ToolsContextMenu({
                 flat profile list + Manage link. */}
             <ContextMenu
               testId="agent-profile-submenu"
-              className="min-w-55 max-w-80 profile-menu-height overflow-y-auto gap-0"
+              position={floating ? "none" : undefined}
+              alignment={floating ? "none" : undefined}
+              spacing={floating ? "none" : undefined}
+              className={cn(
+                "min-w-55 max-w-80 profile-menu-height overflow-y-auto gap-0",
+                floating && "w-full",
+              )}
             >
               <ChatInputProfileMenuContent
                 onClose={handleClose}
@@ -149,21 +180,37 @@ export function ToolsContextMenu({
               <ToolsContextMenuIconText
                 icon={<CodeBranchIcon width={16} height={16} />}
                 text={t(I18nKey.COMMON$GIT_TOOLS)}
-                rightIcon={<CarretRightFillIcon width={10} height={10} />}
+                rightIcon={
+                  <CarretRightFillIcon
+                    width={10}
+                    height={10}
+                    className="rtl:rotate-180"
+                  />
+                }
               />
             </ContextMenuListItem>
           </ArchivedDisabledTooltip>
           {!isArchivedConversation && (
             <div
+              data-tools-submenu="git"
+              data-active={activeSubmenu === "git"}
               className={cn(
-                "absolute start-full tools-git-submenu-offset z-60 opacity-0 invisible pointer-events-none transition-all duration-200 ms-px",
-                "group-hover/git:opacity-100 group-hover/git:visible group-hover/git:pointer-events-auto",
-                "hover:opacity-100 hover:visible hover:pointer-events-auto",
-                activeSubmenu === "git" &&
-                  "opacity-100 visible pointer-events-auto",
+                "z-60 transition-all duration-200",
+                floating
+                  ? cn(
+                      "w-full",
+                      activeSubmenu === "git" ? "mt-1 block" : "hidden",
+                    )
+                  : cn(
+                      "absolute start-full tools-git-submenu-offset ms-px opacity-0 invisible pointer-events-none",
+                      "group-hover/git:opacity-100 group-hover/git:visible group-hover/git:pointer-events-auto",
+                      "hover:opacity-100 hover:visible hover:pointer-events-auto",
+                      activeSubmenu === "git" &&
+                        "opacity-100 visible pointer-events-auto",
+                    ),
               )}
             >
-              <GitToolsSubmenu onClose={handleClose} />
+              <GitToolsSubmenu onClose={handleClose} floating={floating} />
             </div>
           )}
         </div>
@@ -180,21 +227,37 @@ export function ToolsContextMenu({
             <ToolsContextMenuIconText
               icon={<SettingsIcon width={16} height={16} />}
               text={t(I18nKey.COMMON$MACROS)}
-              rightIcon={<CarretRightFillIcon width={10} height={10} />}
+              rightIcon={
+                <CarretRightFillIcon
+                  width={10}
+                  height={10}
+                  className="rtl:rotate-180"
+                />
+              }
             />
           </ContextMenuListItem>
         </ArchivedDisabledTooltip>
         {!isArchivedConversation && (
           <div
+            data-tools-submenu="macros"
+            data-active={activeSubmenu === "macros"}
             className={cn(
-              "absolute start-full tools-submenu-offset z-60 opacity-0 invisible pointer-events-none transition-all duration-200 ms-px",
-              "group-hover/macros:opacity-100 group-hover/macros:visible group-hover/macros:pointer-events-auto",
-              "hover:opacity-100 hover:visible hover:pointer-events-auto",
-              activeSubmenu === "macros" &&
-                "opacity-100 visible pointer-events-auto",
+              "z-60 transition-all duration-200",
+              floating
+                ? cn(
+                    "w-full",
+                    activeSubmenu === "macros" ? "mt-1 block" : "hidden",
+                  )
+                : cn(
+                    "absolute start-full tools-submenu-offset ms-px opacity-0 invisible pointer-events-none",
+                    "group-hover/macros:opacity-100 group-hover/macros:visible group-hover/macros:pointer-events-auto",
+                    "hover:opacity-100 hover:visible hover:pointer-events-auto",
+                    activeSubmenu === "macros" &&
+                      "opacity-100 visible pointer-events-auto",
+                  ),
             )}
           >
-            <MacrosSubmenu onClose={handleClose} />
+            <MacrosSubmenu onClose={handleClose} floating={floating} />
           </div>
         )}
       </div>

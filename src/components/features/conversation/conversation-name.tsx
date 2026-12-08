@@ -181,7 +181,11 @@ export function ConversationName() {
   if (!conversation) {
     return (
       <div className="flex items-center gap-2 h-5.5 text-base font-normal text-start ps-0 lg:ps-1 min-w-0">
-        <div className="text-contrast leading-5 truncate" title={displayTitle}>
+        <div
+          dir="auto"
+          className="text-contrast leading-5 truncate"
+          title={displayTitle}
+        >
           <ConversationTitleText title={displayTitle} pending={titlePending} />
         </div>
         <div aria-hidden className="w-6 shrink-0" />
@@ -199,6 +203,7 @@ export function ConversationName() {
         {titleMode === "edit" ? (
           <input
             ref={inputRef}
+            dir="auto"
             data-testid="conversation-name-input"
             onClick={handleInputClick}
             onBlur={handleBlur}
@@ -210,6 +215,7 @@ export function ConversationName() {
           />
         ) : (
           <div
+            dir="auto"
             className="text-contrast leading-5 truncate"
             data-testid="conversation-name-title"
             onDoubleClick={handleDoubleClick}

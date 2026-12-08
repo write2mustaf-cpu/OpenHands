@@ -149,7 +149,7 @@ function SkillsSettingsScreen() {
           className="mx-auto flex w-full min-w-0 max-w-275 flex-col gap-6"
         >
           <ExtensionsCompactNavigation />
-          <div className="flex min-w-0 items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <div className="min-w-0 space-y-1">
               <h2 className="text-xl font-semibold leading-6 text-foreground">
                 {t(I18nKey.SETTINGS$SKILLS_TITLE)}
@@ -180,7 +180,7 @@ function SkillsSettingsScreen() {
               type="button"
               variant="secondary"
               testId="skills-add-skill-button"
-              className="flex-shrink-0 whitespace-nowrap"
+              className="flex-shrink-0 self-start whitespace-nowrap sm:self-auto"
               onClick={() => setShowAddSkillModal(true)}
             >
               {t(I18nKey.SETTINGS$SKILLS_ADD_BUTTON)}

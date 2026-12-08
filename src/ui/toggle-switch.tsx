@@ -20,6 +20,8 @@ export function ToggleSwitchVisual({
   return (
     <span
       aria-hidden="true"
+      data-ios-switch=""
+      data-enabled={enabled ? "true" : "false"}
       className={cn(
         "relative inline-flex shrink-0 items-center rounded-full",
         "transition-colors duration-200 ease-in-out motion-reduce:transition-none",

@@ -82,7 +82,7 @@ function RailIntegrationIcons({
       data-layout={isOverlap && !Icon ? "overlap" : undefined}
       className={cn(
         RAIL_ICON_ROW_CLASS_NAME,
-        isOverlap && !Icon && "-space-x-2",
+        isOverlap && !Icon && "-space-x-2 rtl:space-x-reverse",
       )}
     >
       {Icon ? (

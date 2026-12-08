@@ -79,7 +79,7 @@ function ScriptFile({
         <ChevronRight
           className={cn(
             "size-3.5 shrink-0 text-muted transition-transform",
-            isOpen && "rotate-90",
+            isOpen ? "rotate-90 rtl:-rotate-90" : "rtl:rotate-180",
             isBinary && "invisible",
           )}
           aria-hidden="true"

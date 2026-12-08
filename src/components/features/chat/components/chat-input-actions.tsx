@@ -45,7 +45,7 @@ import {
   chatInputIconButtonClassName,
   formControlTransitionClassName,
 } from "#/utils/form-control-classes";
-import { AppearancePortal } from "#/components/shared/appearance-portal";
+import { ViewportPopover } from "#/ui/viewport-popover";
 
 interface ChatInputActionsProps {
   disabled: boolean;
@@ -122,8 +122,6 @@ export function ChatInputActions({
   const [activeSubmenu, setActiveSubmenu] = React.useState<
     "agent" | "model" | null
   >(null);
-  const [overflowPortalStyle, setOverflowPortalStyle] =
-    React.useState<React.CSSProperties>();
 
   React.useEffect(() => {
     const rowEl = actionsRowRef.current;
@@ -324,35 +322,6 @@ export function ChatInputActions({
     formControlTransitionClassName,
   );
 
-  React.useLayoutEffect(() => {
-    if (!isOverflowOpen || !overflowTriggerRef.current) {
-      return;
-    }
-
-    const trigger = overflowTriggerRef.current;
-
-    const updatePosition = () => {
-      const rect = trigger.getBoundingClientRect();
-      const GAP = 8;
-      setOverflowPortalStyle({
-        position: "fixed",
-        top: rect.top - GAP,
-        left: rect.left,
-        transform: "translateY(-100%)",
-        zIndex: 9999,
-      });
-    };
-
-    updatePosition();
-    window.addEventListener("resize", updatePosition);
-    window.addEventListener("scroll", updatePosition, true);
-
-    return () => {
-      window.removeEventListener("resize", updatePosition);
-      window.removeEventListener("scroll", updatePosition, true);
-    };
-  }, [isOverflowOpen]);
-
   const overflowMenu = (
     <ContextMenu
       ref={overflowMenuRef}
@@ -390,17 +359,19 @@ export function ChatInputActions({
           </ContextMenuListItem>
           {!isAgentSwitcherDisabled && (
             <div
+              data-overflow-submenu="agent"
+              data-active={activeSubmenu === "agent"}
               className={cn(
-                "absolute start-full top-[-4px] z-60 opacity-0 invisible pointer-events-none transition-all duration-200 ms-px",
-                "group-hover/overflow-agent:opacity-100 group-hover/overflow-agent:visible group-hover/overflow-agent:pointer-events-auto",
-                "hover:opacity-100 hover:visible hover:pointer-events-auto",
-                activeSubmenu === "agent" &&
-                  "opacity-100 visible pointer-events-auto",
+                "z-60 w-full transition-all duration-200",
+                activeSubmenu === "agent" ? "mt-1 block" : "hidden",
               )}
             >
               <ContextMenu
                 testId="overflow-agent-submenu"
-                className="overflow-visible min-w-48.75"
+                position="none"
+                alignment="none"
+                spacing="none"
+                className="w-full overflow-visible"
               >
                 <ContextMenuListItem
                   testId="overflow-agent-code"
@@ -462,12 +433,11 @@ export function ChatInputActions({
             />
           </ContextMenuListItem>
           <div
+            data-overflow-submenu="model"
+            data-active={activeSubmenu === "model"}
             className={cn(
-              "absolute start-full top-[-4px] z-60 opacity-0 invisible pointer-events-none transition-all duration-200 ms-px",
-              "group-hover/overflow-model:opacity-100 group-hover/overflow-model:visible group-hover/overflow-model:pointer-events-auto",
-              "hover:opacity-100 hover:visible hover:pointer-events-auto",
-              activeSubmenu === "model" &&
-                "opacity-100 visible pointer-events-auto",
+              "z-60 w-full transition-all duration-200",
+              activeSubmenu === "model" ? "mt-1 block" : "hidden",
             )}
           >
             {/* overflow-y-auto (not overflow-visible) so a long ACP model list
@@ -477,7 +447,10 @@ export function ChatInputActions({
                 + Settings link. Revisit if floating children are added here. */}
             <ContextMenu
               testId="overflow-model-submenu"
-              className="min-w-55 max-w-80 max-h-[60vh] overflow-y-auto gap-0"
+              position="none"
+              alignment="none"
+              spacing="none"
+              className="w-full max-h-[60vh] overflow-y-auto gap-0"
             >
               {pickerKind === "model" ? (
                 <ChatInputModelMenuContent
@@ -578,13 +551,16 @@ export function ChatInputActions({
                 />
               </button>
 
-              {isOverflowOpen &&
-                typeof document !== "undefined" &&
-                overflowPortalStyle && (
-                  <AppearancePortal>
-                    <div style={overflowPortalStyle}>{overflowMenu}</div>
-                  </AppearancePortal>
-                )}
+              <ViewportPopover
+                open={isOverflowOpen}
+                anchorRef={overflowTriggerRef}
+                onClose={closeOverflowMenus}
+                side="top"
+                align="start"
+                testId="chat-input-overflow-popover"
+              >
+                {overflowMenu}
+              </ViewportPopover>
             </div>
           )}
         </div>

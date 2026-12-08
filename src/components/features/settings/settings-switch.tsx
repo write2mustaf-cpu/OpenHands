@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
+import { hapticFeedback } from "#/utils/haptics";
 import { ToggleSwitchVisual } from "#/ui/toggle-switch";
 
 interface SettingsSwitchProps {
@@ -12,8 +13,8 @@ interface SettingsSwitchProps {
   isToggled?: boolean;
   isBeta?: boolean;
   isDisabled?: boolean;
-  /** Whether the toggle sits before or after the label. Defaults to "left". */
-  togglePosition?: "left" | "right";
+  /** Whether the toggle sits before the label or at the trailing edge. */
+  togglePosition?: "leading" | "trailing";
 }
 
 export function SettingsSwitch({
@@ -25,13 +26,14 @@ export function SettingsSwitch({
   isToggled: controlledIsToggled,
   isBeta,
   isDisabled,
-  togglePosition = "left",
+  togglePosition = "trailing",
 }: React.PropsWithChildren<SettingsSwitchProps>) {
   const { t } = useTranslation("openhands");
   const [isToggled, setIsToggled] = React.useState(defaultIsToggled ?? false);
 
   const handleToggle = (value: boolean) => {
     if (isDisabled) return;
+    hapticFeedback("light");
     setIsToggled(value);
     onToggle?.(value);
   };
@@ -69,12 +71,12 @@ export function SettingsSwitch({
     <label
       className={cn(
         "flex items-center gap-2 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
-        togglePosition === "right" ? "w-full justify-between" : "w-fit",
+        togglePosition === "trailing" ? "w-full justify-between" : "w-fit",
         isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
       )}
     >
       {input}
-      {togglePosition === "right" ? (
+      {togglePosition === "trailing" ? (
         <>
           {label}
           {toggle}

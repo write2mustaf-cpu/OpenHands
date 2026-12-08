@@ -51,7 +51,11 @@ export function ConversationSubConversationGroup({
               "transition-colors hover:bg-surface hover:text-contrast",
             )}
           >
-            {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+            {expanded ? (
+              <ChevronDown size={12} />
+            ) : (
+              <ChevronRight size={12} className="rtl:rotate-180" />
+            )}
             <span>{label}</span>
           </button>
           {expanded ? (

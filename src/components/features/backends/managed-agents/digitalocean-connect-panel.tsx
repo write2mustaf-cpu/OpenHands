@@ -145,7 +145,7 @@ function AgentRow({
           <ChevronRight
             className={cn(
               "size-4 transition-transform duration-150",
-              isExpanded && "rotate-90",
+              isExpanded ? "rotate-90 rtl:-rotate-90" : "rtl:rotate-180",
             )}
             aria-hidden
           />

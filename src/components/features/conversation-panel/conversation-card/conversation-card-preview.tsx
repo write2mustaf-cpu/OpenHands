@@ -170,7 +170,10 @@ export function ConversationCardPreview({
             />
           </span>
         ) : null}
-        <span className="break-words text-sm font-medium leading-5 text-contrast">
+        <span
+          dir="auto"
+          className="break-words text-sm font-medium leading-5 text-contrast"
+        >
           <ConversationTitleText title={title} pending={titlePending} />
         </span>
       </div>

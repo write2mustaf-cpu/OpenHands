@@ -60,7 +60,7 @@ export function McpLogoStackBadge({
           className,
         )}
       >
-        <span className="flex items-center justify-center -space-x-2">
+        <span className="flex items-center justify-center -space-x-2 rtl:space-x-reverse">
           {visibleEntries.map((entry) => (
             <McpLogoBadge
               key={entry.id}

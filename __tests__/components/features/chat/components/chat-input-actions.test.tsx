@@ -705,7 +705,7 @@ describe("ChatInputActions — More input actions overflow menu (#17925)", () =>
     fireEvent.click(screen.getByTestId("overflow-model-button"));
 
     const submenu = screen.getByTestId("overflow-model-submenu");
-    expect(submenu.parentElement).toHaveClass("visible");
+    expect(submenu.parentElement).not.toHaveClass("hidden");
     expect(
       within(submenu).getByTestId("llm-profile-menu-stub"),
     ).toBeInTheDocument();

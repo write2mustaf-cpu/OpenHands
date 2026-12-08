@@ -35,7 +35,9 @@ describe("SettingsSwitch", () => {
         <SettingsSwitch isDisabled isToggled onToggle={onToggle}>
           Disabled Switch
         </SettingsSwitch>
-        <SettingsSwitch togglePosition="right">Enabled Switch</SettingsSwitch>
+        <SettingsSwitch togglePosition="trailing">
+          Enabled Switch
+        </SettingsSwitch>
       </>,
     );
 

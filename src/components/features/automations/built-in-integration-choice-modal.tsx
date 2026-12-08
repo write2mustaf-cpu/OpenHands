@@ -221,7 +221,10 @@ export function BuiltInIntegrationChoiceModal({
                         name,
                       })}
                   {!isConnected && (
-                    <ArrowRight className="size-4 shrink-0" aria-hidden />
+                    <ArrowRight
+                      className="size-4 shrink-0 rtl:rotate-180"
+                      aria-hidden
+                    />
                   )}
                 </BrandButton>
               </div>
@@ -270,7 +273,10 @@ export function BuiltInIntegrationChoiceModal({
                   onClick={onContinuePolling}
                 >
                   {t(I18nKey.AUTOMATION_SETUP_CHOICE$POLLING_ACTION)}
-                  <ArrowRight className="size-4 shrink-0" aria-hidden />
+                  <ArrowRight
+                    className="size-4 shrink-0 rtl:rotate-180"
+                    aria-hidden
+                  />
                 </BrandButton>
               </div>
             </div>

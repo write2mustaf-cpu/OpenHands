@@ -4,10 +4,9 @@ import { useChatInputLlmProfileState } from "#/hooks/use-chat-input-llm-profile-
 import { ComboboxCaretInline } from "#/ui/combobox-caret";
 import SettingsGearIcon from "#/icons/settings-gear.svg?react";
 import CheckIcon from "#/icons/checkmark.svg?react";
-import { useClickOutsideElement } from "#/hooks/use-click-outside-element";
-import { useCloseOnEscape } from "#/hooks/use-close-on-escape";
 import { NavigationLink } from "#/components/shared/navigation-link";
 import { ContextMenu } from "#/ui/context-menu";
+import { ViewportPopover } from "#/ui/viewport-popover";
 import { ContextMenuListItem } from "#/components/features/context-menu/context-menu-list-item";
 import { Divider } from "#/ui/divider";
 import { Typography } from "#/ui/typography";
@@ -186,37 +185,6 @@ export function ChatInputLlmProfilePicker() {
   const isModelUnlisted = useModelCatalogWarning();
   const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const [popoverMaxHeight, setPopoverMaxHeight] = React.useState<number>();
-  const popoverRef = useClickOutsideElement<HTMLUListElement>(
-    () => setIsPopoverOpen(false),
-    triggerRef,
-  );
-  useCloseOnEscape(isPopoverOpen, () => setIsPopoverOpen(false), triggerRef);
-
-  React.useLayoutEffect(() => {
-    if (!isPopoverOpen) return undefined;
-    const measureAvailableSpace = () => {
-      const trigger = triggerRef.current;
-      if (!trigger) return;
-      // Leave room for the menu margin and an 8px viewport gutter.
-      setPopoverMaxHeight(
-        Math.max(
-          0,
-          Math.min(
-            window.innerHeight * 0.6,
-            trigger.getBoundingClientRect().top - 16,
-          ),
-        ),
-      );
-    };
-    measureAvailableSpace();
-    window.addEventListener("resize", measureAvailableSpace);
-    window.addEventListener("scroll", measureAvailableSpace, true);
-    return () => {
-      window.removeEventListener("resize", measureAvailableSpace);
-      window.removeEventListener("scroll", measureAvailableSpace, true);
-    };
-  }, [isPopoverOpen]);
 
   // No LLM profiles yet (or the agent-server lacks the surface): stay out of
   // the way, exactly like the ACP/AgentProfile pickers.
@@ -252,21 +220,25 @@ export function ChatInputLlmProfilePicker() {
         <ComboboxCaretInline isOpen={isPopoverOpen} />
       </button>
 
-      {isPopoverOpen && (
+      <ViewportPopover
+        open={isPopoverOpen}
+        anchorRef={triggerRef}
+        onClose={() => setIsPopoverOpen(false)}
+        side="top"
+        align="start"
+        testId="chat-input-llm-profile-popover"
+      >
         <ContextMenu
-          ref={popoverRef}
-          testId="chat-input-llm-profile-popover"
-          style={{ maxHeight: popoverMaxHeight }}
-          position="top"
-          alignment="left"
+          position="none"
+          alignment="none"
           spacing="none"
-          className="z-60 mb-2 min-w-50 max-w-80 profile-menu-height overflow-y-auto"
+          className="!static !top-auto !bottom-auto !start-auto !end-auto !mt-0 min-w-50 max-w-80 overflow-y-auto"
         >
           <ChatInputLlmProfileMenuContent
             onClose={() => setIsPopoverOpen(false)}
           />
         </ContextMenu>
-      )}
+      </ViewportPopover>
     </div>
   );
 }

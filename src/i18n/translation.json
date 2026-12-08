@@ -30042,7 +30042,7 @@
     "id": "Terjadi kesalahan saat mengambil pengaturan. Silakan muat ulang halaman."
   },
   "COMMAND_MENU$ARIA_LABEL": {
-    "ar": "Command menu",
+    "ar": "قائمة الأوامر",
     "ca": "Command menu",
     "de": "Command menu",
     "en": "Command menu",
@@ -30078,7 +30078,7 @@
     "id": "Cari perintah"
   },
   "COMMAND_MENU$CLOSE_LABEL": {
-    "ar": "Close command menu",
+    "ar": "إغلاق قائمة الأوامر",
     "ca": "Close command menu",
     "de": "Close command menu",
     "en": "Close command menu",
@@ -30096,7 +30096,7 @@
     "id": "Tutup menu perintah"
   },
   "COMMAND_MENU$CLEAR_SEARCH_LABEL": {
-    "ar": "Clear search",
+    "ar": "مسح البحث",
     "ca": "Clear search",
     "de": "Clear search",
     "en": "Clear search",
@@ -30114,7 +30114,7 @@
     "id": "Hapus pencarian"
   },
   "COMMAND_MENU$PLACEHOLDER": {
-    "ar": "Search actions, pages, and settings...",
+    "ar": "ابحث في الإجراءات والصفحات والإعدادات...",
     "ca": "Search actions, pages, and settings...",
     "de": "Search actions, pages, and settings...",
     "en": "Search actions, pages, and settings...",
@@ -30132,7 +30132,7 @@
     "id": "Cari tindakan, halaman, dan pengaturan..."
   },
   "COMMAND_MENU$SEARCH_LABEL": {
-    "ar": "Search commands",
+    "ar": "البحث في الأوامر",
     "ca": "Search commands",
     "de": "Search commands",
     "en": "Search commands",
@@ -30186,7 +30186,7 @@
     "id": "Ctrl+K"
   },
   "COMMAND_MENU$GROUP_NAVIGATION": {
-    "ar": "Navigation",
+    "ar": "التنقل",
     "ca": "Navigation",
     "de": "Navigation",
     "en": "Navigation",
@@ -30204,7 +30204,7 @@
     "id": "Navigasi"
   },
   "COMMAND_MENU$GROUP_SETTINGS": {
-    "ar": "Settings",
+    "ar": "الإعدادات",
     "ca": "Settings",
     "de": "Settings",
     "en": "Settings",
@@ -30222,7 +30222,7 @@
     "id": "Pengaturan"
   },
   "COMMAND_MENU$GROUP_ACTIONS": {
-    "ar": "Actions",
+    "ar": "الإجراءات",
     "ca": "Actions",
     "de": "Actions",
     "en": "Actions",
@@ -30240,7 +30240,7 @@
     "id": "Tindakan"
   },
   "COMMAND_MENU$NO_RESULTS_TITLE": {
-    "ar": "No commands found",
+    "ar": "لم يتم العثور على أوامر",
     "ca": "No commands found",
     "de": "No commands found",
     "en": "No commands found",
@@ -30258,7 +30258,7 @@
     "id": "Tidak ada perintah yang ditemukan"
   },
   "COMMAND_MENU$NO_RESULTS_DESCRIPTION": {
-    "ar": "Try a page, action, or setting name.",
+    "ar": "جرّب اسم صفحة أو إجراء أو إعداد.",
     "ca": "Try a page, action, or setting name.",
     "de": "Try a page, action, or setting name.",
     "en": "Try a page, action, or setting name.",
@@ -30276,7 +30276,7 @@
     "id": "Coba nama halaman, tindakan, atau pengaturan."
   },
   "COMMAND_MENU$FOOTER_HINT": {
-    "ar": "↑↓ select · Enter run · Esc close",
+    "ar": "↑↓ للاختيار · Enter للتشغيل · Esc للإغلاق",
     "ca": "↑↓ select · Enter run · Esc close",
     "de": "↑↓ select · Enter run · Esc close",
     "en": "↑↓ select · Enter run · Esc close",
@@ -30294,7 +30294,7 @@
     "id": "↑↓ pilih · Enter jalankan · Esc tutup"
   },
   "COMMAND_MENU$GO_HINT": {
-    "ar": "Go",
+    "ar": "انتقال",
     "ca": "Go",
     "de": "Go",
     "en": "Go",
@@ -30312,7 +30312,7 @@
     "id": "Buka"
   },
   "COMMAND_MENU$RUN_HINT": {
-    "ar": "Run",
+    "ar": "تشغيل",
     "ca": "Run",
     "de": "Run",
     "en": "Run",
@@ -30330,7 +30330,7 @@
     "id": "Jalankan"
   },
   "COMMAND_MENU$NEW_CHAT_TITLE": {
-    "ar": "New chat",
+    "ar": "محادثة جديدة",
     "ca": "New chat",
     "de": "New chat",
     "en": "New chat",
@@ -30348,7 +30348,7 @@
     "id": "Chat baru"
   },
   "COMMAND_MENU$NEW_CHAT_DESCRIPTION": {
-    "ar": "Start a fresh OpenHands conversation.",
+    "ar": "ابدأ محادثة OpenHands جديدة.",
     "ca": "Start a fresh OpenHands conversation.",
     "de": "Start a fresh OpenHands conversation.",
     "en": "Start a fresh OpenHands conversation.",
@@ -30384,7 +30384,7 @@
     "id": "beranda percakapan tugas prompt peluncuran"
   },
   "COMMAND_MENU$CUSTOMIZE_TITLE": {
-    "ar": "Customize",
+    "ar": "تخصيص",
     "ca": "Customize",
     "de": "Customize",
     "en": "Customize",
@@ -30402,7 +30402,7 @@
     "id": "Sesuaikan"
   },
   "COMMAND_MENU$CUSTOMIZE_DESCRIPTION": {
-    "ar": "Browse skills, plugins, and integrations.",
+    "ar": "تصفّح المهارات والإضافات والتكاملات.",
     "ca": "Browse skills, plugins, and integrations.",
     "de": "Browse skills, plugins, and integrations.",
     "en": "Browse skills, plugins, and integrations.",
@@ -30438,7 +30438,7 @@
     "id": "skill ekstensi plugin sesuaikan marketplace"
   },
   "COMMAND_MENU$MCP_TITLE": {
-    "ar": "MCP servers",
+    "ar": "خوادم MCP",
     "ca": "MCP servers",
     "de": "MCP servers",
     "en": "MCP servers",
@@ -30456,7 +30456,7 @@
     "id": "Server MCP"
   },
   "COMMAND_MENU$MCP_DESCRIPTION": {
-    "ar": "Manage Model Context Protocol integrations.",
+    "ar": "أدر تكاملات Model Context Protocol.",
     "ca": "Manage Model Context Protocol integrations.",
     "de": "Manage Model Context Protocol integrations.",
     "en": "Manage Model Context Protocol integrations.",
@@ -30492,7 +30492,7 @@
     "id": "mcp alat integrasi server konteks protokol"
   },
   "COMMAND_MENU$SETTINGS_TITLE": {
-    "ar": "Settings",
+    "ar": "الإعدادات",
     "ca": "Settings",
     "de": "Settings",
     "en": "Settings",
@@ -30510,7 +30510,7 @@
     "id": "Pengaturan"
   },
   "COMMAND_MENU$SETTINGS_DESCRIPTION": {
-    "ar": "Open the settings overview.",
+    "ar": "افتح نظرة عامة على الإعدادات.",
     "ca": "Open the settings overview.",
     "de": "Open the settings overview.",
     "en": "Open the settings overview.",
@@ -30546,7 +30546,7 @@
     "id": "preferensi konfigurasi opsi"
   },
   "COMMAND_MENU$AGENT_SETTINGS_TITLE": {
-    "ar": "Agent settings",
+    "ar": "إعدادات الوكيل",
     "ca": "Agent settings",
     "de": "Agent settings",
     "en": "Agent settings",
@@ -30564,7 +30564,7 @@
     "id": "Pengaturan agen"
   },
   "COMMAND_MENU$AGENT_SETTINGS_DESCRIPTION": {
-    "ar": "Configure agent type and delegation.",
+    "ar": "اضبط نوع الوكيل والتفويض.",
     "ca": "Configure agent type and delegation.",
     "de": "Configure agent type and delegation.",
     "en": "Configure agent type and delegation.",
@@ -30600,7 +30600,7 @@
     "id": "agen openhands acp sub agen delegasi"
   },
   "COMMAND_MENU$LLM_SETTINGS_TITLE": {
-    "ar": "LLM profiles",
+    "ar": "ملفات تعريف LLM",
     "ca": "LLM profiles",
     "de": "LLM profiles",
     "en": "LLM profiles",
@@ -30618,7 +30618,7 @@
     "id": "Profil LLM"
   },
   "COMMAND_MENU$LLM_SETTINGS_DESCRIPTION": {
-    "ar": "Manage models, providers, and API keys.",
+    "ar": "أدر النماذج والمزودين ومفاتيح API.",
     "ca": "Manage models, providers, and API keys.",
     "de": "Manage models, providers, and API keys.",
     "en": "Manage models, providers, and API keys.",
@@ -30672,7 +30672,7 @@
     "id": "model router meta llm perutean profil"
   },
   "COMMAND_MENU$CONDENSER_SETTINGS_TITLE": {
-    "ar": "Condenser settings",
+    "ar": "إعدادات المكثّف",
     "ca": "Condenser settings",
     "de": "Condenser settings",
     "en": "Condenser settings",
@@ -30690,7 +30690,7 @@
     "id": "Pengaturan condenser"
   },
   "COMMAND_MENU$CONDENSER_SETTINGS_DESCRIPTION": {
-    "ar": "Tune context condensation behavior.",
+    "ar": "اضبط سلوك تكثيف السياق.",
     "ca": "Tune context condensation behavior.",
     "de": "Tune context condensation behavior.",
     "en": "Tune context condensation behavior.",
@@ -30744,7 +30744,7 @@
     "id": "konteks agen memori catatan ingatan"
   },
   "COMMAND_MENU$VERIFICATION_SETTINGS_TITLE": {
-    "ar": "Verification settings",
+    "ar": "إعدادات التحقق",
     "ca": "Verification settings",
     "de": "Verification settings",
     "en": "Verification settings",
@@ -30762,7 +30762,7 @@
     "id": "Pengaturan verifikasi"
   },
   "COMMAND_MENU$VERIFICATION_SETTINGS_DESCRIPTION": {
-    "ar": "Adjust risk and confirmation controls.",
+    "ar": "اضبط المخاطر وعناصر التحكم في التأكيد.",
     "ca": "Adjust risk and confirmation controls.",
     "de": "Adjust risk and confirmation controls.",
     "en": "Adjust risk and confirmation controls.",
@@ -30798,7 +30798,7 @@
     "id": "verifikasi keamanan risiko konfirmasi guardrail"
   },
   "COMMAND_MENU$APP_SETTINGS_TITLE": {
-    "ar": "Application settings",
+    "ar": "إعدادات التطبيق",
     "ca": "Application settings",
     "de": "Application settings",
     "en": "Application settings",
@@ -30816,7 +30816,7 @@
     "id": "Pengaturan aplikasi"
   },
   "COMMAND_MENU$APP_SETTINGS_DESCRIPTION": {
-    "ar": "Change app language, theme, and preferences.",
+    "ar": "غيّر لغة التطبيق والسمة والتفضيلات.",
     "ca": "Change app language, theme, and preferences.",
     "de": "Change app language, theme, and preferences.",
     "en": "Change app language, theme, and preferences.",
@@ -30852,7 +30852,7 @@
     "id": "aplikasi aplikasi bahasa tema analitik preferensi"
   },
   "COMMAND_MENU$SECRETS_SETTINGS_TITLE": {
-    "ar": "Secrets settings",
+    "ar": "إعدادات الأسرار",
     "ca": "Secrets settings",
     "de": "Secrets settings",
     "en": "Secrets settings",
@@ -30870,7 +30870,7 @@
     "id": "Pengaturan rahasia"
   },
   "COMMAND_MENU$SECRETS_SETTINGS_DESCRIPTION": {
-    "ar": "Create and edit saved runtime secrets.",
+    "ar": "أنشئ وحرّر أسرار وقت التشغيل المحفوظة.",
     "ca": "Create and edit saved runtime secrets.",
     "de": "Create and edit saved runtime secrets.",
     "en": "Create and edit saved runtime secrets.",
@@ -30906,7 +30906,7 @@
     "id": "rahasia variabel lingkungan kredensial token"
   },
   "COMMAND_MENU$TOGGLE_SIDEBAR_TITLE": {
-    "ar": "Toggle sidebar",
+    "ar": "إظهار/إخفاء الشريط الجانبي",
     "ca": "Toggle sidebar",
     "de": "Toggle sidebar",
     "en": "Toggle sidebar",
@@ -30924,7 +30924,7 @@
     "id": "Alihkan bilah sisi"
   },
   "COMMAND_MENU$TOGGLE_SIDEBAR_DESCRIPTION": {
-    "ar": "Collapse or expand the navigation rail.",
+    "ar": "اطوِ شريط التنقل أو وسّعه.",
     "ca": "Collapse or expand the navigation rail.",
     "de": "Collapse or expand the navigation rail.",
     "en": "Collapse or expand the navigation rail.",
@@ -44008,6 +44008,222 @@
     "uk": "Не вдалося змінити вашу реакцію. Спробуйте ще раз.",
     "ca": "No s'ha pogut canviar la teva reacció. Torna-ho a provar.",
     "id": "Tidak dapat mengubah reaksi Anda. Silakan coba lagi."
+  },
+  "SETTINGS$EXPERIMENTAL_FEATURE_CONVERSATION_REACTIONS_LABEL": {
+    "ar": "تفاعلات المحادثة",
+    "ca": "Conversation reactions",
+    "de": "Conversation reactions",
+    "en": "Conversation reactions",
+    "es": "Conversation reactions",
+    "fr": "Conversation reactions",
+    "it": "Conversation reactions",
+    "ja": "Conversation reactions",
+    "ko-KR": "Conversation reactions",
+    "no": "Conversation reactions",
+    "pt": "Conversation reactions",
+    "tr": "Conversation reactions",
+    "uk": "Conversation reactions",
+    "zh-CN": "Conversation reactions",
+    "zh-TW": "Conversation reactions",
+    "id": "Conversation reactions"
+  },
+  "SETTINGS$EXPERIMENTAL_FEATURE_CONVERSATION_REACTIONS_DESCRIPTION": {
+    "ar": "يمكن للوكيل إضافة تفاعل تعبيري على رسائلك، مثل 👀 عندما يبدأ في أمر ما قبل أن يجيب، ويمكنك التفاعل مع رسائله. يسري على المحادثات التي تبدأ بعد تشغيله.",
+    "ca": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "de": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "en": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "es": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "fr": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "it": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "ja": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "ko-KR": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "no": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "pt": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "tr": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "uk": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "zh-CN": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "zh-TW": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on.",
+    "id": "The agent can put an emoji reaction on your messages, for example 👀 when it starts on something before it answers, and you can react to its messages. Applies to conversations started after you turn it on."
+  },
+  "SETTINGS$EXPERIMENTAL_FEATURE_ASK_USER_LABEL": {
+    "ar": "بطاقات القرار",
+    "ca": "Decision cards",
+    "de": "Decision cards",
+    "en": "Decision cards",
+    "es": "Decision cards",
+    "fr": "Decision cards",
+    "it": "Decision cards",
+    "ja": "Decision cards",
+    "ko-KR": "Decision cards",
+    "no": "Decision cards",
+    "pt": "Decision cards",
+    "tr": "Decision cards",
+    "uk": "Decision cards",
+    "zh-CN": "Decision cards",
+    "zh-TW": "Decision cards",
+    "id": "Decision cards"
+  },
+  "SETTINGS$EXPERIMENTAL_FEATURE_ASK_USER_DESCRIPTION": {
+    "ar": "عندما يكون القرار لك، يمكن للوكيل أن يطرح عليك سؤالًا واحدًا مع بضعة خيارات وتوصية، تظهر كبطاقة تجيب عليها بنقرة واحدة أو بكلماتك. يسري على المحادثات التي تبدأ بعد تشغيله.",
+    "ca": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "de": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "en": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "es": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "fr": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "it": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "ja": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "ko-KR": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "no": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "pt": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "tr": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "uk": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "zh-CN": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "zh-TW": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on.",
+    "id": "When a choice is yours to make, the agent can ask you one question with a few options and a recommendation, shown as a card you answer in one tap or in your own words. Applies to conversations started after you turn it on."
+  },
+  "SETTINGS$EXPERIMENTAL_FEATURE_CONVERSATION_MENTIONS_LABEL": {
+    "ar": "الإشارة إلى المحادثات",
+    "ca": "Conversation mentions",
+    "de": "Conversation mentions",
+    "en": "Conversation mentions",
+    "es": "Conversation mentions",
+    "fr": "Conversation mentions",
+    "it": "Conversation mentions",
+    "ja": "Conversation mentions",
+    "ko-KR": "Conversation mentions",
+    "no": "Conversation mentions",
+    "pt": "Conversation mentions",
+    "tr": "Conversation mentions",
+    "uk": "Conversation mentions",
+    "zh-CN": "Conversation mentions",
+    "zh-TW": "Conversation mentions",
+    "id": "Conversation mentions"
+  },
+  "SETTINGS$EXPERIMENTAL_FEATURE_CONVERSATION_MENTIONS_DESCRIPTION": {
+    "ar": "يمكن للوكيل العثور على محادثاتك الأخرى بالعنوان، وقراءة المحادثة التي تشير إليها، وربطها في إجاباته. يسري على المحادثات التي تبدأ بعد تشغيله.",
+    "ca": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "de": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "en": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "es": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "fr": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "it": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "ja": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "ko-KR": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "no": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "pt": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "tr": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "uk": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "zh-CN": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "zh-TW": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on.",
+    "id": "The agent can find your other conversations by title, read one you point it at, and link to them in its answers. Applies to conversations started after you turn it on."
+  },
+  "SETTINGS$EXPERIMENTAL_FEATURE_MESSAGE_EDITS_LABEL": {
+    "ar": "تعديلات الرسائل",
+    "ca": "Message edits",
+    "de": "Message edits",
+    "en": "Message edits",
+    "es": "Message edits",
+    "fr": "Message edits",
+    "it": "Message edits",
+    "ja": "Message edits",
+    "ko-KR": "Message edits",
+    "no": "Message edits",
+    "pt": "Message edits",
+    "tr": "Message edits",
+    "uk": "Message edits",
+    "zh-CN": "Message edits",
+    "zh-TW": "Message edits",
+    "id": "Message edits"
+  },
+  "SETTINGS$EXPERIMENTAL_FEATURE_MESSAGE_EDITS_DESCRIPTION": {
+    "ar": "يمكن للوكيل تعديل رسائله السابقة عندما يُجاب عليها أو تصبح خاطئة: يشطب الجزء القديم ويضيف ملاحظة قصيرة، وتظهر الرسالة كمعدّلة. يسري على المحادثات التي تبدأ بعد تشغيله.",
+    "ca": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "de": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "en": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "es": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "fr": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "it": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "ja": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "ko-KR": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "no": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "pt": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "tr": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "uk": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "zh-CN": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "zh-TW": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on.",
+    "id": "The agent can edit its earlier messages when they got answered or became wrong: it strikes the outdated part and adds a short note, and the message shows as edited. Applies to conversations started after you turn it on."
+  },
+  "SETTINGS$EXPERIMENTAL_FEATURE_FACTORIES_LABEL": {
+    "ar": "المصانع",
+    "ca": "Factories",
+    "de": "Factories",
+    "en": "Factories",
+    "es": "Factories",
+    "fr": "Factories",
+    "it": "Factories",
+    "ja": "Factories",
+    "ko-KR": "Factories",
+    "no": "Factories",
+    "pt": "Factories",
+    "tr": "Factories",
+    "uk": "Factories",
+    "zh-CN": "Factories",
+    "zh-TW": "Factories",
+    "id": "Factories"
+  },
+  "SETTINGS$EXPERIMENTAL_FEATURE_FACTORIES_DESCRIPTION": {
+    "ar": "يعرض المصانع في الشريط الجانبي: مجموعات مسماة من الأتمتات تعمل معًا على تنفيذ عملية تطوير برمجيات. يتطلب خدمة أتمتة تدعم المصانع.",
+    "ca": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "de": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "en": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "es": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "fr": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "it": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "ja": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "ko-KR": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "no": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "pt": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "tr": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "uk": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "zh-CN": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "zh-TW": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories.",
+    "id": "Shows Factories in the sidebar: named groups of automations that together run a software development process. Needs an automation service that supports factories."
+  },
+  "SETTINGS$EXPERIMENTAL_FEATURE_PROJECTS_LABEL": {
+    "ar": "المشاريع",
+    "ca": "Projects",
+    "de": "Projects",
+    "en": "Projects",
+    "es": "Projects",
+    "fr": "Projects",
+    "it": "Projects",
+    "ja": "Projects",
+    "ko-KR": "Projects",
+    "no": "Projects",
+    "pt": "Projects",
+    "tr": "Projects",
+    "uk": "Projects",
+    "zh-CN": "Projects",
+    "zh-TW": "Projects",
+    "id": "Projects"
+  },
+  "SETTINGS$EXPERIMENTAL_FEATURE_PROJECTS_DESCRIPTION": {
+    "ar": "جمّع المحادثات في مشاريع: تسلّم محادثة منسقة العمل إلى محادثات أخرى، وتتلقى منها الردود، وتحتفظ بملفات المشروع وذاكرته. عند إيقافه، تصبح واجهة برمجة المشاريع غير متاحة وترفض أدوات المشاريع العمل؛ تبقى المشاريع الحالية محفوظة.",
+    "ca": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "de": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "en": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "es": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "fr": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "it": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "ja": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "ko-KR": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "no": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "pt": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "tr": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "uk": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "zh-CN": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "zh-TW": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept.",
+    "id": "Group conversations into projects: a coordinator conversation hands work to other conversations, hears back from them, and keeps project files and memory. Turned off, the projects API is unavailable and project tools refuse to run; existing projects are kept."
   },
   "SETTINGS$EXPERIMENTAL_LOAD_FAILED": {
     "en": "Could not load experimental features from the agent server.",

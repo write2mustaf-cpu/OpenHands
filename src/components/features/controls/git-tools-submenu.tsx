@@ -22,9 +22,13 @@ const submenuListItemClassName = "!w-auto whitespace-nowrap";
 
 interface GitToolsSubmenuProps {
   onClose: () => void;
+  floating?: boolean;
 }
 
-export function GitToolsSubmenu({ onClose }: GitToolsSubmenuProps) {
+export function GitToolsSubmenu({
+  onClose,
+  floating = false,
+}: GitToolsSubmenuProps) {
   const { t } = useTranslation("openhands");
   const { setMessageToSend } = useConversationStore();
   const { data: conversation } = useActiveConversation();
@@ -52,7 +56,13 @@ export function GitToolsSubmenu({ onClose }: GitToolsSubmenuProps) {
   };
 
   return (
-    <ContextMenu testId="git-tools-submenu" className="w-max">
+    <ContextMenu
+      testId="git-tools-submenu"
+      position={floating ? "none" : undefined}
+      alignment={floating ? "none" : undefined}
+      spacing={floating ? "none" : undefined}
+      className={floating ? "w-full" : "w-max"}
+    >
       <ContextMenuListItem
         testId="git-pull-button"
         onClick={onGitPull}

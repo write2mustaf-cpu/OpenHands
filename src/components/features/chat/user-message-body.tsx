@@ -11,7 +11,9 @@ export const USER_MESSAGE_LINE_HEIGHT_PX = 24;
 
 export const chatBubbleMarkdownComponents = {
   p: ({ children }: React.ComponentProps<"p">) => (
-    <p className="m-0 leading-6">{children}</p>
+    <p dir="auto" className="m-0 leading-6">
+      {children}
+    </p>
   ),
   code: ChatCode,
   a: ChatAnchor,

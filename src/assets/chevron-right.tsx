@@ -2,12 +2,14 @@ interface ChevronRightProps {
   width?: number;
   height?: number;
   active?: boolean;
+  className?: string;
 }
 
 export function ChevronRight({
   width = 20,
   height = 20,
   active,
+  className,
 }: ChevronRightProps) {
   return (
     <svg
@@ -16,6 +18,7 @@ export function ChevronRight({
       viewBox={`0 0 ${width} ${height}`}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      className={className}
     >
       <path
         fillRule="evenodd"

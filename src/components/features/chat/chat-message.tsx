@@ -149,7 +149,7 @@ export function ChatMessage({
   }, [message, canStopPendingMessage, useTruncatedUserBody]);
 
   const messageContent = useTruncatedUserBody ? (
-    <div ref={pendingMessageContentRef} className="min-w-0">
+    <div ref={pendingMessageContentRef} className="min-w-0" dir="auto">
       <UserMessageBody
         message={message}
         isHovering={isHovering}
@@ -161,6 +161,7 @@ export function ChatMessage({
     <div
       ref={pendingMessageContentRef}
       className="min-w-0 text-sm leading-6 whitespace-normal message-word-break"
+      dir="auto"
     >
       <MarkdownRenderer
         includeStandard

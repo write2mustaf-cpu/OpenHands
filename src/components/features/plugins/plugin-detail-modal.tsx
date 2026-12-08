@@ -96,7 +96,7 @@ export function PluginDetailModal({
               isToggled={plugin.enabled}
               onToggle={onToggle}
               isDisabled={actionsDisabled}
-              togglePosition="right"
+              togglePosition="trailing"
             >
               {t(
                 plugin.enabled

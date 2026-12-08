@@ -43,7 +43,7 @@ export function AppSettingsScreen() {
 }
 
 function AppSettingsForm() {
-  const { t } = useTranslation("openhands");
+  const { t, i18n: translationI18n } = useTranslation("openhands");
 
   const { mutate: saveSettings, isPending } = useSaveSettings();
   const { data: settings, isLoading } = useSettings();
@@ -101,6 +101,23 @@ function AppSettingsForm() {
     [llmProfiles?.profiles, freeModels, t],
   );
 
+  // A fresh backend may not have stored a language preference yet. Show the
+  // language the user is already reading instead of an empty combobox.
+  const defaultLanguage = React.useMemo(() => {
+    const storedLanguage = settings?.language;
+    if (
+      storedLanguage &&
+      AvailableLanguages.some(({ value }) => value === storedLanguage)
+    ) {
+      return storedLanguage;
+    }
+    return translationI18n.resolvedLanguage ?? translationI18n.language;
+  }, [
+    settings?.language,
+    translationI18n.resolvedLanguage,
+    translationI18n.language,
+  ]);
+
   // @spec APS-001 — Clear the application draft only after a successful save.
   const formAction = (formData: FormData) => {
     const languageLabel = formData.get("language-input")?.toString();
@@ -156,7 +173,7 @@ function AppSettingsForm() {
     );
     const selectedLanguage = selected?.label;
     const currentLanguage = AvailableLanguages.find(
-      ({ value: langValue }) => langValue === settings?.language,
+      ({ value: langValue }) => langValue === defaultLanguage,
     )?.label;
 
     setLanguageInputHasChanged(selectedLanguage !== currentLanguage);
@@ -221,7 +238,7 @@ function AppSettingsForm() {
         <fieldset disabled={isPending} className="flex min-w-0 flex-col gap-6">
           <LanguageInput
             name="language-input"
-            defaultKey={settings.language}
+            defaultKey={defaultLanguage}
             onChange={checkIfLanguageInputHasChanged}
           />
 

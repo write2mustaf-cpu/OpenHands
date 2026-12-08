@@ -1,5 +1,6 @@
 import React from "react";
 import { FolderOpen, Paperclip, Plus } from "lucide-react";
+import { ViewportPopover } from "#/ui/viewport-popover";
 import { useTranslation } from "react-i18next";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
@@ -97,8 +98,16 @@ export function ChatAddFileButton({
         </span>
       </button>
 
-      {menuOpen && (
+      <ViewportPopover
+        open={menuOpen}
+        anchorRef={triggerRef}
+        onClose={() => setMenuOpen(false)}
+        side="top"
+        align="start"
+        testId="tools-context-menu-popover"
+      >
         <ToolsContextMenu
+          floating
           onClose={() => setMenuOpen(false)}
           showAgentProfileSwitch={showAgentProfileSwitch}
           onShowSkills={handleShowSkills}
@@ -139,7 +148,7 @@ export function ChatAddFileButton({
               : []),
           ]}
         />
-      )}
+      </ViewportPopover>
 
       <SystemMessageModal
         isOpen={systemModalVisible}

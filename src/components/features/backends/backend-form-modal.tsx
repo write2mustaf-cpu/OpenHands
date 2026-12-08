@@ -629,6 +629,7 @@ export function BackendForm({
           type="text"
           label={t(I18nKey.BACKEND$HOST_LABEL)}
           value={host}
+          inputDir="ltr"
           onChange={
             hostReadOnly
               ? undefined
@@ -651,6 +652,7 @@ export function BackendForm({
           type="password"
           label={t(I18nKey.BACKEND$KEY_LABEL)}
           value={apiKey}
+          inputDir="ltr"
           onChange={(value) => {
             setApiKey(value);
             setConnectionError(null);
@@ -893,6 +895,7 @@ function ManualConnectionColumn({
         label={t(I18nKey.BACKEND$HOST_LABEL)}
         hint={t(I18nKey.BACKEND$HOST_HELPER)}
         value={host}
+        inputDir="ltr"
         onChange={(value) => {
           setHost(value);
           setConnectionError(null);
@@ -924,6 +927,7 @@ function ManualConnectionColumn({
         type="password"
         label={t(I18nKey.BACKEND$KEY_LABEL)}
         value={apiKey}
+        inputDir="ltr"
         onChange={(value) => {
           setApiKey(value);
           setConnectionError(null);
@@ -1409,7 +1413,10 @@ function AddBackendChooser({
               {t(I18nKey.DO_AGENTS$TAB_DESCRIPTION)}
             </span>
           </span>
-          <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
+          <ChevronRight
+            className="size-4 shrink-0 text-muted rtl:rotate-180"
+            aria-hidden
+          />
         </button>
         <p className="text-xs text-muted">
           {t(I18nKey.BACKEND$PROVIDERS_COMING_SOON)}
@@ -1648,7 +1655,9 @@ function AddBackendAddModeBody({
           inert={providerOpen ? true : undefined}
           className={cn(
             "w-full transition-transform duration-300 ease-out motion-reduce:transition-none",
-            providerOpen ? "-translate-x-full" : "translate-x-0",
+            providerOpen
+              ? "-translate-x-full rtl:translate-x-full"
+              : "translate-x-0",
             providerOpen && "pointer-events-none absolute inset-0",
           )}
         >
@@ -1693,7 +1702,9 @@ function AddBackendAddModeBody({
           inert={!providerOpen ? true : undefined}
           className={cn(
             "w-full transition-transform duration-300 ease-out motion-reduce:transition-none",
-            providerOpen ? "translate-x-0" : "translate-x-full",
+            providerOpen
+              ? "translate-x-0"
+              : "translate-x-full rtl:-translate-x-full",
             !providerOpen && "pointer-events-none absolute inset-0",
           )}
         >

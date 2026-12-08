@@ -21,6 +21,7 @@ export function ConversationCardTitle({
   if (titleMode === "edit") {
     return (
       <input
+        dir="auto"
         /* eslint-disable jsx-a11y/no-autofocus */
         autoFocus
         data-testid="conversation-card-title"
@@ -50,6 +51,7 @@ export function ConversationCardTitle({
 
   return (
     <p
+      dir="auto"
       data-testid="conversation-card-title"
       className={cn(
         "text-xs leading-6 font-semibold bg-transparent truncate overflow-hidden",

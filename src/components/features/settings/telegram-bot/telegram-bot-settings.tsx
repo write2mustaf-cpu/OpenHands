@@ -243,11 +243,8 @@ function Stat({
         {icon}
         <span>{label}</span>
       </div>
-      <p
-        className="mt-1 truncate text-lg font-semibold text-contrast"
-        dir="auto"
-      >
-        {value}
+      <p className="mt-1 truncate text-lg font-semibold text-contrast">
+        <bdi>{value}</bdi>
       </p>
     </div>
   );

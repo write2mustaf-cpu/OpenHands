@@ -15,9 +15,13 @@ const submenuListItemClassName = "!w-auto whitespace-nowrap";
 
 interface MacrosSubmenuProps {
   onClose: () => void;
+  floating?: boolean;
 }
 
-export function MacrosSubmenu({ onClose }: MacrosSubmenuProps) {
+export function MacrosSubmenu({
+  onClose,
+  floating = false,
+}: MacrosSubmenuProps) {
   const { t } = useTranslation("openhands");
   const { setMessageToSend } = useConversationStore();
 
@@ -39,7 +43,13 @@ export function MacrosSubmenu({ onClose }: MacrosSubmenuProps) {
   };
 
   return (
-    <ContextMenu testId="macros-submenu" className="overflow-visible">
+    <ContextMenu
+      testId="macros-submenu"
+      position={floating ? "none" : undefined}
+      alignment={floating ? "none" : undefined}
+      spacing={floating ? "none" : undefined}
+      className={floating ? "w-full" : "overflow-visible"}
+    >
       <ContextMenuListItem
         testId="increase-test-coverage-button"
         onClick={onIncreaseTestCoverage}

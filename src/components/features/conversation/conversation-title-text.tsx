@@ -12,6 +12,6 @@ export function ConversationTitleText({
       {title}
     </TextShimmer>
   ) : (
-    <span>{title}</span>
+    <span dir="auto">{title}</span>
   );
 }

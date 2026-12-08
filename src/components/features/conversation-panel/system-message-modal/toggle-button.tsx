@@ -31,7 +31,11 @@ export function ToggleButton({
         </Typography.Text>
       </div>
       <Typography.Text className="text-text-tertiary">
-        {isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+        {isExpanded ? (
+          <ChevronDown size={18} />
+        ) : (
+          <ChevronRight size={18} className="rtl:rotate-180" />
+        )}
       </Typography.Text>
     </button>
   );

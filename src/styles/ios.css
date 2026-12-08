@@ -25,6 +25,7 @@
     var(--oh-surface)
   );
   --ios-separator: var(--oh-separator);
+  --ios-switch-off: #e5e5ea;
   --ios-blur: saturate(180%) blur(20px);
   --ios-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ios-radius-card: 16px;
@@ -36,6 +37,18 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+}
+
+button,
+[role="button"],
+a {
+  touch-action: manipulation;
 }
 
 body,
@@ -85,6 +98,15 @@ body:lang(ar),
 
 * {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* iOS zooms the page when a focused control renders below 16px. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea:not([readonly]),
+  select:not([disabled]) {
+    font-size: 16px;
+  }
 }
 
 ::selection {
@@ -198,6 +220,7 @@ header[aria-label] {
 [data-testid="agent-message"]
   :where(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) {
   unicode-bidi: plaintext;
+  text-align: start;
 }
 
 [data-testid="user-message"] code,
@@ -209,6 +232,7 @@ header[aria-label] {
 
 [data-testid="agent-message"] {
   --oh-scroll-fade-from: var(--ios-fill);
+  width: fit-content;
   background: var(--ios-fill);
   color: var(--ios-label);
   margin-inline-end: auto;
@@ -249,7 +273,7 @@ header[aria-label] {
   line-height: 1.4;
 }
 
-[data-testid="home-header-subtitle"] {
+[data-testid="home-hero-subtitle"] {
   font-size: 15px;
   line-height: 1.4;
 }
@@ -305,44 +329,150 @@ button:not(:disabled):active,
   transform: scale(0.97);
 }
 
-/* iOS switches: green track, white thumb. The shared visual keeps its
-   geometry; only the paint changes. */
-[role="switch"] > span[aria-hidden="true"] {
+/* iOS switches: green track, white thumb. ToggleSwitchVisual exposes
+   data-ios-switch/data-enabled so button- and label-based switches share the
+   same paint. */
+[data-color-scheme="dark"],
+[data-theme="dark"] {
+  --ios-switch-off: #39393d;
+}
+
+[data-ios-switch] {
   border-radius: 999px;
   border-color: transparent !important;
-  background: var(--ios-fill-strong);
+  background: var(--ios-switch-off);
   transition: background-color 220ms var(--ios-spring);
 }
 
-[role="switch"][aria-checked="true"] > span[aria-hidden="true"] {
+[data-ios-switch][data-enabled="true"] {
   background: #34c759;
 }
 
-[data-color-scheme="dark"]
-  [role="switch"][aria-checked="true"]
-  > span[aria-hidden="true"] {
+[data-color-scheme="dark"] [data-ios-switch][data-enabled="true"],
+[data-theme="dark"] [data-ios-switch][data-enabled="true"] {
   background: #30d158;
 }
 
-[role="switch"] > span[aria-hidden="true"] > span {
+[data-ios-switch] > span {
   background: #ffffff;
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.15),
     0 1px 1px rgba(0, 0, 0, 0.16);
 }
 
-/* Inset grouped cards used across Projects, Apps, Support and Settings. */
-[data-testid="projects-list"] > li > a,
+label:has(> input[type="checkbox"]:focus-visible):not(
+    [class*="has-focus-visible"]
+  )
+  [data-ios-switch],
+[role="switch"]:focus-visible [data-ios-switch],
+[role="menuitemcheckbox"]:focus-visible [data-ios-switch] {
+  outline: 2px solid color-mix(in srgb, var(--ios-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* Native checkboxes used for multi-select lists and consent rows. Custom
+   switch inputs are sr-only/hidden and keep their track styling above. */
+input[type="checkbox"]:where(:not(.sr-only)):where(:not([hidden])) {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 7px;
+  border: 1.5px solid var(--ios-separator);
+  background: var(--ios-fill);
+  cursor: pointer;
+  vertical-align: middle;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+input[type="checkbox"]:where(:not(.sr-only)):where(:not([hidden])):checked {
+  border-color: var(--ios-accent);
+  background-color: var(--ios-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1 5.5 4.5 9 11 1.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 10px;
+}
+
+input[type="checkbox"]:where(:not(.sr-only)):where(
+    :not([hidden])
+  ):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ios-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+input[type="checkbox"]:where(:not(.sr-only)):where(:not([hidden])):disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+input[type="radio"]:where(:not(.sr-only)):where(:not([hidden])) {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--ios-separator);
+  background: var(--ios-fill);
+  cursor: pointer;
+  vertical-align: middle;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+input[type="radio"]:where(:not(.sr-only)):where(:not([hidden])):checked {
+  border-color: var(--ios-accent);
+  background-color: var(--ios-accent);
+  background-image: radial-gradient(circle, #ffffff 0 4.5px, transparent 5px);
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+input[type="radio"]:where(:not(.sr-only)):where(:not([hidden])):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ios-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+input[type="radio"]:where(:not(.sr-only)):where(:not([hidden])):disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Markdown task lists keep their small native checkbox inside prose. The
+   :checked/:disabled variants tie the global rule's specificity so the
+   native reset also wins for completed items. */
+[data-testid="markdown-renderer"] input[type="checkbox"],
+[data-testid="markdown-renderer"] input[type="checkbox"]:checked,
+[data-testid="markdown-renderer"] input[type="checkbox"]:disabled {
+  appearance: auto;
+  -webkit-appearance: auto;
+  display: inline-block;
+  width: auto;
+  height: auto;
+  flex: initial;
+  border: initial;
+  border-radius: initial;
+  background: initial;
+  cursor: default;
+  vertical-align: baseline;
+  opacity: 1;
+  transition: none;
+}
+
+/* Inset grouped cards used across Apps, Support and Settings. */
 [data-testid="support-settings-screen"] section,
 [data-testid="canvas-extensions-screen"] section {
   border-radius: var(--ios-radius-card);
   border: 0.5px solid var(--ios-separator);
   background: var(--ios-card);
   box-shadow: none;
-}
-
-[data-testid="projects-list"] > li > a:active {
-  background: var(--ios-fill);
 }
 
 /* Apps grid: squircle icon tiles, Files-style tree rows. */
@@ -418,7 +548,9 @@ button:not(:disabled):active,
 /* On phones the overflow menu becomes an iOS action sheet: a dimmed backdrop
    and a rounded panel anchored to the bottom safe area. */
 @media (max-width: 767px) {
-  body:has([data-testid="conversation-name-context-menu"])::after {
+  body[data-agent-server-ui]:has(
+      [data-testid="conversation-name-context-menu"]
+    )::after {
     content: "";
     position: fixed;
     inset: 0;
@@ -429,16 +561,24 @@ button:not(:disabled):active,
     animation: ios-backdrop-in 180ms ease both;
   }
 
-  [data-testid="conversation-name-context-menu"] {
+  /* The menu is portaled into a positioned wrapper; move the wrapper to the
+     bottom sheet position because the menu itself carries a `!static`
+     utility from the portal layout. */
+  div:has(> [data-testid="conversation-name-context-menu"]) {
     position: fixed !important;
     inset-inline: 8px !important;
     bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
     top: auto !important;
     left: 8px !important;
     right: 8px !important;
+  }
+
+  [data-testid="conversation-name-context-menu"] {
     width: auto !important;
     max-height: 72vh;
+    max-height: 72dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 6px 8px 10px;
     border-radius: var(--ios-radius-sheet);
     animation: ios-sheet-in 280ms var(--ios-spring) both;
@@ -559,6 +699,7 @@ div[role="status"].go2072408551,
 /* ── Mobile tab bar ────────────────────────────────────────────────────── */
 
 [data-testid="mobile-tab-bar"] {
+  position: relative;
   align-items: stretch;
   justify-content: space-around;
   gap: 2px;
@@ -568,6 +709,22 @@ div[role="status"].go2072408551,
   -webkit-backdrop-filter: var(--ios-blur);
   backdrop-filter: var(--ios-blur);
   border-top: 0.5px solid var(--ios-separator);
+}
+
+/* Paint the home-indicator strip with the tab bar material so the bar reads
+   edge to edge while its labels stay above the inset. The tab bar's
+   backdrop-filter makes it the containing block for this child, so extend
+   below the bar into the shell's bottom inset. */
+[data-testid="mobile-tab-bar"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+  height: env(safe-area-inset-bottom, 0px);
+  background: color-mix(in srgb, var(--ios-card) 80%, transparent);
+  -webkit-backdrop-filter: var(--ios-blur);
+  backdrop-filter: var(--ios-blur);
+  pointer-events: none;
 }
 
 [data-testid="mobile-tab-bar"] a {
@@ -668,13 +825,13 @@ div[role="status"].go2072408551,
 }
 
 @media (max-width: 767px) {
-  [data-testid="home-header-title"] h1 {
-    font-size: 34px;
-    line-height: 1.15;
+  [data-testid="home-hero-title"] {
+    font-size: 32px;
+    line-height: 1.12;
     letter-spacing: -0.4px;
   }
 
-  [data-testid="home-header-subtitle"] {
+  [data-testid="home-hero-subtitle"] {
     font-size: 17px;
     line-height: 1.35;
   }
@@ -812,17 +969,14 @@ div[role="status"].go2072408551,
 }
 
 @media (max-width: 767px) {
-  /* 28vh of top padding pushes the composer under the tab bar on a phone. */
+  /* Keep the composer and its actions above the tab bar without a scroll. */
   [data-testid="home-chat-launcher"] {
-    padding-top: 24px;
-    padding-bottom: 24px;
+    padding-top: 12px;
+    padding-bottom: 16px;
   }
-}
 
-@media (max-width: 767px) {
-  /* The mobile top bar already carries the page title. */
-  [data-testid="projects-page"] h1 {
-    display: none;
+  [data-testid="home-chat-launcher"] > div {
+    gap: 14px;
   }
 }
 
@@ -860,10 +1014,151 @@ div[role="status"].go2072408551,
   outline-offset: 2px;
 }
 
+/* iOS segmented control: the selected segment is a raised white capsule on a
+   gray track, not a darker pill inside a white track. */
+[data-agent-server-ui] [data-ios-segmented] {
+  background: var(--oh-segment);
+}
+
+[data-agent-server-ui] [data-ios-segmented] button[aria-checked="true"],
+[data-agent-server-ui]
+  [data-ios-segmented]
+  button[aria-checked="true"]
+  > span.absolute {
+  background: var(--oh-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+[data-agent-server-ui][data-color-scheme="dark"]
+  [data-ios-segmented]
+  button[aria-checked="true"],
+[data-agent-server-ui][data-color-scheme="dark"]
+  [data-ios-segmented]
+  button[aria-checked="true"]
+  > span.absolute {
+  background: #636366;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* iOS text fields are 44pt rows with a hairline separator, not a heavy
+   desktop control border. Scope to settings forms so chat and filters keep
+   their denser desktop controls. */
+[data-agent-server-ui] [data-testid$="-settings-screen"] input.h-9,
+[data-agent-server-ui]
+  [data-testid$="-settings-screen"]
+  .combo-box__input-group {
+  height: 44px;
+  min-height: 44px;
+  border-width: var(--oh-field-border-width);
+  border-style: solid;
+  border-color: var(--oh-border-subtle);
+  border-radius: var(--oh-field-radius);
+  background-color: var(--oh-surface);
+}
+
+[data-agent-server-ui] [data-testid$="-settings-screen"] input.h-9:focus,
+[data-agent-server-ui]
+  [data-testid$="-settings-screen"]
+  .combo-box__input-group:focus-within {
+  border-color: var(--oh-focus);
+}
+
+[data-agent-server-ui] [data-testid$="-settings-screen"] button[type="submit"] {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
 @media (max-width: 767px) {
   /* Settings already has the mobile top bar; keep the grouped list near it. */
   [data-testid="settings-screen"] main {
     padding-top: 12px;
+  }
+
+  /* A three-column table leaves the secret name unreadable on a phone.
+     Render each row as a two-line list item with its actions at the end. */
+  [data-agent-server-ui] [data-testid="secrets-settings-screen"] table,
+  [data-agent-server-ui] [data-testid="secrets-settings-screen"] tbody {
+    display: block;
+    width: 100%;
+  }
+
+  [data-agent-server-ui] [data-testid="secrets-settings-screen"] thead {
+    display: none;
+  }
+
+  [data-agent-server-ui]
+    [data-testid="secrets-settings-screen"]
+    tr[data-testid="secret-item"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name actions"
+      "description actions";
+    column-gap: 12px;
+    row-gap: 2px;
+    min-height: 56px;
+    padding: 10px 12px;
+    border-top: 0.5px solid var(--ios-separator);
+    background: var(--ios-card);
+  }
+
+  [data-agent-server-ui]
+    [data-testid="secrets-settings-screen"]
+    tr[data-testid="secret-item"]:first-child {
+    border-top: 0;
+  }
+
+  [data-agent-server-ui]
+    [data-testid="secrets-settings-screen"]
+    tr[data-testid="secret-item"]
+    td {
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  [data-agent-server-ui]
+    [data-testid="secrets-settings-screen"]
+    tr[data-testid="secret-item"]
+    td:nth-child(1) {
+    grid-area: name;
+    overflow: hidden;
+    color: var(--ios-label);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-agent-server-ui]
+    [data-testid="secrets-settings-screen"]
+    tr[data-testid="secret-item"]
+    td:nth-child(2) {
+    grid-area: description;
+    overflow: hidden;
+    color: var(--ios-secondary-label);
+    font-size: 13px;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-agent-server-ui]
+    [data-testid="secrets-settings-screen"]
+    tr[data-testid="secret-item"]
+    td:nth-child(3) {
+    grid-area: actions;
+    align-self: center;
+  }
+
+  [data-agent-server-ui]
+    [data-testid="secrets-settings-screen"]
+    tr[data-testid="secret-item"]
+    td:nth-child(3)
+    > div {
+    gap: 4px;
+    justify-content: flex-end;
   }
 }
 
@@ -888,5 +1183,29 @@ div[role="status"].go2072408551,
 
   [data-testid="onboarding-modal"] header p {
     text-align: center;
+  }
+}
+
+/* Portaled composer menus: on phones the fly-out submenus would be clipped by
+   the viewport (and by the keyboard), so the active submenu becomes an inline
+   section inside the scrollable panel instead of a floating column. */
+@media (max-width: 767px) {
+  [data-viewport-popover] [data-tools-submenu][data-active="true"],
+  [data-viewport-popover] [data-overflow-submenu][data-active="true"] {
+    position: static !important;
+    inset: auto !important;
+    width: 100%;
+    margin-top: 4px;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  [data-viewport-popover] [data-tools-submenu][data-active="true"] > ul,
+  [data-viewport-popover] [data-overflow-submenu][data-active="true"] > ul {
+    position: static !important;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
   }
 }

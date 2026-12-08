@@ -8,9 +8,9 @@ import { useSwitchAcpEffort } from "#/hooks/mutation/use-switch-acp-effort";
 import { ComboboxCaretInline } from "#/ui/combobox-caret";
 import SettingsGearIcon from "#/icons/settings-gear.svg?react";
 import CheckIcon from "#/icons/checkmark.svg?react";
-import { useClickOutsideElement } from "#/hooks/use-click-outside-element";
 import { NavigationLink } from "#/components/shared/navigation-link";
 import { ContextMenu } from "#/ui/context-menu";
+import { ViewportPopover } from "#/ui/viewport-popover";
 import { ContextMenuListItem } from "#/components/features/context-menu/context-menu-list-item";
 import { Divider } from "#/ui/divider";
 import { Typography } from "#/ui/typography";
@@ -209,10 +209,6 @@ export function ChatInputModel() {
   const model = useChatInputModelState();
   const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const popoverRef = useClickOutsideElement<HTMLUListElement>(
-    () => setIsPopoverOpen(false),
-    triggerRef,
-  );
 
   if (!model.displayModel) {
     return null;
@@ -243,21 +239,26 @@ export function ChatInputModel() {
         <ComboboxCaretInline isOpen={isPopoverOpen} />
       </button>
 
-      {isPopoverOpen && (
+      <ViewportPopover
+        open={isPopoverOpen}
+        anchorRef={triggerRef}
+        onClose={() => setIsPopoverOpen(false)}
+        side="top"
+        align="start"
+        testId="chat-input-llm-model-popover"
+      >
         <ContextMenu
-          ref={popoverRef}
-          testId="chat-input-llm-model-popover"
-          position="top"
-          alignment="left"
+          position="none"
+          alignment="none"
           spacing="none"
-          className="z-60 mb-2 min-w-50 max-w-80 max-h-[60vh] overflow-y-auto"
+          className="!static !top-auto !bottom-auto !start-auto !end-auto !mt-0 min-w-50 max-w-80 overflow-y-auto"
         >
           <ChatInputModelMenuContent
             model={model}
             onClose={() => setIsPopoverOpen(false)}
           />
         </ContextMenu>
-      )}
+      </ViewportPopover>
     </div>
   );
 }

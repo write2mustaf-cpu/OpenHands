@@ -90,6 +90,21 @@ describe("AppSettingsScreen", () => {
     vi.unstubAllEnvs();
   });
 
+  it("shows the current UI language when no language is stored", async () => {
+    // Arrange: a fresh backend has no language preference.
+    vi.spyOn(SettingsService, "getSettings").mockResolvedValue(
+      buildSettings({ language: null as unknown as string }),
+    );
+
+    // Act
+    renderAppSettingsScreen();
+    const language = await screen.findByTestId("language-input");
+
+    // Assert
+    expect(language).toHaveValue("English");
+    expect(screen.getByTestId("submit-button")).toBeDisabled();
+  });
+
   it("keeps edits after a failed save and lets the user retry successfully", async () => {
     // Arrange: a real save mutation remains pending until the service rejects.
     const user = userEvent.setup();

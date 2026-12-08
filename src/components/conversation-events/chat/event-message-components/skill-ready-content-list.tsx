@@ -39,7 +39,11 @@ function SkillReadyItemRow({ item }: { item: SkillReadyItem }) {
         className="w-full py-1.5 px-2 text-start flex items-center gap-2 hover:bg-tertiary transition-colors cursor-pointer"
       >
         <Typography.Text className="text-text-tertiary">
-          {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+          {isExpanded ? (
+            <ChevronDown size={14} />
+          ) : (
+            <ChevronRight size={14} className="rtl:rotate-180" />
+          )}
         </Typography.Text>
         <Typography.Text className="font-normal text-foreground text-sm">
           {item.name}

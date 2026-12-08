@@ -10,6 +10,8 @@ import { cn } from "#/utils/utils";
 import { ContextMenu } from "#/ui/context-menu";
 import { ContextMenuListItem } from "../context-menu/context-menu-list-item";
 import { Divider } from "#/ui/divider";
+import { hapticFeedback } from "#/utils/haptics";
+import { ToggleSwitchVisual } from "#/ui/toggle-switch";
 import { I18nKey } from "#/i18n/declaration";
 
 import EditIcon from "#/icons/u-edit.svg?react";
@@ -62,29 +64,17 @@ function PublicShareToggle({
   return (
     <label className="relative inline-flex shrink-0 cursor-pointer items-center">
       <input
-        hidden
+        className="sr-only"
         type="checkbox"
         data-testid="share-publicly-button"
         checked={isPublic}
         aria-label={ariaLabel}
-        onChange={(event) => onToggle(event.target.checked)}
+        onChange={(event) => {
+          hapticFeedback("light");
+          onToggle(event.target.checked);
+        }}
       />
-      <span
-        aria-hidden
-        className={cn(
-          "inline-flex h-3.5 w-7 items-center rounded-full px-0.5 py-px transition-colors duration-200 ease-in-out",
-          isPublic ? "bg-contrast" : "bg-base-secondary",
-        )}
-      >
-        <span
-          className={cn(
-            "block h-2 w-2 shrink-0 rounded-full transition-transform duration-200 ease-in-out",
-            isPublic
-              ? "translate-x-[calc(1rem-1px)] bg-base-secondary"
-              : "translate-x-px bg-tertiary-light",
-          )}
-        />
-      </span>
+      <ToggleSwitchVisual enabled={isPublic} size="sm" />
     </label>
   );
 }
