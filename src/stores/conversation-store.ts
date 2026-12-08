@@ -12,8 +12,7 @@ export type ConversationTab =
   | "terminal"
   | "planner"
   | "tasklist"
-  | "usage"
-  | "project";
+  | "usage";
 
 export type ConversationMode = "code" | "plan";
 

@@ -239,6 +239,16 @@ export const resetAutomationMockData = () => {
 };
 
 export const AUTOMATION_HANDLERS = [
+  // GET /api/automation/sdk-version — Sidecar SDK version
+  http.get("*/api/automation/sdk-version", async () =>
+    HttpResponse.json({ sdk_version: "1.0.0-mock" }),
+  ),
+
+  // POST /api/automation/v1/telemetry/consent — Consent sync
+  http.post("*/api/automation/v1/telemetry/consent", async () =>
+    HttpResponse.json({ ok: true }),
+  ),
+
   // GET /api/automation/health — Health check
   http.get("*/api/automation/health", async () => {
     await delay(100);

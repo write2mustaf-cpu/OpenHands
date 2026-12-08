@@ -9,6 +9,9 @@
 
 const ARABIC_DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 const ARABIC_TATWEEL = /\u0640/g;
+const INVISIBLE_CONTROLS =
+  /[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+const ARABIC_PUNCTUATION = /[\u060C\u061B\u061F]/g;
 const ARABIC_LETTER_FOLDING: ReadonlyArray<readonly [RegExp, string]> = [
   // Alef variants carry the same base letter for matching.
   [/[\u0622\u0623\u0625\u0671]/g, "\u0627"],
@@ -18,6 +21,10 @@ const ARABIC_LETTER_FOLDING: ReadonlyArray<readonly [RegExp, string]> = [
   [/\u0624/g, "\u0648"],
   // Teh marbuta and heh with yeh read as heh.
   [/[\u0629\u06C0]/g, "\u0647"],
+  // Persian/Urdu keyboard variants of kaf, yeh, and heh.
+  [/\u06A9/g, "\u0643"],
+  [/\u06CC/g, "\u064A"],
+  [/\u06C1/g, "\u0647"],
 ];
 
 const ARABIC_INDIC_DIGITS = /[\u0660-\u0669]/g;
@@ -35,9 +42,11 @@ export function normalizeSearchText(value: string): string {
   if (!value) return "";
 
   let folded = value
-    .normalize("NFC")
+    .normalize("NFKC")
     .replace(ARABIC_DIACRITICS, "")
-    .replace(ARABIC_TATWEEL, "");
+    .replace(ARABIC_TATWEEL, "")
+    .replace(INVISIBLE_CONTROLS, "")
+    .replace(ARABIC_PUNCTUATION, " ");
 
   for (const [pattern, replacement] of ARABIC_LETTER_FOLDING) {
     folded = folded.replace(pattern, replacement);

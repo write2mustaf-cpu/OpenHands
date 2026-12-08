@@ -1,4 +1,5 @@
 import { delay, http, HttpResponse } from "msw";
+import { MOCK_WORKSPACE_PATHS } from "./workspace-fixtures";
 
 export const FILE_VARIANTS_1 = ["file1.txt", "file2.txt", "file3.txt"];
 export const FILE_VARIANTS_2 = [
@@ -39,13 +40,31 @@ const shouldReturnProjectMock =
   typeof import.meta.env.MODE === "string" && import.meta.env.MODE !== "test";
 
 export const FILE_SERVICE_HANDLERS = [
-  http.all("*/api/bash/execute_bash_command", async () =>
-    HttpResponse.json({
-      command: "",
+  http.all("*/api/bash/execute_bash_command", async ({ request }) => {
+    let command = "";
+    try {
+      command = ((await request.json()) as { command?: string }).command ?? "";
+    } catch {
+      // Keep the empty command; the response below is still a valid mock.
+    }
+
+    const isFileList =
+      command.includes("find .") && command.includes("-type f");
+    const isDirectoryList =
+      command.includes("find .") && command.includes("-type d") && !isFileList;
+    const stdout = isFileList
+      ? MOCK_WORKSPACE_PATHS.map((path) => `./${path}`).join("\n")
+      : isDirectoryList
+        ? "./\n./src"
+        : "";
+
+    return HttpResponse.json({
+      command,
       exit_code: 0,
-      output: "",
-    }),
-  ),
+      stdout,
+      stderr: "",
+    });
+  }),
 
   http.get("*/api/file/home", async () =>
     HttpResponse.json(MOCK_FILE_BROWSER_HOME),

@@ -49,6 +49,7 @@ import { ViewportPopover } from "#/ui/viewport-popover";
 
 interface ChatInputActionsProps {
   disabled: boolean;
+  isSubmitting?: boolean;
   canSubmit?: boolean;
   hasStartedConversation?: boolean;
   onAddFileClick?: () => void;
@@ -62,6 +63,7 @@ interface ChatInputActionsProps {
 
 export function ChatInputActions({
   disabled,
+  isSubmitting = false,
   canSubmit = true,
   hasStartedConversation,
   onAddFileClick = () => {},
@@ -485,7 +487,8 @@ export function ChatInputActions({
           <ChatSendButton
             buttonClassName={buttonClassName}
             handleSubmit={handleSubmit}
-            disabled={disabled || !canSubmit}
+            disabled={disabled || !canSubmit || isSubmitting}
+            isPending={isSubmitting}
           />
         ) : null}
       </div>
@@ -589,7 +592,8 @@ export function ChatInputActions({
           <ChatSendButton
             buttonClassName={buttonClassName}
             handleSubmit={handleSubmit}
-            disabled={disabled || !canSubmit}
+            disabled={disabled || !canSubmit || isSubmitting}
+            isPending={isSubmitting}
           />
         )}
       </div>

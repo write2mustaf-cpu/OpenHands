@@ -16,7 +16,6 @@ import { HooksModal } from "../conversation-panel/hooks-modal";
 import { ConfirmDeleteModal } from "../conversation-panel/confirm-delete-modal";
 import { ConfirmStopModal } from "../conversation-panel/confirm-stop-modal";
 import { TranscriptExportModal } from "./transcript-export-modal";
-import { ProjectBadge } from "./project-badge";
 
 export function ConversationName() {
   const { t } = useTranslation("openhands");
@@ -199,7 +198,6 @@ export function ConversationName() {
         className="flex items-center gap-2 h-5.5 text-base font-normal text-start ps-0 lg:ps-1 min-w-0"
         data-testid="conversation-name"
       >
-        <ProjectBadge tags={conversation.tags} />
         {titleMode === "edit" ? (
           <input
             ref={inputRef}

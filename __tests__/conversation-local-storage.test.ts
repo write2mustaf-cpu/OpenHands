@@ -630,9 +630,9 @@ describe("conversation localStorage utilities", () => {
     // through unnoticed (it would flip every existing user from rich to
     // plain after deploy).
 
-    it("defaults to 'rich' when nothing is stored", () => {
+    it("defaults to 'code' when nothing is stored", () => {
       const state = getConversationState("files-view-conv-1");
-      expect(state.filesTabContentViewMode).toBe("rich");
+      expect(state.filesTabContentViewMode).toBe("code");
     });
 
     it("round-trips 'plain' through localStorage", () => {
@@ -678,7 +678,7 @@ describe("conversation localStorage utilities", () => {
       ).toBe("rich");
     });
 
-    it("falls back to the 'rich' default when localStorage holds a junk value", () => {
+    it("falls back to the 'code' default when localStorage holds a junk value", () => {
       // A corrupted entry (older build with a renamed mode, a hand-edited
       // value in devtools, …) must not leak through to the ViewMode-typed
       // consumer — the sanitizer drops the bad value so the merged result
@@ -691,14 +691,14 @@ describe("conversation localStorage utilities", () => {
       );
 
       const state = getConversationState(conversationId);
-      expect(state.filesTabContentViewMode).toBe("rich");
+      expect(state.filesTabContentViewMode).toBe("code");
     });
   });
 
   describe("files tab open-state / tree persistence", () => {
-    it("defaults to an expanded tree and no open files", () => {
+    it("leaves tree visibility to the viewport default and starts with no open files", () => {
       const state = getConversationState("files-open-defaults");
-      expect(state.filesTabTreeVisible).toBe(true);
+      expect(state.filesTabTreeVisible).toBeUndefined();
       expect(state.filesTabOpenPaths).toEqual([]);
       expect(state.filesTabSelectedPath).toBeNull();
     });
@@ -730,7 +730,7 @@ describe("conversation localStorage utilities", () => {
       );
 
       const state = getConversationState(conversationId);
-      expect(state.filesTabTreeVisible).toBe(true);
+      expect(state.filesTabTreeVisible).toBeUndefined();
       expect(state.filesTabOpenPaths).toEqual(["ok.ts"]);
       expect(state.filesTabSelectedPath).toBeNull();
     });

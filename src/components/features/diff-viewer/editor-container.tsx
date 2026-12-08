@@ -14,6 +14,7 @@ export function EditorContainer({
 }: EditorContainerProps) {
   return (
     <div
+      dir="ltr"
       data-testid="editor-container"
       className={cn(
         "w-full border-b border-border overflow-hidden h-(--editor-height)",

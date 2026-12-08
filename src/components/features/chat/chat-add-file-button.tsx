@@ -1,5 +1,5 @@
 import React from "react";
-import { FolderOpen, Paperclip, Plus } from "lucide-react";
+import { Paperclip, Plus } from "lucide-react";
 import { ViewportPopover } from "#/ui/viewport-popover";
 import { useTranslation } from "react-i18next";
 import { I18nKey } from "#/i18n/declaration";
@@ -14,8 +14,6 @@ import { SystemMessageModal } from "#/components/features/conversation-panel/sys
 import { SkillsModal } from "#/components/features/conversation-panel/skills-modal";
 import { PluginsModal } from "#/components/features/conversation-panel/plugins-modal";
 import { HooksModal } from "#/components/features/conversation-panel/hooks-modal";
-import { ProjectFilePicker } from "#/components/features/projects/project-file-picker";
-import { useConversationProjectId } from "#/hooks/query/use-conversation-project";
 
 export interface ChatAddFileButtonProps {
   handleFileIconClick: () => void;
@@ -38,9 +36,6 @@ export function ChatAddFileButton({
   const { conversationId } = useOptionalConversationId();
   const { data: conversation } = useActiveConversation();
   const [menuOpen, setMenuOpen] = React.useState(false);
-  const [pickingProjectFile, setPickingProjectFile] = React.useState(false);
-  // Only a conversation in a project offers that project's files.
-  const projectId = useConversationProjectId();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   useCloseOnEscape(menuOpen, () => setMenuOpen(false), triggerRef);
 
@@ -130,22 +125,6 @@ export function ChatAddFileButton({
               label: t(I18nKey.CHAT_INTERFACE$ADD_FILES_AND_IMAGES),
               onClick: handleFileIconClick,
             },
-            ...(projectId
-              ? [
-                  {
-                    testId: "add-project-file-button",
-                    icon: (
-                      <FolderOpen
-                        className="h-4 w-4 shrink-0"
-                        strokeWidth={2}
-                        aria-hidden
-                      />
-                    ),
-                    label: t(I18nKey.PROJECTS$ATTACH_FILE),
-                    onClick: () => setPickingProjectFile(true),
-                  },
-                ]
-              : []),
           ]}
         />
       </ViewportPopover>
@@ -161,12 +140,6 @@ export function ChatAddFileButton({
       {pluginsModalVisible && (
         <PluginsModal onClose={() => setPluginsModalVisible(false)} />
       )}
-      {pickingProjectFile && projectId ? (
-        <ProjectFilePicker
-          projectId={projectId}
-          onClose={() => setPickingProjectFile(false)}
-        />
-      ) : null}
       {hooksModalVisible && (
         <HooksModal onClose={() => setHooksModalVisible(false)} />
       )}

@@ -1,4 +1,5 @@
 import { Capacitor } from "@capacitor/core";
+import { isWelcomeSubscriptionGateActive } from "#/stores/welcome-subscription-gate-store";
 
 /**
  * Android hardware back should walk the WebView history and only exit from the
@@ -14,6 +15,9 @@ export async function initializeNativePlatform(): Promise<void> {
 
   const { App } = await import("@capacitor/app");
   await App.addListener("backButton", ({ canGoBack }) => {
+    // The first-run subscription gate is mandatory: swallow back so it cannot
+    // dismiss the dialog or exit the app.
+    if (isWelcomeSubscriptionGateActive()) return;
     if (canGoBack) {
       window.history.back();
       return;

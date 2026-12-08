@@ -12,6 +12,7 @@ import { downloadBlob } from "#/utils/utils";
 import { displayErrorToast } from "#/utils/custom-toast-handlers";
 import { useFilesTabStore } from "#/stores/files-tab-store";
 import { useWorkspaceMutationCounter } from "#/stores/use-workspace-mutation-counter";
+import { useWorkspaceEditorStore } from "#/stores/workspace-editor-store";
 import { NavigationProvider } from "#/context/navigation-context";
 import { FILES_TAB_TREE_WIDTH_STORAGE_KEY } from "#/components/features/files-tab/files-tab-tree.constants";
 import {
@@ -31,6 +32,7 @@ vi.mock("#/hooks/query/use-workspace-files", () => ({
 vi.mock("#/hooks/query/use-workspace-file-content", () => ({
   useWorkspaceFileContent: (path: string | null) =>
     useWorkspaceFileContentMock(path),
+  useWorkspaceFileContentFetcher: () => vi.fn(),
 }));
 
 vi.mock("#/hooks/query/use-active-conversation", () => ({
@@ -100,6 +102,12 @@ describe("FilesTab", () => {
       openPaths: [],
     });
     useWorkspaceMutationCounter.setState({ count: 0 });
+    useWorkspaceEditorStore.setState({
+      buffers: {},
+      selections: {},
+      pendingEdits: {},
+      splitPath: null,
+    });
     localStorage.clear();
 
     useWorkspaceFilesMock.mockReset();
@@ -164,6 +172,110 @@ describe("FilesTab", () => {
     ).toBeInTheDocument();
   });
 
+  it("starts with the file tree hidden on phone-width viewports", () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 390,
+    });
+
+    try {
+      renderTab("mobile-tree-default");
+      expect(screen.queryByTestId("files-tab-tree")).not.toBeInTheDocument();
+    } finally {
+      Object.defineProperty(window, "innerWidth", {
+        configurable: true,
+        value: originalWidth,
+      });
+    }
+  });
+
+  it("hides the file tree after opening a file on phone-width viewports", async () => {
+    const user = userEvent.setup();
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 390,
+    });
+
+    try {
+      renderTab("mobile-tree-select");
+      await user.click(screen.getByTestId("file-quick-row-tree-toggle"));
+      expect(screen.getByTestId("files-tab-tree")).toBeInTheDocument();
+
+      await user.click(screen.getByTestId("file-tree-file-README.md"));
+
+      expect(screen.queryByTestId("files-tab-tree")).not.toBeInTheDocument();
+    } finally {
+      Object.defineProperty(window, "innerWidth", {
+        configurable: true,
+        value: originalWidth,
+      });
+    }
+  });
+
+  it("shows named workspace areas and opens a file from one", async () => {
+    const user = userEvent.setup();
+    renderTab();
+
+    expect(screen.getByTestId("workspace-area-src")).toHaveTextContent("src");
+    expect(screen.getByTestId("workspace-area-root")).toHaveTextContent(
+      "FILES$ROOT_FILES",
+    );
+
+    await user.click(screen.getByTestId("workspace-area-file-src/main.ts"));
+
+    expect(useFilesTabStore.getState().selectedPath).toBe("src/main.ts");
+  });
+
+  it("expands an area card to reveal files beyond the preview", async () => {
+    const user = userEvent.setup();
+    useWorkspaceFilesMock.mockReturnValue({
+      data: [
+        "src/a.ts",
+        "src/b.ts",
+        "src/c.ts",
+        "src/d.ts",
+        "src/e.ts",
+        "src/f.ts",
+      ],
+      isLoading: false,
+    });
+    renderTab("area-expand");
+
+    expect(
+      screen.queryByTestId("workspace-area-file-src/f.ts"),
+    ).not.toBeInTheDocument();
+
+    const toggle = screen.getByTestId("workspace-area-toggle-src");
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByTestId("workspace-area-file-src/f.ts"),
+    ).toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.queryByTestId("workspace-area-file-src/f.ts"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("reveals an area in the file tree from its card", async () => {
+    const user = userEvent.setup();
+    renderTab("area-reveal");
+
+    await user.click(screen.getByTestId("workspace-area-reveal-src"));
+
+    expect(screen.getByTestId("file-tree-dir-src")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    expect(
+      screen.getByTestId("file-tree-file-src/main.ts"),
+    ).toBeInTheDocument();
+  });
+
   it("shows the active conversation workspace path", () => {
     useActiveConversationMock.mockReturnValue({
       data: {
@@ -196,6 +308,28 @@ describe("FilesTab", () => {
       screen.queryByTestId("file-quick-row-item-src/main.ts"),
     ).not.toBeInTheDocument();
     expect(useFilesTabStore.getState().selectedPath).toBeNull();
+    expect(useFilesTabStore.getState().openPaths).toEqual([]);
+  });
+
+  it("clears the split view when a dirty file is closed from the tab strip", async () => {
+    const user = userEvent.setup();
+    openFile("src/main.ts");
+    useWorkspaceEditorStore.setState({
+      splitPath: "src/main.ts",
+      buffers: {
+        "src/main.ts": {
+          value: "unsaved edit",
+          savedValue: "saved text",
+          remoteValue: "saved text",
+        },
+      },
+    });
+    renderTab();
+
+    await user.click(screen.getByTestId("file-quick-row-close-src/main.ts"));
+    await user.click(screen.getByText("WORKSPACE$DISCARD"));
+
+    expect(useWorkspaceEditorStore.getState().splitPath).toBeNull();
     expect(useFilesTabStore.getState().openPaths).toEqual([]);
   });
 
@@ -250,6 +384,19 @@ describe("FilesTab", () => {
     expect(tab).toHaveTextContent("main.ts");
     expect(tab).toHaveAttribute("title", "src/main.ts");
     expect(tab).toHaveAttribute("role", "tab");
+  });
+
+  it("marks a tab dirty when its buffer has unsaved edits", () => {
+    const store = useWorkspaceEditorStore.getState();
+    openFile("src/main.ts");
+    store.initializeBuffer("src/main.ts", "original");
+    store.updateBufferValue("src/main.ts", "changed");
+
+    renderTab();
+
+    const tab = screen.getByTestId("file-quick-row-item-src/main.ts");
+    expect(tab).toHaveAttribute("data-dirty", "true");
+    expect(tab).toHaveAccessibleName("main.ts — WORKSPACE$UNSAVED");
   });
 
   it("retains resized pixel widths through clamps, collapse and remount", async () => {
@@ -354,6 +501,9 @@ describe("FilesTab", () => {
 
     openFile("README.md");
     renderTab();
+    await userEvent
+      .setup()
+      .click(screen.getByTestId("files-tab-content-mode-toggle-option-rich"));
 
     await waitFor(() => {
       expect(
@@ -423,6 +573,9 @@ describe("FilesTab", () => {
 
     openFile("index.html");
     renderTab();
+    await userEvent
+      .setup()
+      .click(screen.getByTestId("files-tab-content-mode-toggle-option-rich"));
 
     const iframe = await screen.findByTestId("file-content-viewer-iframe");
     expect(iframe).toHaveAttribute("src", `${staticUrl}?v=0`);
@@ -451,6 +604,9 @@ describe("FilesTab", () => {
 
     openFile("index.html");
     renderTab();
+    await user.click(
+      screen.getByTestId("files-tab-content-mode-toggle-option-rich"),
+    );
     const iframe = await screen.findByTestId("file-content-viewer-iframe");
     const srcBefore = iframe.getAttribute("src");
 

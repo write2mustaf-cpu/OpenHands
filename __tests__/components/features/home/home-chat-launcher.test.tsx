@@ -472,7 +472,7 @@ describe("HomeChatLauncher", () => {
       [
         screen.getByTestId("home-header-subtitle"),
         "color",
-        "--oh-text-tertiary",
+        "--oh-text-secondary",
       ],
       [activeOption, "color", "--oh-contrast"],
       [screen.getByRole("radio", { checked: false }), "color", "--oh-muted"],

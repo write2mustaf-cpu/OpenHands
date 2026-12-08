@@ -2,6 +2,7 @@ import { http, delay, HttpResponse } from "msw";
 import { WebClientConfig } from "#/api/option-service/option.types";
 import type { SaveProfileRequest } from "#/api/profiles-service/profiles-service.api";
 import { DEFAULT_SETTINGS } from "#/services/settings";
+import { matchesSearchText } from "#/utils/search-normalization";
 import { Settings, SettingsValue } from "#/types/settings";
 import {
   OPENAI_SUBSCRIPTION_DEVICE_POLL_PATH,
@@ -743,6 +744,28 @@ const MOCK_AGENT_SERVER_VERSION = "1.63.1";
 // when VITE_BACKEND_BASE_URL is configured.
 
 export const SETTINGS_HANDLERS = [
+  // Meta-profile routing is optional; an empty list keeps the settings surface
+  // quiet in mock mode instead of surfacing a gateway error toast.
+  http.get("*/api/meta-profiles", async () =>
+    HttpResponse.json({ meta_profiles: [], active_meta_profile: null }),
+  ),
+
+  // Experimental switches are a local agent-server feature. Mock mode starts
+  // with none enabled rather than failing every settings visit.
+  http.get("*/api/settings/experimental", async () => HttpResponse.json([])),
+  http.patch(
+    "*/api/settings/experimental/:key",
+    async ({ params, request }) => {
+      const body = (await request.json()) as { enabled?: boolean };
+      return HttpResponse.json({
+        key: params.key?.toString() ?? "",
+        label: params.key?.toString() ?? "",
+        description: "",
+        enabled: body.enabled === true,
+      });
+    },
+  ),
+
   http.get("*/server_info", async () =>
     HttpResponse.json({
       uptime: 0,
@@ -832,7 +855,7 @@ export const SETTINGS_HANDLERS = [
   // V1 providers search
   http.get("*/api/v1/config/providers/search", async ({ request }) => {
     const url = new URL(request.url);
-    const query = url.searchParams.get("query")?.toLowerCase();
+    const query = url.searchParams.get("query");
     const verifiedEq = url.searchParams.get("verified__eq");
 
     // Build unique provider list from models
@@ -850,7 +873,7 @@ export const SETTINGS_HANDLERS = [
     }
 
     if (query) {
-      providers = providers.filter((p) => p.name.toLowerCase().includes(query));
+      providers = providers.filter((p) => matchesSearchText(p.name, query));
     }
     if (verifiedEq !== null && verifiedEq !== undefined) {
       const wantVerified = verifiedEq === "true";
@@ -863,7 +886,7 @@ export const SETTINGS_HANDLERS = [
   // V1 models search
   http.get("*/api/v1/config/models/search", async ({ request }) => {
     const url = new URL(request.url);
-    const query = url.searchParams.get("query")?.toLowerCase();
+    const query = url.searchParams.get("query");
     const verifiedEq = url.searchParams.get("verified__eq");
     const providerEq = url.searchParams.get("provider__eq");
 
@@ -883,7 +906,7 @@ export const SETTINGS_HANDLERS = [
       models = models.filter((m) => m.provider === providerEq);
     }
     if (query) {
-      models = models.filter((m) => m.name.toLowerCase().includes(query));
+      models = models.filter((m) => matchesSearchText(m.name, query));
     }
     if (verifiedEq !== null && verifiedEq !== undefined) {
       const wantVerified = verifiedEq === "true";

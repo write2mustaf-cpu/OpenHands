@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  MAX_CONFIRMED_EVENT_IDS,
   PENDING_MESSAGE_TIMEOUT_MS,
   useOptimisticUserMessageStore,
 } from "#/stores/optimistic-user-message-store";
@@ -663,5 +664,27 @@ describe("optimistic-user-message-store", () => {
       randomSpy.mockRestore();
       vi.resetModules();
     }
+  });
+});
+
+describe("confirmed echo retention", () => {
+  it("keeps only a bounded recent window of confirmation ids", () => {
+    const store = useOptimisticUserMessageStore.getState();
+
+    for (let index = 0; index <= MAX_CONFIRMED_EVENT_IDS; index += 1) {
+      const text = `message-${index}`;
+      store.enqueuePendingMessage({ conversationId: CONVO, text });
+      store.consumeMatchingPendingMessage(CONVO, text, {
+        id: `event-${index}`,
+        timestamp: new Date(Date.now() + index).toISOString(),
+      });
+    }
+
+    const { confirmedEventIds } = useOptimisticUserMessageStore.getState();
+    expect(confirmedEventIds).toHaveLength(MAX_CONFIRMED_EVENT_IDS);
+    expect(confirmedEventIds.has(`${CONVO}:event-0`)).toBe(false);
+    expect(
+      confirmedEventIds.has(`${CONVO}:event-${MAX_CONFIRMED_EVENT_IDS}`),
+    ).toBe(true);
   });
 });

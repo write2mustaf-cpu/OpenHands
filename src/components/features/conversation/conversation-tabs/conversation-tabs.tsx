@@ -7,13 +7,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { LayoutGroup } from "framer-motion";
-import {
-  FolderKanban,
-  Gauge,
-  Globe,
-  ListTodo,
-  SquareChevronRight,
-} from "lucide-react";
+import { Gauge, Globe, ListTodo, SquareChevronRight } from "lucide-react";
 import { LuFileDiff } from "react-icons/lu";
 import DocumentIcon from "#/icons/document.svg?react";
 import DoubleCheckIcon from "#/icons/double-check.svg?react";
@@ -30,7 +24,6 @@ import { ConversationTabsContextMenu } from "./conversation-tabs-context-menu";
 import { useConversationId } from "#/hooks/use-conversation-id";
 import { useSelectConversationTab } from "#/hooks/use-select-conversation-tab";
 import { useTaskList } from "#/hooks/use-task-list";
-import { useConversationProjectId } from "#/hooks/query/use-conversation-project";
 import { useActiveBackend } from "#/contexts/active-backend-context";
 import { useHandleBuildPlanClick } from "#/hooks/use-handle-build-plan-click";
 import { useAgentState, usePlanningAgentState } from "#/hooks/use-agent-state";
@@ -55,7 +48,6 @@ export function ConversationTabs({
     useConversationLocalStorageState(conversationId);
 
   const { hasTaskList } = useTaskList();
-  const projectId = useConversationProjectId();
   const { backend } = useActiveBackend();
 
   const { handleBuildPlanClick, isBuildAvailable } = useHandleBuildPlanClick();
@@ -98,7 +90,7 @@ export function ConversationTabs({
 
   // `files` is intentionally the leftmost of the conversation's own tabs —
   // it's the primary entry point for inspecting agent output (workspace
-  // files + git diff). Only a project conversation's Project tab precedes it.
+  // files + git diff).
   const tabs = [
     {
       tabValue: "files",
@@ -156,20 +148,6 @@ export function ConversationTabs({
       label: t(CONVERSATION_TAB_LABEL_KEYS.usage),
     },
   ];
-
-  if (projectId) {
-    // In a project conversation the project leads: it is what the user
-    // glances at between messages, and it must not fall into the overflow.
-    tabs.unshift({
-      tabValue: "project",
-      isActive: isTabActive("project"),
-      icon: FolderKanban,
-      onClick: () => selectTab("project"),
-      tooltipContent: t(CONVERSATION_TAB_LABEL_KEYS.project),
-      tooltipAriaLabel: t(CONVERSATION_TAB_LABEL_KEYS.project),
-      label: t(CONVERSATION_TAB_LABEL_KEYS.project),
-    });
-  }
 
   if (hasTaskList) {
     // Insert after the file-related tabs.

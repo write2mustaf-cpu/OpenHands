@@ -122,6 +122,17 @@ describe("ConfigService", () => {
     expect(withoutProvider.items).toEqual([]);
   });
 
+  it("matches local model names typed with Arabic-Indic digits", async () => {
+    const page = await ConfigService.searchModels(
+      { provider__eq: "anthropic", query: "٤-٥-٢٠٢٥١١٠١" },
+      { anthropic: ["claude-opus-4-5-20251101"] },
+    );
+
+    expect(page.items.map((model) => model.name)).toEqual([
+      "claude-opus-4-5-20251101",
+    ]);
+  });
+
   it("normalizes provider models and honors verified metadata precedence", async () => {
     server.use(
       http.get("/api/llm/models", () =>

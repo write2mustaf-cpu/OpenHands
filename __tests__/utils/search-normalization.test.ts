@@ -17,6 +17,28 @@ describe("normalizeSearchText", () => {
     expect(normalizeSearchText("مؤسسة")).toBe(normalizeSearchText("موسسه"));
   });
 
+  it("normalizes Arabic presentation forms and ligatures", () => {
+    expect(normalizeSearchText("ﻣﺤﻤﺪ")).toBe(normalizeSearchText("محمد"));
+    expect(normalizeSearchText("ﷲ")).toBe(normalizeSearchText("الله"));
+  });
+
+  it("folds Persian and Urdu keyboard variants", () => {
+    expect(normalizeSearchText("کتاب")).toBe(normalizeSearchText("كتاب"));
+    expect(normalizeSearchText("دنیا")).toBe(normalizeSearchText("دنيا"));
+  });
+
+  it("ignores zero-width joiners and bidi controls", () => {
+    expect(normalizeSearchText("می\u200Cخواهم")).toBe(
+      normalizeSearchText("میخواهم"),
+    );
+    expect(normalizeSearchText("\u202Bمحمد\u202C")).toBe("محمد");
+  });
+
+  it("treats Arabic punctuation as a term separator", () => {
+    expect(normalizeSearchText("تقرير، جديد؟")).toBe("تقرير جديد");
+    expect(matchesSearchText("تقرير جديد", "تقرير، جديد؟")).toBe(true);
+  });
+
   it("converts Arabic-Indic digits to ASCII", () => {
     expect(normalizeSearchText("الإصدار ١٢٣")).toBe("الاصدار 123");
     expect(normalizeSearchText("۱۲۳")).toBe("123");
@@ -40,6 +62,8 @@ describe("matchesSearchText", () => {
   it("matches across orthographic variants in the haystack", () => {
     expect(matchesSearchText("إنشاء التقارير", "انشاء")).toBe(true);
     expect(matchesSearchText("الاصدار 123", "الإصدار ١٢٣")).toBe(true);
+    expect(matchesSearchText("ﻣﺤﻤﺪ", "محمد")).toBe(true);
+    expect(matchesSearchText("کتاب", "كتاب")).toBe(true);
   });
 
   it("requires every query term to match somewhere", () => {

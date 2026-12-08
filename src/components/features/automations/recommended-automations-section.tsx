@@ -38,6 +38,7 @@ import {
 } from "#/utils/automation-catalog";
 import { getAutomationsByPopularity } from "#/utils/recommended-automation-rail";
 import { cn } from "#/utils/utils";
+import { matchesSearchText } from "#/utils/search-normalization";
 import {
   extensionModuleCardInteractiveClassName,
   extensionModuleCardGridClassName,
@@ -153,8 +154,7 @@ function automationMatchesQuery(
   integrations: AutomationIntegration[],
   rawQuery: string,
 ) {
-  const query = rawQuery.trim().toLowerCase();
-  if (!query) return true;
+  if (!rawQuery.trim()) return true;
   const haystack = [
     automation.name,
     automation.category,
@@ -163,10 +163,8 @@ function automationMatchesQuery(
     ...integrations.flatMap(({ entry, id }) =>
       entry ? [entry.name, id, ...(entry.keywords ?? [])] : [id],
     ),
-  ]
-    .join(" ")
-    .toLowerCase();
-  return haystack.includes(query);
+  ];
+  return matchesSearchText(haystack, rawQuery);
 }
 
 function buildRecommendedAutomationPills(

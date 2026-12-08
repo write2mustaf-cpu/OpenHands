@@ -3,6 +3,10 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import CloseIcon from "#/icons/u-close.svg?react";
 import { I18nKey } from "#/i18n/declaration";
+import {
+  isBufferDirty,
+  useWorkspaceEditorStore,
+} from "#/stores/workspace-editor-store";
 import { cn } from "#/utils/utils";
 
 interface FileQuickRowProps {
@@ -33,6 +37,11 @@ export function FileQuickRow({
   actions,
 }: FileQuickRowProps) {
   const { t } = useTranslation("openhands");
+  const dirtyFlags = useWorkspaceEditorStore((state) =>
+    openPaths
+      .map((path) => (isBufferDirty(state.buffers[path]) ? "1" : "0"))
+      .join(""),
+  );
 
   return (
     <div
@@ -72,6 +81,7 @@ export function FileQuickRow({
           {openPaths.map((path, index) => {
             const isSelected = selectedPath === path;
             const fileName = path.split("/").pop() || path;
+            const isDirty = dirtyFlags[index] === "1";
             return (
               <div
                 key={path}
@@ -93,8 +103,20 @@ export function FileQuickRow({
                   onClick={() => onSelectFile(path)}
                   title={path}
                   data-testid={`file-quick-row-item-${path}`}
-                  className="flex min-w-0 max-w-40 items-center ps-2.5 pe-1 text-xs cursor-pointer text-inherit"
+                  data-dirty={isDirty ? "true" : "false"}
+                  aria-label={
+                    isDirty
+                      ? `${fileName} — ${t(I18nKey.WORKSPACE$UNSAVED)}`
+                      : fileName
+                  }
+                  className="flex min-w-0 max-w-40 items-center gap-1.5 ps-2.5 pe-1 text-xs cursor-pointer text-inherit"
                 >
+                  {isDirty ? (
+                    <span
+                      aria-hidden
+                      className="size-1.5 shrink-0 rounded-full bg-accent"
+                    />
+                  ) : null}
                   <span className="truncate">{fileName}</span>
                 </button>
                 <button

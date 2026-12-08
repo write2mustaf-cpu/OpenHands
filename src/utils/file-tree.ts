@@ -5,6 +5,12 @@ export interface FileTreeNode {
   children: FileTreeNode[];
 }
 
+/** Number of file leaves below a node (a file counts as one). */
+export function countFiles(node: FileTreeNode): number {
+  if (!node.isDirectory) return 1;
+  return node.children.reduce((total, child) => total + countFiles(child), 0);
+}
+
 function sortTreeInPlace(node: FileTreeNode): void {
   node.children.sort((a, b) => {
     if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1;

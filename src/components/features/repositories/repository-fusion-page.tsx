@@ -20,6 +20,7 @@ import {
 import { Typography } from "#/ui/typography";
 import { BrandButton } from "#/components/features/settings/brand-button";
 import { cn } from "#/utils/utils";
+import { matchesSearchText } from "#/utils/search-normalization";
 import { statusToneBannerClassName } from "#/utils/status-tone-classes";
 import { useActiveConversation } from "#/hooks/query/use-active-conversation";
 import { useActiveBackend } from "#/contexts/active-backend-context";
@@ -547,7 +548,6 @@ export default function RepositoryFusionPage() {
 
   const visibleFeatures = useMemo(() => {
     if (!analysis) return [];
-    const query = search.trim().toLowerCase();
     return analysis.features.filter((feature) => {
       if (
         conflictsOnly &&
@@ -556,14 +556,15 @@ export default function RepositoryFusionPage() {
       ) {
         return false;
       }
-      if (!query) return true;
-      return (
-        feature.name.toLowerCase().includes(query) ||
-        feature.path.toLowerCase().includes(query) ||
-        feature.files.some((file) => file.toLowerCase().includes(query)) ||
-        feature.symbols.some((symbol) =>
-          symbol.name.toLowerCase().includes(query),
-        )
+      if (!search.trim()) return true;
+      return matchesSearchText(
+        [
+          feature.name,
+          feature.path,
+          ...feature.files,
+          ...feature.symbols.map((symbol) => symbol.name),
+        ],
+        search,
       );
     });
   }, [analysis, conflictsOnly, search]);

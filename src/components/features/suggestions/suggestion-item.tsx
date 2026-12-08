@@ -44,13 +44,13 @@ export function SuggestionItem({ suggestion, onClick }: SuggestionItemProps) {
   return (
     <button
       type="button"
-      className="list-none border border-border-input rounded-composer hover:bg-surface-raised dark:hover:border-interactive-hover transition-colors flex-1 flex items-center justify-center cursor-pointer gap-2.5 h-13.75 px-4"
+      className="flex min-h-20 w-full cursor-pointer items-center justify-start gap-3 rounded-2xl border border-border bg-surface/60 p-4 text-start transition-colors hover:border-accent hover:bg-surface"
       onClick={() => onClick(suggestion.value)}
     >
       {itemIcon}
       <span
         data-testid="suggestion"
-        className="text-sm-plus font-normal leading-5 text-contrast text-center cursor-pointer"
+        className="text-sm font-normal leading-5 text-text-secondary"
       >
         {t(suggestion.label)}
       </span>

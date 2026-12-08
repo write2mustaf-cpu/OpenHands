@@ -1,15 +1,9 @@
-import {
-  FolderKanban,
-  LayoutGrid,
-  MessageCircle,
-  Settings,
-} from "lucide-react";
+import { LayoutGrid, MessageCircle, Settings } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { I18nKey } from "#/i18n/declaration";
 import { NavigationLink } from "#/components/shared/navigation-link";
 import { CUSTOMIZE_PATH } from "#/hooks/use-pinned-home-route";
 import { useModalOpenCount } from "#/hooks/use-modal-open-count";
-import { PROJECTS_PATH } from "#/utils/project-paths";
 import { hapticFeedback } from "#/utils/haptics";
 
 const TAB_ICON_SIZE = 22;
@@ -20,12 +14,6 @@ const TABS = [
     labelKey: I18nKey.SIDEBAR$NEW_CHAT,
     Icon: MessageCircle,
     testId: "mobile-tab-chats",
-  },
-  {
-    to: PROJECTS_PATH,
-    labelKey: I18nKey.PROJECTS$TITLE,
-    Icon: FolderKanban,
-    testId: "mobile-tab-projects",
   },
   {
     to: CUSTOMIZE_PATH,

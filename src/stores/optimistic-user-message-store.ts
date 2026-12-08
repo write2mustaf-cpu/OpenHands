@@ -22,6 +22,13 @@ export type PendingUserMessageStatus = "sending" | "error";
  */
 export const PENDING_MESSAGE_TIMEOUT_MS = 150_000;
 
+/**
+ * Echo confirmations only need to survive long enough to suppress a replayed
+ * socket frame. Keeping every confirmation for a long session grows the set
+ * forever, so retain a bounded recent window.
+ */
+export const MAX_CONFIRMED_EVENT_IDS = 500;
+
 export interface PendingUserMessage {
   id: string;
   /**
@@ -257,14 +264,16 @@ export const useOptimisticUserMessageStore = create<OptimisticUserMessageStore>(
         if (target === -1) target = state.pendingMessages.findIndex(matches);
         if (target === -1) return state;
         consumed = state.pendingMessages[target];
+        const confirmedEventIds = new Set(state.confirmedEventIds);
+        confirmedEventIds.add(confirmationId);
         return {
           pendingMessages: state.pendingMessages.filter(
             (_, index) => index !== target,
           ),
-          confirmedEventIds: new Set([
-            ...state.confirmedEventIds,
-            confirmationId,
-          ]),
+          confirmedEventIds:
+            confirmedEventIds.size > MAX_CONFIRMED_EVENT_IDS
+              ? new Set([...confirmedEventIds].slice(-MAX_CONFIRMED_EVENT_IDS))
+              : confirmedEventIds,
         };
       });
       return consumed;

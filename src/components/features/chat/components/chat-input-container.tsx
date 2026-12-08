@@ -18,6 +18,7 @@ interface ChatInputContainerProps {
   canSubmit: boolean;
   hasStartedConversation?: boolean;
   isNewConversationPending?: boolean;
+  isSubmitting?: boolean;
   showButton: boolean;
   buttonClassName: string;
   chatInputRef: React.RefObject<HTMLDivElement | null>;
@@ -49,6 +50,7 @@ export function ChatInputContainer({
   canSubmit,
   hasStartedConversation,
   isNewConversationPending = false,
+  isSubmitting = false,
   showButton,
   buttonClassName,
   chatInputRef,
@@ -80,8 +82,8 @@ export function ChatInputContainer({
     <div
       ref={chatContainerRef}
       className={cn(
-        "bg-surface box-border content-stretch flex flex-col items-start justify-center p-4 relative rounded-composer w-full",
-        conversationMode === "plan" && "border border-[#597FF4]",
+        "relative box-border flex w-full flex-col items-start justify-center rounded-3xl border border-border/70 bg-surface p-3.5 shadow-md transition-all focus-within:border-accent/40 focus-within:shadow-lg focus-within:ring-4 focus-within:ring-accent/10 sm:p-4",
+        conversationMode === "plan" && "border-[#597FF4]",
       )}
       onDragOver={(e) => onDragOver(e, disabled)}
       onDragLeave={(e) => onDragLeave(e, disabled)}
@@ -124,6 +126,7 @@ export function ChatInputContainer({
 
       <ChatInputActions
         disabled={disabled}
+        isSubmitting={isSubmitting}
         canSubmit={canSubmit}
         hasStartedConversation={hasStartedConversation}
         onAddFileClick={() => handleFileIconClick(disabled)}

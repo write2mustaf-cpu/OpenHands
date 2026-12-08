@@ -17,6 +17,7 @@ import {
   CANVAS_DEMO_FILE_PATH,
   CANVAS_DEMO_MARKDOWN,
 } from "#/fixtures/canvas-demo-conversation";
+import { MOCK_WORKSPACE_FILES } from "./workspace-fixtures";
 
 /** Map from conversation id → events returned by GET /events/search */
 const CONVERSATION_EVENTS: Record<string, unknown[]> = {
@@ -425,6 +426,20 @@ export const CONVERSATION_HANDLERS = [
           headers: { "Content-Type": "text/markdown; charset=utf-8" },
         });
       }
+      const workspacePrefix = `/api/conversations/${conversationId}/workspace/`;
+      const workspaceIndex = url.pathname.indexOf(workspacePrefix);
+      if (workspaceIndex >= 0) {
+        const relativePath = decodeURIComponent(
+          url.pathname.slice(workspaceIndex + workspacePrefix.length),
+        );
+        const content = MOCK_WORKSPACE_FILES[relativePath];
+        if (content !== undefined) {
+          return HttpResponse.text(content, {
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          });
+        }
+      }
+
       // Leave every other workspace-file GET on its previous bypass behavior
       // so this fixture handler does not force 404s for unrelated mocks.
       return passthrough();

@@ -357,8 +357,8 @@ export function ConversationMain({ children }: { children?: ReactNode } = {}) {
             <div
               data-testid="chat-pane-header"
               className={cn(
-                "flex h-10 min-h-10 shrink-0 items-center",
-                isSidebarRailHidden && "h-12 min-h-12 gap-2 ps-2.5",
+                "flex h-12 min-h-12 shrink-0 items-center border-b border-border/60 bg-canvas-base/85 px-2 backdrop-blur-xl",
+                isSidebarRailHidden && "gap-2 ps-2.5",
               )}
             >
               {isSidebarRailHidden ? <SidebarMobileMenuToggle /> : null}

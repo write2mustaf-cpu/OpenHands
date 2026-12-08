@@ -11,7 +11,6 @@ import { BrandButton } from "#/components/features/settings/brand-button";
 import { I18nKey } from "#/i18n/declaration";
 import { LocalWorkspace, LocalWorkspaceParent } from "#/types/workspace";
 import {
-  type HomeDirectoryResponse,
   useHomeDirectory,
   useSearchSubdirs,
 } from "#/hooks/query/use-search-subdirs";
@@ -20,8 +19,6 @@ import { cn } from "#/utils/utils";
 import { modalTitleSmClassName } from "#/utils/modal-classes";
 import FolderIcon from "#/icons/folder.svg?react";
 import ChevronLeft from "#/icons/chevron-left-small.svg?react";
-
-const PROJECTS_PATH = "/projects";
 
 // Shared by the column header and every entry row so the columns line up.
 // Below md the Kind track is narrow and the name track may shrink to its
@@ -116,12 +113,6 @@ function trimTrailingSeparators(path: string): string {
   return trimmed;
 }
 
-function shouldDefaultToProjectsPath(
-  homeData: HomeDirectoryResponse | undefined,
-): boolean {
-  return homeData?.home === "/home/openhands";
-}
-
 export function FolderBrowserModal({
   isOpen,
   onClose,
@@ -137,9 +128,7 @@ export function FolderBrowserModal({
   // Initialize / reset to home each time the modal is opened
   useEffect(() => {
     if (isOpen && homeData?.home && currentPath === null) {
-      setCurrentPath(
-        shouldDefaultToProjectsPath(homeData) ? PROJECTS_PATH : homeData.home,
-      );
+      setCurrentPath(homeData.home);
     }
     if (!isOpen) {
       setCurrentPath(null);
@@ -162,21 +151,7 @@ export function FolderBrowserModal({
   const favorites: SidebarEntry[] = useMemo(() => {
     if (!homeData?.home) return [];
     const trimmed = trimTrailingSeparators(homeData.home) || homeData.home;
-    const backendFavorites = [
-      { label: "Home", path: trimmed },
-      ...(homeData.favorites ?? []),
-    ];
-    if (
-      shouldDefaultToProjectsPath(homeData) &&
-      !backendFavorites.some((entry) => entry.path === PROJECTS_PATH)
-    ) {
-      backendFavorites.push({
-        label: PROJECTS_PATH,
-        path: PROJECTS_PATH,
-      });
-    }
-
-    return backendFavorites;
+    return [{ label: "Home", path: trimmed }, ...(homeData.favorites ?? [])];
   }, [homeData]);
 
   const locations: SidebarEntry[] = homeData?.locations ?? [];

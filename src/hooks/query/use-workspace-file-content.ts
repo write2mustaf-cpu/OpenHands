@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { readCloudConversationFile } from "#/api/cloud/conversation-service.api";
 import { getActiveBackend } from "#/api/backend-registry/active-store";
@@ -139,32 +140,57 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
  * Pass a falsy `relativePath` to disable the query (e.g. when no file is
  * selected yet).
  */
-export function useWorkspaceFileContent(relativePath: string | null) {
+interface WorkspaceFileQueryContext {
+  conversationId: string | null | undefined;
+  conversationUrl: string | null | undefined;
+  sessionApiKey: string | null | undefined;
+  selectedRepository: string | null | undefined;
+  workingDir: string | undefined;
+  baseUrl: string | undefined;
+  isCloud: boolean;
+  runtimeIsReady: boolean;
+  workspaceMutationCount: number;
+}
+
+function useWorkspaceFileQueryContext(): WorkspaceFileQueryContext {
   const { data: conversation } = useActiveConversation();
   const runtimeIsReady = useRuntimeIsReady({ allowAgentError: true });
   const { data: workspaceSession } = useWorkspaceSession();
-  // Bumped on every agent file-editor mutation (not shell commands) and on
-  // the Files tab Refresh, so the query refetches the currently-selected
-  // file's body even when the *path* hasn't changed.
-  // The iframe / <img> cache-busting for the rich preview is handled at
-  // the consumer (FileContentViewer / files-tab) by appending the same
-  // counter to the staticUrl, so a single tick refreshes both the
-  // decoded text and the top-level file the iframe / <img> renders (its
-  // sibling assets keep their own URLs and are not cache-busted).
   const workspaceMutationCount = useWorkspaceMutationCounter(
     (state) => state.count,
   );
 
-  const conversationId = conversation?.id;
-  const conversationUrl = conversation?.conversation_url;
-  const sessionApiKey = conversation?.session_api_key;
-  const selectedRepository = conversation?.selected_repository;
-  const workingDir = conversation?.workspace?.working_dir?.trim();
-  const baseUrl = workspaceSession?.baseUrl;
-  const isCloud = getActiveBackend().backend.kind === "cloud";
+  return {
+    conversationId: conversation?.id,
+    conversationUrl: conversation?.conversation_url,
+    sessionApiKey: conversation?.session_api_key,
+    selectedRepository: conversation?.selected_repository,
+    workingDir: conversation?.workspace?.working_dir?.trim(),
+    baseUrl: workspaceSession?.baseUrl,
+    isCloud: getActiveBackend().backend.kind === "cloud",
+    runtimeIsReady,
+    workspaceMutationCount,
+  };
+}
+
+function workspaceFileContentQueryOptions(
+  context: WorkspaceFileQueryContext,
+  relativePath: string | null,
+) {
+  const {
+    conversationId,
+    conversationUrl,
+    sessionApiKey,
+    selectedRepository,
+    workingDir,
+    baseUrl,
+    isCloud,
+    runtimeIsReady,
+    workspaceMutationCount,
+  } = context;
 
   // The cloud `/file` endpoint downloads via the runtime's
-  // `/api/file/download`, which rejects relative paths (400 → the cloud API
+  // `/api/file/download`, which rejects relative paths (400 -> the cloud API
   // swallows it and returns ""). Anchor the file against the working dir the
   // same way the diff view builds its git-diff path (see use-unified-git-diff),
   // then force a leading slash since `getGitPath`'s default is relative.
@@ -181,7 +207,7 @@ export function useWorkspaceFileContent(relativePath: string | null) {
       : `${workspaceRoot}/${relativePath}`;
   }
 
-  return useQuery<WorkspaceFileContent>({
+  return {
     queryKey: [
       "workspace-file-content",
       conversationId,
@@ -192,7 +218,7 @@ export function useWorkspaceFileContent(relativePath: string | null) {
       absoluteFilePath,
       workspaceMutationCount,
     ],
-    queryFn: async () => {
+    queryFn: async (): Promise<WorkspaceFileContent> => {
       if (!relativePath) throw new Error("No path");
 
       const kind = classifyKind(relativePath);
@@ -232,7 +258,7 @@ export function useWorkspaceFileContent(relativePath: string | null) {
         }
         // Image / PDF via cloud API: the endpoint returns text, so binary
         // bytes are decoded as UTF-8 server-side and can't round-trip
-        // faithfully. Best-effort base64 of the returned string — a proper
+        // faithfully. Best-effort base64 of the returned string - a proper
         // binary path needs a cloud download endpoint (the old byte-accurate
         // downloadFile route went through the removed /api/cloud-proxy).
         const buf = new TextEncoder().encode(content);
@@ -252,7 +278,7 @@ export function useWorkspaceFileContent(relativePath: string | null) {
 
       const staticUrl = joinWorkspaceUrl(baseUrl, relativePath);
 
-      // Image / PDF: don't fetch the bytes — the consumer renders them
+      // Image / PDF: don't fetch the bytes - the consumer renders them
       // directly via `staticUrl` in an iframe or <img>. The browser
       // will attach the `oh_workspace_session_key` cookie minted by
       // `useWorkspaceSession` so the request authenticates without us
@@ -315,5 +341,29 @@ export function useWorkspaceFileContent(relativePath: string | null) {
     staleTime: 1000 * 5,
     gcTime: 1000 * 60,
     meta: { disableToast: true },
-  });
+  };
+}
+
+export function useWorkspaceFileContent(relativePath: string | null) {
+  const context = useWorkspaceFileQueryContext();
+  return useQuery(workspaceFileContentQueryOptions(context, relativePath));
+}
+
+/**
+ * Fetch a workspace file on demand, reusing the same cache entry as
+ * {@link useWorkspaceFileContent}. Used before an AI request so pending
+ * edits get a real "before" snapshot even when the file is not open in the
+ * editor.
+ */
+export function useWorkspaceFileContentFetcher() {
+  const context = useWorkspaceFileQueryContext();
+  const queryClient = useQueryClient();
+
+  return useCallback(
+    (relativePath: string) =>
+      queryClient.fetchQuery(
+        workspaceFileContentQueryOptions(context, relativePath),
+      ),
+    [context, queryClient],
+  );
 }

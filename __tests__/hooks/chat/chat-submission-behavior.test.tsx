@@ -4,11 +4,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useChatSubmission } from "#/hooks/chat/use-chat-submission";
 import { useConversationStore } from "#/stores/conversation-store";
 
+const { displayErrorToastMock } = vi.hoisted(() => ({
+  displayErrorToastMock: vi.fn(),
+}));
+
+vi.mock("#/utils/custom-toast-handlers", () => ({
+  displayErrorToast: (...args: unknown[]) => displayErrorToastMock(...args),
+}));
+
 interface SubmissionProps {
   chatInputRef: RefObject<HTMLDivElement | null>;
   fileInputRef: RefObject<HTMLInputElement | null>;
   smartResize: () => void;
-  onSubmit: (message: string) => void;
+  onSubmit: (message: string) => void | Promise<void>;
   resetManualResize?: () => void;
 }
 
@@ -69,6 +77,7 @@ const setAttachments = ({
 afterEach(() => {
   setAttachments();
   document.body.replaceChildren();
+  displayErrorToastMock.mockClear();
   vi.restoreAllMocks();
 });
 
@@ -162,6 +171,72 @@ describe("chat submission behavior", () => {
 
     expect(onSubmit).toHaveBeenCalledWith("");
     expect(smartResize).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the draft and attachments when validation rejects the send", () => {
+    const oversized = new File(
+      [new Uint8Array(3 * 1024 * 1024 + 1)],
+      "oversized.bin",
+      { type: "application/octet-stream" },
+    );
+    setAttachments({ files: [oversized] });
+    const chatInput = createChatInput("keep this draft");
+    const onSubmit = vi.fn();
+    const { result } = renderSubmission({
+      chatInputRef: chatInput.ref,
+      fileInputRef: { current: null },
+      smartResize: vi.fn(),
+      onSubmit,
+    });
+
+    act(() => result.current.handleSubmit());
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(chatInput.element.textContent).toBe("keep this draft");
+    expect(useConversationStore.getState().files).toEqual([oversized]);
+    expect(displayErrorToastMock).toHaveBeenCalledWith(
+      expect.stringContaining("3MB"),
+    );
+  });
+
+  it("blocks duplicate submissions while the first send is in flight", async () => {
+    const file = new File(["notes"], "notes.txt", { type: "text/plain" });
+    setAttachments({ files: [file] });
+    let resolveSubmission!: () => void;
+    const submission = new Promise<void>((resolve) => {
+      resolveSubmission = resolve;
+    });
+    const onSubmit = vi.fn(() => submission);
+    const chatInput = createChatInput("first message");
+    const { result } = renderSubmission({
+      chatInputRef: chatInput.ref,
+      fileInputRef: { current: null },
+      smartResize: vi.fn(),
+      onSubmit,
+    });
+
+    act(() => {
+      result.current.handleSubmit();
+      result.current.handleSubmit();
+    });
+
+    expect(onSubmit).toHaveBeenCalledOnce();
+    expect(result.current.isSubmitting).toBe(true);
+
+    await act(async () => {
+      resolveSubmission();
+      await submission;
+    });
+
+    expect(result.current.isSubmitting).toBe(false);
+    chatInput.element.textContent = "second message";
+    Object.defineProperty(chatInput.element, "innerText", {
+      configurable: true,
+      writable: true,
+      value: "second message",
+    });
+    act(() => result.current.handleSubmit());
+    expect(onSubmit).toHaveBeenCalledTimes(2);
   });
 
   it("runs the stop callback when provided and remains safe without one", () => {

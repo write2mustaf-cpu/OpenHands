@@ -4,6 +4,7 @@ import { Suggestions } from "#/components/features/suggestions/suggestions";
 import { I18nKey } from "#/i18n/declaration";
 import { SUGGESTIONS } from "#/utils/suggestions";
 import { useConversationStore } from "#/stores/conversation-store";
+import OpenHandsLogo from "#/assets/branding/openhands-logo-white.svg?react";
 
 interface ChatSuggestionsProps {
   onSuggestionsClick: (value: string) => void;
@@ -22,12 +23,15 @@ export function ChatSuggestions({ onSuggestionsClick }: ChatSuggestionsProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3, ease: "easeInOut" }}
-          className="pointer-events-none absolute inset-x-4 bottom-37.75 top-0 flex flex-col items-center justify-center md:inset-x-8"
+          className="pointer-events-none absolute inset-x-0 bottom-36 top-0 flex flex-col items-center justify-center px-4"
         >
           {/* The overlay spans the chat body; only its content takes clicks, so
             a session group above it stays usable. */}
-          <div className="flex flex-col items-center p-4 rounded-xl w-full">
-            <span className="pb-6 text-title font-medium leading-5 text-contrast">
+          <div className="flex w-full flex-col items-center p-4">
+            <span className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-logo shadow-sm">
+              <OpenHandsLogo className="h-6 w-auto" aria-hidden />
+            </span>
+            <span className="pb-6 text-center text-2xl font-medium leading-tight text-contrast sm:text-3xl">
               {t(I18nKey.LANDING$TITLE)}
             </span>
           </div>

@@ -70,8 +70,7 @@ const DEFAULT_CONVERSATION_STATE: ConversationState = {
   draftMessage: null,
   rightPanelShown: false,
   filesTabDiffView: null,
-  filesTabContentViewMode: "rich",
-  filesTabTreeVisible: true,
+  filesTabContentViewMode: "code",
   filesTabOpenPaths: [],
   filesTabSelectedPath: null,
 };
@@ -84,7 +83,6 @@ const VALID_CONVERSATION_TABS: ReadonlySet<ConversationTab> = new Set([
   "planner",
   "tasklist",
   "usage",
-  "project",
 ]);
 
 // Tab keys that *used to* exist and were removed during the Files tab
@@ -101,9 +99,14 @@ const REMOVED_CONVERSATION_TABS: ReadonlySet<string> = new Set([
   "served",
   "app",
   "vscode",
+  "project",
 ]);
 
-const VALID_VIEW_MODES: ReadonlySet<ViewMode> = new Set(["rich", "plain"]);
+const VALID_VIEW_MODES: ReadonlySet<ViewMode> = new Set([
+  "rich",
+  "plain",
+  "code",
+]);
 
 function sanitizeStoredState(
   stored: Record<string, unknown>,

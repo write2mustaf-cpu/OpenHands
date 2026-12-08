@@ -1,5 +1,6 @@
 import { FileClient } from "@openhands/typescript-client/clients";
 import { RemoteWorkspace } from "@openhands/typescript-client/workspace/remote-workspace";
+import { quote } from "shell-quote";
 import { getAgentServerClientOptions } from "#/api/agent-server-client-options";
 import { getActiveBackend } from "#/api/backend-registry/active-store";
 
@@ -81,6 +82,127 @@ class AgentServerRuntimeService {
       getAgentServerClientOptions({ conversationUrl, sessionApiKey }),
     ).downloadFile(path);
   }
+
+  static async writeFile(
+    conversationUrl: string | null | undefined,
+    sessionApiKey: string | null | undefined,
+    path: string,
+    content: string,
+    conversationId?: string,
+  ): Promise<void> {
+    const active = getActiveBackend().backend;
+
+    if (active.kind === "cloud" && !conversationUrl) {
+      throw new Error(
+        "AgentServerRuntimeService.writeFile requires a conversation URL on cloud backends",
+      );
+    }
+
+    const result = await new FileClient(
+      getAgentServerClientOptions({
+        conversationUrl,
+        sessionApiKey,
+        conversationId,
+      }),
+    ).uploadFile(content, path);
+    if (result.success === false) {
+      throw new Error(result.message || `Failed to write ${path}`);
+    }
+  }
+
+  static async createDirectory(
+    conversationUrl: string | null | undefined,
+    sessionApiKey: string | null | undefined,
+    path: string,
+    workingDir?: string,
+    conversationId?: string,
+  ): Promise<void> {
+    await this.runPathCommand(
+      conversationUrl,
+      sessionApiKey,
+      `mkdir -p -- ${quote([path])}`,
+      workingDir,
+      conversationId,
+    );
+  }
+
+  static async deletePath(
+    conversationUrl: string | null | undefined,
+    sessionApiKey: string | null | undefined,
+    path: string,
+    workingDir?: string,
+    conversationId?: string,
+  ): Promise<void> {
+    await this.runPathCommand(
+      conversationUrl,
+      sessionApiKey,
+      `rm -rf -- ${quote([path])}`,
+      workingDir,
+      conversationId,
+    );
+  }
+
+  static async renamePath(
+    conversationUrl: string | null | undefined,
+    sessionApiKey: string | null | undefined,
+    from: string,
+    to: string,
+    workingDir?: string,
+    conversationId?: string,
+  ): Promise<void> {
+    await this.runPathCommand(
+      conversationUrl,
+      sessionApiKey,
+      `mkdir -p -- ${quote([dirname(to)])} && mv -- ${quote([from])} ${quote([to])}`,
+      workingDir,
+      conversationId,
+    );
+  }
+
+  static async copyPath(
+    conversationUrl: string | null | undefined,
+    sessionApiKey: string | null | undefined,
+    from: string,
+    to: string,
+    workingDir?: string,
+    conversationId?: string,
+  ): Promise<void> {
+    await this.runPathCommand(
+      conversationUrl,
+      sessionApiKey,
+      `mkdir -p -- ${quote([dirname(to)])} && cp -R -- ${quote([from])} ${quote([to])}`,
+      workingDir,
+      conversationId,
+    );
+  }
+
+  private static async runPathCommand(
+    conversationUrl: string | null | undefined,
+    sessionApiKey: string | null | undefined,
+    command: string,
+    workingDir?: string,
+    conversationId?: string,
+  ): Promise<void> {
+    const result = await this.executeCommand(
+      conversationUrl,
+      sessionApiKey,
+      command,
+      workingDir,
+      30,
+      conversationId,
+    );
+    if (result.exit_code !== 0) {
+      throw new Error(
+        result.stderr?.trim() || `Workspace command failed: ${command}`,
+      );
+    }
+  }
+}
+
+function dirname(path: string): string {
+  const normalized = path.replace(/\/+$/, "");
+  const index = normalized.lastIndexOf("/");
+  return index <= 0 ? "/" : normalized.slice(0, index);
 }
 
 export default AgentServerRuntimeService;

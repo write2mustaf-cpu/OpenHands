@@ -51,6 +51,7 @@ import { useRestoreMarsTunnels } from "#/hooks/use-mars-tunnel-backend";
 import { QUERY_KEYS } from "#/hooks/query/query-keys";
 import { AgentServerUIRoot } from "#/components/providers";
 import { TelemetryConsentBanner } from "#/components/features/analytics/telemetry-consent-banner";
+import { WelcomeSubscriptionGate } from "#/components/features/welcome/welcome-subscription-gate";
 import { buildAgentCanvasPath } from "#/utils/base-path";
 import { useOnboardingCompletion } from "#/components/features/onboarding/use-onboarding-completion";
 import {
@@ -124,6 +125,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <ColorThemeApplier />
           {children}
           <Toaster toastOptions={TOAST_OPTIONS} />
+          <WelcomeSubscriptionGate />
           <div id="modal-portal-exit" />
         </AgentServerUIRoot>
         <ScrollRestoration />

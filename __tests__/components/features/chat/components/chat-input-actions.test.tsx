@@ -301,6 +301,17 @@ describe("ChatInputActions", () => {
     ).toHaveAttribute("data-testid", "submit-button");
   });
 
+  it("locks and marks the send button busy while a submission is in flight", () => {
+    renderWithProviders(<ChatInputActions disabled={false} isSubmitting />);
+
+    const sendButton = screen.getByTestId("submit-button");
+    expect(sendButton).toBeDisabled();
+    expect(sendButton).toHaveAttribute("aria-busy", "true");
+    expect(
+      screen.getByTestId("submit-button-pending-icon"),
+    ).toBeInTheDocument();
+  });
+
   it("hides the Change Agent button on a local backend", () => {
     renderWithProviders(<ChatInputActions disabled={false} />);
 

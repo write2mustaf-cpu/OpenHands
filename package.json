@@ -23,6 +23,7 @@
     "@capacitor/app": "7.1.2",
     "@capacitor/core": "7.6.10",
     "@capacitor/ios": "7.6.10",
+    "@capacitor/preferences": "7.0.4",
     "@heroui/react": "3.2.7",
     "@heroui/styles": "3.2.7",
     "@microlink/react-json-view": "1.31.51",

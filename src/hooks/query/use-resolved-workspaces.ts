@@ -9,11 +9,9 @@ import { LocalWorkspace, LocalWorkspaceParent } from "#/types/workspace";
 interface UseResolvedWorkspacesResult {
   workspaces: LocalWorkspace[];
   /**
-   * The merged workspace parents that produced the dynamic children above:
-   * the user's stored parents plus any implicit built-in parents (currently
-   * `/projects` in dev). Consumers use this to label a child's group by its
-   * parent's `name` — `parentPath` alone only yields a path. Includes the
-   * implicit parents that `useLocalWorkspaces` does not expose on its own.
+   * The workspace parents that produced the dynamic children above. Consumers
+   * use this to label a child's group by its parent's `name` — `parentPath`
+   * alone only yields a path.
    */
   parents: LocalWorkspaceParent[];
   isLoading: boolean;
@@ -22,29 +20,10 @@ interface UseResolvedWorkspacesResult {
 }
 
 /**
- * Implicit workspace parents that are always considered when resolving
- * workspaces. `/projects` is a well-known directory that some agent-server
- * setups use as the projects root. We surface its immediate subdirectories
- * as workspaces automatically in dev mode.
- *
- * This is a development convenience only. Production previews may point at
- * arbitrary remote agent servers that do not expose the file-browser endpoint;
- * probing `/projects` there creates noisy 404s before the user has added any
- * workspace parent explicitly.
- */
-const INCLUDE_IMPLICIT_WORKSPACE_PARENTS = import.meta.env.DEV;
-
-const IMPLICIT_WORKSPACE_PARENTS: LocalWorkspaceParent[] = [
-  { id: "implicit:/projects", name: "/projects", path: "/projects" },
-];
-
-/**
  * Returns the merged list of workspaces to display:
  *   - workspaces explicitly added by the user (from the persisted store),
  *   - the immediate subdirectories of every saved "workspace parent",
- *     fetched dynamically, and
- *   - the immediate subdirectories of any implicit, built-in parents
- *     (currently just `/projects`).
+ *     fetched dynamically.
  *
  * Static workspaces always take precedence over a dynamic child with the
  * same path so that user-selected names/ids are preserved.
@@ -60,19 +39,7 @@ export function useResolvedWorkspaces(): UseResolvedWorkspacesResult {
   const workspaces = data?.workspaces ?? [];
   const storedParents = data?.workspaceParents ?? [];
 
-  // Merge stored parents with the implicit ones, deduping on path so a
-  // user-added `/projects` doesn't trigger a second query.
-  const workspaceParents = useMemo(() => {
-    const seen = new Set(storedParents.map((p) => p.path));
-    // Filter out implicit parents that conflict with user-added ones (by path)
-    // so custom names/ids are preserved.
-    const implicitParents =
-      INCLUDE_IMPLICIT_WORKSPACE_PARENTS && !workspacesUnsupported
-        ? IMPLICIT_WORKSPACE_PARENTS
-        : [];
-    const extras = implicitParents.filter((p) => !seen.has(p.path));
-    return extras.length === 0 ? storedParents : [...storedParents, ...extras];
-  }, [storedParents, workspacesUnsupported]);
+  const workspaceParents = storedParents;
 
   const parentQueries = useQueries({
     queries: workspacesUnsupported

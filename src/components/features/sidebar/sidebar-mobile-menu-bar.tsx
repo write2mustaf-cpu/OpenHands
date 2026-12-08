@@ -11,7 +11,6 @@ import { SidebarMobileMenuToggle } from "./sidebar-mobile-menu-toggle";
 
 const MOBILE_TITLES: Array<{ prefix: string; key: I18nKey }> = [
   { prefix: "/conversations", key: I18nKey.SIDEBAR$CONVERSATIONS },
-  { prefix: "/projects", key: I18nKey.PROJECTS$TITLE },
   { prefix: "/automations", key: I18nKey.FEATURED_AUTOMATIONS$SECTION_TITLE },
   { prefix: "/factories", key: I18nKey.FACTORIES$NAV_LABEL },
   { prefix: "/customize", key: I18nKey.NAV$CUSTOMIZE },

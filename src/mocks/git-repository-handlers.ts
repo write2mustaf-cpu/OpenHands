@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse } from "msw";
 import { GitRepository, Branch, PaginatedBranchesResponse } from "#/types/git";
 import { Provider } from "#/types/settings";
+import { matchesSearchText } from "#/utils/search-normalization";
 
 // Generate a list of mock repositories with realistic data
 const generateMockRepositories = (
@@ -168,7 +169,7 @@ export const GIT_REPOSITORY_HANDLERS = [
 
     // Filter repositories by search query
     const filteredRepos = repositories.filter((repo) =>
-      repo.full_name.toLowerCase().includes(query.toLowerCase()),
+      matchesSearchText(repo.full_name, query),
     );
 
     // Sort repositories
@@ -236,7 +237,7 @@ export const GIT_REPOSITORY_HANDLERS = [
 
     // Filter branches by search query
     const filteredBranches = MOCK_BRANCHES.filter((branch) =>
-      branch.name.toLowerCase().includes(query.toLowerCase()),
+      matchesSearchText(branch.name, query),
     );
 
     // Limit results

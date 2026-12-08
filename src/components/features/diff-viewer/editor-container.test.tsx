@@ -12,6 +12,18 @@ describe("EditorContainer", () => {
     expect(screen.getByTestId("child")).toBeInTheDocument();
   });
 
+  it("keeps Monaco in LTR under an RTL page", () => {
+    render(
+      <EditorContainer height={300}>
+        <div data-testid="inner" />
+      </EditorContainer>,
+    );
+    expect(screen.getByTestId("editor-container")).toHaveAttribute(
+      "dir",
+      "ltr",
+    );
+  });
+
   it("renders with the editor-container test id", () => {
     render(
       <EditorContainer height={300}>

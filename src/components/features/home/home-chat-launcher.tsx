@@ -54,10 +54,9 @@ import { writeHomeRecommendedAutomationsDismissed } from "./home-recommended-aut
 import { PinnedAutomationsDashboard } from "./featured-automations/pinned-automations-dashboard";
 import { RunningAutomationsList } from "./featured-automations/running-automations-list";
 import { HomeHeaderTitle } from "./home-header/home-header-title";
-import {
-  HomeLauncherModeToggle,
-  type HomeLauncherMode,
-} from "./home-launcher-mode-toggle";
+import { HomePromptSuggestions } from "./home-prompt-suggestions";
+import { HomeLauncherModeToggle } from "./home-launcher-mode-toggle";
+import type { HomeLauncherMode } from "./home-launcher-mode-toggle";
 import { OpenLauncherButton } from "./open-launcher-button";
 import { OpenWorkspaceDialog } from "./open-workspace-dialog";
 import { OpenRepositoryDialog } from "./open-repository-dialog";
@@ -110,9 +109,7 @@ export function HomeChatLauncher() {
   const [selectedPlugins, setSelectedPlugins] = useState<PluginSpec[]>([]);
   const [isPluginPickerOpen, setIsPluginPickerOpen] = useState(false);
   const [launcherMode, setLauncherMode] = useState<HomeLauncherMode>("code");
-  const displayedLauncherMode = launcherMode;
   const isAutomateMode = launcherMode === "automate";
-  const handleLauncherModeChange = setLauncherMode;
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -449,7 +446,7 @@ export function HomeChatLauncher() {
       data-testid="home-chat-launcher"
       className={cn(
         "flex w-full flex-col items-center",
-        activeLaunch ? "h-full min-h-0 py-4" : "pt-[max(4rem,28vh)] pb-10",
+        activeLaunch ? "h-full min-h-0 py-4" : "pt-10 pb-8 sm:pt-24",
       )}
     >
       <div
@@ -504,8 +501,8 @@ export function HomeChatLauncher() {
           className={cn("flex w-full justify-center", activeLaunch && "hidden")}
         >
           <HomeLauncherModeToggle
-            mode={displayedLauncherMode}
-            onChange={handleLauncherModeChange}
+            mode={launcherMode}
+            onChange={setLauncherMode}
           />
         </div>
 
@@ -590,6 +587,10 @@ export function HomeChatLauncher() {
             disabled={isCreating || isAutomateMode}
           />
         </div>
+
+        {!isAutomateMode ? (
+          <HomePromptSuggestions hidden={Boolean(activeLaunch)} />
+        ) : null}
 
         <div
           className={cn(

@@ -2,6 +2,7 @@ import { LLMMetadataClient } from "@openhands/typescript-client/clients";
 import { getAgentServerClientOptions } from "../agent-server-client-options";
 import { getActiveBackend } from "../backend-registry/active-store";
 import { callCloudProxy } from "../cloud/proxy";
+import { matchesSearchText } from "#/utils/search-normalization";
 import type {
   LLMModel,
   LLMModelPage,
@@ -19,10 +20,7 @@ function filterByQuery<T extends { name: string }>(
     return items;
   }
 
-  const normalizedQuery = query.toLowerCase();
-  return items.filter((item) =>
-    item.name.toLowerCase().includes(normalizedQuery),
-  );
+  return items.filter((item) => matchesSearchText(item.name, query));
 }
 
 function filterByVerified<T extends { verified: boolean }>(

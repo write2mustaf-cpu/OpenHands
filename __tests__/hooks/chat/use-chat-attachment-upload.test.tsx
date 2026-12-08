@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useChatAttachmentUpload } from "#/hooks/chat/use-chat-attachment-upload";
 
@@ -40,7 +40,9 @@ vi.mock("#/utils/custom-toast-handlers", () => ({
 }));
 
 vi.mock("#/stores/conversation-store", () => ({
-  useConversationStore: () => store,
+  useConversationStore: Object.assign(() => store, {
+    getState: () => store,
+  }),
 }));
 
 const createFile = (name: string, type: string) =>
@@ -53,6 +55,12 @@ const setupMocks = () => {
   validateFilesMock.mockReturnValue({ isValid: true });
   processFilesMock.mockResolvedValue({ successful: [], failed: [] });
   processImagesMock.mockResolvedValue({ successful: [], failed: [] });
+  store.addFiles.mockImplementation((files: File[]) => {
+    store.files.push(...files);
+  });
+  store.addImages.mockImplementation((images: File[]) => {
+    store.images.push(...images);
+  });
 };
 
 describe("chat attachment upload", () => {
@@ -169,6 +177,48 @@ describe("chat attachment upload", () => {
     expect(processFilesMock).toHaveBeenCalledWith([textFile]);
     expect(processImagesMock).toHaveBeenCalledWith([]);
     expect(store.addFiles).toHaveBeenCalledWith([textFile]);
+  });
+
+  it("serializes concurrent selections and counts files still uploading", async () => {
+    setupMocks();
+    const first = createFile("first.txt", "text/plain");
+    const second = createFile("second.txt", "text/plain");
+    let resolveFirst!: (value: {
+      successful: File[];
+      failed: { file: File; error: Error }[];
+    }) => void;
+    processFilesMock
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveFirst = resolve;
+          }),
+      )
+      .mockResolvedValueOnce({ successful: [second], failed: [] });
+    const { result } = renderHook(() => useChatAttachmentUpload());
+
+    let firstUpload!: Promise<void>;
+    act(() => {
+      firstUpload = result.current.handleUpload([first]);
+    });
+    await waitFor(() => expect(processFilesMock).toHaveBeenCalledTimes(1));
+
+    let secondUpload!: Promise<void>;
+    act(() => {
+      secondUpload = result.current.handleUpload([second]);
+    });
+
+    // The second selection waits for the first pipeline instead of racing it.
+    expect(validateFilesMock).toHaveBeenCalledTimes(1);
+
+    resolveFirst({ successful: [first], failed: [] });
+    await act(async () => {
+      await firstUpload;
+      await secondUpload;
+    });
+
+    expect(validateFilesMock).toHaveBeenNthCalledWith(2, [second], [first]);
+    expect(processFilesMock).toHaveBeenNthCalledWith(2, [second]);
   });
 
   it("validates against the latest attachments after rerender", async () => {

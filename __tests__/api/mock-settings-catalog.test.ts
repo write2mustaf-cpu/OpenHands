@@ -192,6 +192,13 @@ describe("mock agent-server discovery", () => {
       },
     ]);
 
+    const arabicDigits = await fetchJson<{ items: { name: string }[] }>(
+      "/api/v1/config/models/search?provider__eq=anthropic&query=٤-٥-٢٠٢٥١١٠١",
+    );
+    expect(arabicDigits.items.map(({ name }) => name)).toEqual([
+      "claude-opus-4-5-20251101",
+    ]);
+
     const unverified = await fetchJson<{ items: unknown[] }>(
       "/api/v1/config/models/search?provider__eq=openai&verified__eq=false",
     );

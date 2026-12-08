@@ -16,6 +16,7 @@ import {
 } from "#/components/shared/modals/confirmation-modals/base-modal";
 import { BrandButton } from "#/components/features/settings/brand-button";
 import { setTelemetryConsent } from "#/services/telemetry";
+import { useWelcomeSubscriptionGateActive } from "#/stores/welcome-subscription-gate-store";
 
 interface TelemetryConsentBannerProps {
   onChoice?: (granted: boolean) => void;
@@ -128,7 +129,9 @@ export function TelemetryConsentBanner({
   onChoice,
 }: TelemetryConsentBannerProps) {
   const { backend } = useActiveBackend();
+  const isWelcomeGateActive = useWelcomeSubscriptionGateActive();
 
+  if (isWelcomeGateActive) return null;
   if (getLockedCloudHost() !== null || backend.kind !== "local") return null;
 
   return <LocalTelemetryConsentBanner backend={backend} onChoice={onChoice} />;

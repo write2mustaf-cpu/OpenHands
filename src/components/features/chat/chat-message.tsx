@@ -188,10 +188,10 @@ export function ChatMessage({
         setIsHovering(false);
       }}
       className={cn(
-        "rounded-xl relative w-fit max-w-full flex flex-col",
+        "relative flex w-fit max-w-full flex-col",
         hasBubbleChildren && "gap-2",
         type === "user" &&
-          "mt-6 bg-tertiary scroll-fade-tertiary self-end px-4 py-2.5",
+          "mt-6 max-w-[85%] self-end rounded-3xl bg-tertiary scroll-fade-tertiary px-4 py-3 shadow-sm",
         type === "agent" && "mt-6 w-full max-w-full bg-transparent",
         isFromPlanningAgent &&
           type === "agent" &&

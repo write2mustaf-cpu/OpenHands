@@ -24,7 +24,7 @@ export interface CustomChatInputProps {
    * it off for composers that must not share the Home draft.
    */
   persistDraft?: boolean;
-  onSubmit: (message: string) => void;
+  onSubmit: (message: string) => void | Promise<void>;
   onFocus?: () => void;
   onBlur?: () => void;
   onFilesPaste?: (
@@ -120,7 +120,7 @@ export function CustomChatInput({
     messageToSend,
   );
 
-  const { handleSubmit } = useChatSubmission(
+  const { handleSubmit, isSubmitting } = useChatSubmission(
     chatInputRef as React.RefObject<HTMLDivElement | null>,
     fileInputRef as React.RefObject<HTMLInputElement | null>,
     smartResize,
@@ -198,6 +198,7 @@ export function CustomChatInput({
           canSubmit={canSubmit}
           hasStartedConversation={hasStartedConversation}
           isNewConversationPending={isNewConversationPending}
+          isSubmitting={isSubmitting}
           showButton={showButton}
           buttonClassName={buttonClassName}
           chatInputRef={chatInputRef}
@@ -218,7 +219,7 @@ export function CustomChatInput({
           onKeyDown={(e) => {
             if (handleSlashKeyDown(e)) return;
             if (handleMentionKeyDown(e)) return;
-            handleKeyDown(e, isDisabled, handleSubmitAndSync);
+            handleKeyDown(e, isDisabled || isSubmitting, handleSubmitAndSync);
           }}
           onFocus={handleFocus}
           onBlur={() => {

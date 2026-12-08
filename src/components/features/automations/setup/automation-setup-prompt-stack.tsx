@@ -35,6 +35,7 @@ import { extensionModuleCardPillClassName } from "#/utils/extension-module-card-
 import { chatInputPillButtonClassName } from "#/utils/form-control-classes";
 import { modalTitleLgClassName } from "#/utils/modal-classes";
 import { cn, getProviderName } from "#/utils/utils";
+import { matchesSearchText } from "#/utils/search-normalization";
 import { formatModelNameForDisplay } from "#/utils/format-model-name";
 import {
   automationCloneProviders,
@@ -621,7 +622,7 @@ export function AutomationSetupPromptStack({
   });
   const visibleRepositoryNames = repositorySearchText
     ? listedRepositoryNames.filter((name) =>
-        name.toLowerCase().includes(repositorySearchText),
+        matchesSearchText(name, repositorySearchText),
       )
     : listedRepositoryNames;
   const addLabel = `${t(I18nKey.BUTTON$ADD)} ${t(I18nKey.AUTOMATIONS$DETAIL$REPOSITORIES)}`;

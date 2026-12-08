@@ -119,12 +119,10 @@ describe("PendingUserMessages", () => {
   });
 
   it("retains delivery errors, retry and stop while session progress owns the status", () => {
-    const id = useOptimisticUserMessageStore
-      .getState()
-      .enqueuePendingMessage({
-        conversationId: ACTIVE_CONVO,
-        text: "Continue safely",
-      });
+    const id = useOptimisticUserMessageStore.getState().enqueuePendingMessage({
+      conversationId: ACTIVE_CONVO,
+      text: "Continue safely",
+    });
     renderWithProviders(
       <PendingUserMessages
         showPendingStatus={false}
@@ -318,6 +316,63 @@ describe("PendingUserMessages", () => {
       const [entry] = useOptimisticUserMessageStore.getState().pendingMessages;
       expect(entry.status).toBe("sending");
       expect(entry.errorMessage).toBeUndefined();
+    });
+  });
+
+  it("retries with the submitted content so uploaded file context survives", async () => {
+    mockSend.mockResolvedValueOnce({ queued: false });
+    const id = useOptimisticUserMessageStore.getState().enqueuePendingMessage({
+      conversationId: ACTIVE_CONVO,
+      text: "review these files",
+      content: "review these files\n\nFiles uploaded: /workspace/a.ts",
+      fileUrls: ["/workspace/a.ts"],
+    });
+    useOptimisticUserMessageStore
+      .getState()
+      .markPendingMessageError(id, "Server unavailable");
+
+    renderWithProviders(<PendingUserMessages />);
+
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId("chat-message-retry"));
+
+    expect(mockSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        args: expect.objectContaining({
+          content: "review these files\n\nFiles uploaded: /workspace/a.ts",
+          file_urls: ["/workspace/a.ts"],
+        }),
+      }),
+    );
+  });
+
+  it("ignores a second retry click while the first attempt is in flight", async () => {
+    let resolveSend!: (value: { queued: boolean }) => void;
+    mockSend.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveSend = resolve;
+      }),
+    );
+    const id = useOptimisticUserMessageStore.getState().enqueuePendingMessage({
+      conversationId: ACTIVE_CONVO,
+      text: "retry once",
+    });
+    useOptimisticUserMessageStore
+      .getState()
+      .markPendingMessageError(id, "Server unavailable");
+
+    renderWithProviders(<PendingUserMessages />);
+
+    const retry = screen.getByTestId("chat-message-retry");
+    act(() => {
+      retry.click();
+      retry.click();
+    });
+
+    expect(mockSend).toHaveBeenCalledOnce();
+    await act(async () => {
+      resolveSend({ queued: false });
+      await Promise.resolve();
     });
   });
 

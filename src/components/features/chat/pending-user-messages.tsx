@@ -48,6 +48,7 @@ export function PendingUserMessages({
     (state) => state.restoreMessageToInputIfEmpty,
   );
   const { send } = useSendMessage();
+  const retryingRef = React.useRef(new Set<string>());
 
   const visibleMessages = React.useMemo(
     () =>
@@ -64,17 +65,22 @@ export function PendingUserMessages({
 
   const handleRetry = React.useCallback(
     async (id: string) => {
+      if (retryingRef.current.has(id)) return;
+
       const message = useOptimisticUserMessageStore
         .getState()
         .pendingMessages.find((entry) => entry.id === id);
       if (!message) return;
 
+      retryingRef.current.add(id);
       markPendingMessageSending(id);
 
       try {
         await send(
           createChatMessage(
-            message.text,
+            // Use the full submitted content, not the visible bubble text:
+            // file uploads are appended to `content` and must survive a retry.
+            message.content,
             message.imageUrls,
             message.fileUrls,
             message.timestamp,
@@ -86,6 +92,8 @@ export function PendingUserMessages({
             ? error.message
             : t(I18nKey.CHAT_INTERFACE$FAILED_TO_SEND_MESSAGE);
         markPendingMessageError(id, errorMessage);
+      } finally {
+        retryingRef.current.delete(id);
       }
     },
     [send, markPendingMessageError, markPendingMessageSending, t],
