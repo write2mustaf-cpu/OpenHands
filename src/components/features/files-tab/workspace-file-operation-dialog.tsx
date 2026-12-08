@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -38,6 +38,7 @@ export function WorkspaceFileOperationDialog({
   const { t } = useTranslation("openhands");
   const [value, setValue] = useState(initialValue);
   const [pending, setPending] = useState(false);
+  const pendingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const isDelete = operation === "delete";
   const actionKey: I18nKey =
@@ -50,7 +51,7 @@ export function WorkspaceFileOperationDialog({
           : I18nKey.WORKSPACE$CREATE;
 
   const submit = async () => {
-    if (pending) return;
+    if (pendingRef.current) return;
     if (!isDelete && !value.trim()) return;
     const next = value.trim();
     if (
@@ -62,6 +63,7 @@ export function WorkspaceFileOperationDialog({
       return;
     }
     setError(null);
+    pendingRef.current = true;
     setPending(true);
     try {
       await onConfirm(isDelete ? path : value.trim());
@@ -69,12 +71,18 @@ export function WorkspaceFileOperationDialog({
     } catch {
       // The caller surfaces the transport error; keep the dialog open.
     } finally {
+      pendingRef.current = false;
       setPending(false);
     }
   };
 
   return (
-    <ModalBackdrop onClose={onClose} aria-label={t(TITLE_KEYS[operation])}>
+    <ModalBackdrop
+      onClose={pending ? undefined : onClose}
+      closeOnEscape={!pending}
+      closeOnBackdropClick={!pending}
+      aria-label={t(TITLE_KEYS[operation])}
+    >
       <div className="w-[min(92vw,420px)] rounded-2xl border border-border bg-canvas-base p-5 shadow-2xl">
         <h2 className="text-base font-semibold text-content">
           {t(TITLE_KEYS[operation])}
@@ -114,7 +122,8 @@ export function WorkspaceFileOperationDialog({
           <button
             type="button"
             onClick={onClose}
-            className="h-9 rounded-xl px-3.5 text-sm text-muted hover:bg-interactive-hover hover:text-content"
+            disabled={pending}
+            className="h-9 rounded-xl px-3.5 text-sm text-muted hover:bg-interactive-hover hover:text-content disabled:opacity-50"
           >
             {t(I18nKey.BUTTON$CANCEL)}
           </button>

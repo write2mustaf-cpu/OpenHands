@@ -22,12 +22,14 @@ function PendingFileDiff({
   before,
   onAccept,
   onReject,
+  acceptDisabled,
   rejectDisabled,
 }: {
   path: string;
   before: string;
   onAccept: () => void;
   onReject: () => void;
+  acceptDisabled: boolean;
   rejectDisabled: boolean;
 }) {
   const { t } = useTranslation("openhands");
@@ -46,7 +48,8 @@ function PendingFileDiff({
         <button
           type="button"
           onClick={onAccept}
-          className="inline-flex h-7 items-center gap-1 rounded-lg bg-status-success px-2.5 text-xs font-medium text-white hover:bg-status-success"
+          disabled={acceptDisabled}
+          className="inline-flex h-7 items-center gap-1 rounded-lg bg-status-success px-2.5 text-xs font-medium text-white hover:bg-status-success disabled:cursor-not-allowed disabled:opacity-45"
         >
           <Check className="size-3" aria-hidden />
           {t(I18nKey.WORKSPACE$AI_ACCEPT)}
@@ -154,7 +157,9 @@ export function WorkspacePendingReviewDialog({
 
   return (
     <ModalBackdrop
-      onClose={onClose}
+      onClose={busy ? undefined : onClose}
+      closeOnEscape={!busy}
+      closeOnBackdropClick={!busy}
       aria-label={t(I18nKey.WORKSPACE$AI_REVIEW)}
     >
       <div className="flex max-h-[88dvh] w-[min(96vw,900px)] flex-col overflow-hidden rounded-2xl border border-border bg-canvas-base shadow-2xl">
@@ -172,7 +177,8 @@ export function WorkspacePendingReviewDialog({
               <button
                 type="button"
                 onClick={() => clearAllPendingEdits()}
-                className="h-8 rounded-lg bg-status-success px-3 text-xs font-medium text-white hover:bg-status-success"
+                disabled={busy}
+                className="h-8 rounded-lg bg-status-success px-3 text-xs font-medium text-white hover:bg-status-success disabled:opacity-45"
               >
                 {t(I18nKey.WORKSPACE$AI_ACCEPT_ALL)}
               </button>
@@ -189,8 +195,9 @@ export function WorkspacePendingReviewDialog({
           <button
             type="button"
             onClick={onClose}
+            disabled={busy}
             aria-label={t(I18nKey.BUTTON$CANCEL)}
-            className="inline-flex size-8 items-center justify-center rounded-lg text-muted hover:bg-interactive-hover hover:text-content"
+            className="inline-flex size-8 items-center justify-center rounded-lg text-muted hover:bg-interactive-hover hover:text-content disabled:opacity-45"
           >
             <X className="size-4" aria-hidden />
           </button>
@@ -214,6 +221,7 @@ export function WorkspacePendingReviewDialog({
                 key={path}
                 path={path}
                 before={pending.before}
+                acceptDisabled={busy}
                 rejectDisabled={busy || dirtyPaths.includes(path)}
                 onAccept={() => clearPendingEdit(path)}
                 onReject={() => void rejectOne(path, pending.before)}

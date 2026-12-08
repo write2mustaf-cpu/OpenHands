@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ModalBackdrop } from "#/components/shared/modals/modal-backdrop";
@@ -72,7 +72,12 @@ export function WorkspaceAiDialog({
   };
 
   return (
-    <ModalBackdrop onClose={onClose} aria-label={t(MODE_KEYS[mode])}>
+    <ModalBackdrop
+      onClose={pending ? undefined : onClose}
+      closeOnEscape={!pending}
+      closeOnBackdropClick={!pending}
+      aria-label={t(MODE_KEYS[mode])}
+    >
       <div className="w-[min(94vw,560px)] rounded-2xl border border-border bg-canvas-base p-5 shadow-2xl">
         <div className="flex items-start gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-contrast/10 text-contrast">
@@ -136,7 +141,8 @@ export function WorkspaceAiDialog({
             <button
               type="button"
               onClick={onClose}
-              className="h-9 rounded-xl px-3.5 text-sm text-muted hover:bg-interactive-hover hover:text-content"
+              disabled={pending}
+              className="h-9 rounded-xl px-3.5 text-sm text-muted hover:bg-interactive-hover hover:text-content disabled:opacity-50"
             >
               {t(I18nKey.BUTTON$CANCEL)}
             </button>
@@ -145,9 +151,12 @@ export function WorkspaceAiDialog({
               onClick={() => void submit()}
               disabled={pending}
               className={cn(
-                "h-9 rounded-xl bg-contrast px-4 text-sm font-medium text-contrast-foreground hover:opacity-90 disabled:opacity-50",
+                "inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-contrast px-4 text-sm font-medium text-contrast-foreground hover:opacity-90 disabled:opacity-50",
               )}
             >
+              {pending ? (
+                <Loader2 className="size-3.5 animate-spin" aria-hidden />
+              ) : null}
               {t(I18nKey.WORKSPACE$AI_SEND)}
             </button>
           </div>
