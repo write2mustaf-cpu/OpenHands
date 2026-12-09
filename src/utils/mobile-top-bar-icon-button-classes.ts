@@ -1,20 +1,19 @@
 import { cn } from "#/utils/utils";
 import {
-  formControlTransitionClassName,
-  formControlMutedHoverClassName,
-} from "#/utils/form-control-classes";
+  ICON_BUTTON_SIZE_CLASS,
+  ICON_GLYPH_SIZE_CLASS,
+  iconButtonClassName,
+} from "#/utils/icon-button-classes";
 
 /**
  * Shared control for icon-only buttons in mobile top bars (global nav, chat
- * header, full-screen panel chrome). Matches {@link RightPanelToggle}: `p-1`
- * with a `size-5` icon yields a 28×28px hit target.
+ * header, full-screen panel chrome). The 40px shell keeps the touch target
+ * consistent while the 20px glyph stays visually light.
  */
 export const mobileTopBarIconButtonClassName = cn(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md p-1",
-  "text-muted",
-  formControlTransitionClassName,
-  formControlMutedHoverClassName,
+  iconButtonClassName,
+  ICON_BUTTON_SIZE_CLASS,
 );
 
-/** Lucide / inline SVG wrapper size aligned with `BlockDrawerLeftIcon` (`w-5 h-5`). */
-export const mobileTopBarIconClassName = "size-5 shrink-0";
+/** Lucide / inline SVG wrapper size aligned with the 40px control shell. */
+export const mobileTopBarIconClassName = cn(ICON_GLYPH_SIZE_CLASS, "shrink-0");

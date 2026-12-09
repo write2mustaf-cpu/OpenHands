@@ -29,6 +29,7 @@ import {
   setConversationState,
 } from "#/utils/conversation-local-storage";
 import { useOptimisticUserMessageStore } from "#/stores/optimistic-user-message-store";
+import { useAgentMemoryStore } from "#/stores/agent-memory-store";
 import { trackCloudConversationReady } from "#/services/cloud-funnel-analytics";
 import { flushPendingTaskAttachments } from "#/utils/flush-pending-task-attachments";
 import {
@@ -204,6 +205,9 @@ export const useTaskPollingController = () => {
     }
 
     handledReadyTaskIdRef.current = taskId;
+    useAgentMemoryStore
+      .getState()
+      .migrateConversationMemoryState(`task-${taskId}`, appConversationId);
     trackCloudConversationReady(taskId, appConversationId);
     storeTaskPlugins(task, appConversationId);
 

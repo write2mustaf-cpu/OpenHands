@@ -41,6 +41,8 @@ interface ConversationNameContextMenuProps {
   onExportTranscript?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   onDownloadConversation?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   shareUrl?: string;
+  /** Optional Git/repository group rendered above the conversation actions. */
+  gitSection?: React.ReactNode;
   position?: "top" | "bottom";
   /**
    * Element the menu should anchor against. When provided, the menu renders
@@ -93,6 +95,7 @@ export function ConversationNameContextMenu({
   onExportTranscript,
   onDownloadConversation,
   shareUrl,
+  gitSection,
   position = "bottom",
   anchorRef,
 }: ConversationNameContextMenuProps) {
@@ -116,18 +119,38 @@ export function ConversationNameContextMenu({
       const rect = anchorElement.getBoundingClientRect();
       if (!rect) return;
       const gap = 8;
+      const gutter = 8;
+      const menuRect = ref.current?.getBoundingClientRect();
+      const menuWidth = menuRect?.width ?? 0;
+      const menuHeight = menuRect?.height ?? 0;
       const style: React.CSSProperties = {
         position: "fixed",
         zIndex: 9999,
+        overscrollBehavior: "contain",
       };
+
       if (position === "top") {
+        const available = Math.max(160, rect.top - gap - gutter);
         style.bottom = window.innerHeight - rect.top + gap;
+        if (!isMobile) {
+          style.maxHeight = Math.min(menuHeight || available, available);
+        }
       } else {
-        style.top = rect.bottom + gap;
+        const availableBelow = window.innerHeight - rect.bottom - gap - gutter;
+        const availableAbove = rect.top - gap - gutter;
+        let top = rect.bottom + gap;
+        if (menuHeight > availableBelow) {
+          top =
+            menuHeight <= availableAbove ? rect.top - gap - menuHeight : gutter;
+        }
+        style.top = top;
+        if (!isMobile) {
+          style.maxHeight = Math.max(160, window.innerHeight - top - gutter);
+        }
       }
+
       // At phone width the trigger sits near the right edge: keep the whole
       // menu, and every label, inside the viewport.
-      const menuWidth = ref.current?.getBoundingClientRect().width ?? 0;
       style.left = clampLeftToViewport(rect.left, menuWidth);
       setPortalStyle(style);
     };
@@ -135,11 +158,17 @@ export function ConversationNameContextMenu({
     updatePosition();
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
+    const observer =
+      typeof ResizeObserver === "undefined" || !ref.current
+        ? null
+        : new ResizeObserver(updatePosition);
+    if (observer && ref.current) observer.observe(ref.current);
     return () => {
+      observer?.disconnect();
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [anchorElement, position, isMenuMounted, ref]);
+  }, [anchorElement, position, isMenuMounted, ref, isMobile]);
 
   React.useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
@@ -189,8 +218,14 @@ export function ConversationNameContextMenu({
         // menu; the portaled menu gets its coordinates from `portalStyle`.
         !isPortaled && isMobile ? "end-0 translate-x-[34%] start-auto" : "",
         portalClassName,
+        "w-80 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain custom-scrollbar",
+        "rounded-xl border-border-subtle/80 bg-surface-raised/90 p-1 shadow-xl backdrop-blur-xl",
+        "animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none",
       )}
     >
+      {gitSection}
+      {gitSection ? <Divider testId="separator-git" inset="menu" /> : null}
+
       {onRename && (
         <ContextMenuListItem testId="rename-button" onClick={onRename}>
           <ConversationNameContextMenuIconText

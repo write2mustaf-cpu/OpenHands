@@ -1,4 +1,10 @@
 import { setupWorker } from "msw/browser";
-import { handlers } from "./handlers";
 
-export const worker = setupWorker(...handlers);
+// Start the service worker before the (large) handler graph finishes loading.
+// The entry gates API calls until `handlersReady` resolves.
+export const worker = setupWorker();
+
+export const handlersReady = import("./handlers").then(({ handlers }) => {
+  worker.use(...handlers);
+  return handlers;
+});

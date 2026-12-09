@@ -356,7 +356,13 @@ describe("HomeChatLauncher failed launch", () => {
       PROMPT,
     );
     expect(
-      screen.getByTestId("conversation-startup-progress"),
+      await screen.findByTestId(
+        "conversation-startup-progress",
+        {},
+        {
+          timeout: 5000,
+        },
+      ),
     ).toHaveTextContent("HOME$CREATING_CONVERSATION");
     await waitFor(() =>
       expect(

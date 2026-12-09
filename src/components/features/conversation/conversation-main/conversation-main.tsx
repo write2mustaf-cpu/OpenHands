@@ -12,6 +12,10 @@ import { cn } from "#/utils/utils";
 import { ChatActionTooltip } from "#/components/features/chat/chat-action-tooltip";
 import BlockDrawerLeftIcon from "#/icons/block-drawer-left.svg?react";
 import { mobileTopBarIconButtonClassName } from "#/utils/mobile-top-bar-icon-button-classes";
+import {
+  ICON_BUTTON_COMPACT_SIZE_CLASS,
+  ICON_GLYPH_COMPACT_SIZE_CLASS,
+} from "#/utils/icon-button-classes";
 import { ChatInterfaceWrapper } from "./chat-interface-wrapper";
 import { ConversationTabContent } from "../conversation-tabs/conversation-tab-content/conversation-tab-content";
 import { ConversationNameWithStatus } from "../conversation-name-with-status";
@@ -290,10 +294,13 @@ export function ConversationMain({ children }: { children?: ReactNode } = {}) {
                   }
                   className={cn(
                     mobileTopBarIconButtonClassName,
-                    "size-7 self-center",
+                    ICON_BUTTON_COMPACT_SIZE_CLASS,
+                    "self-center",
                   )}
                 >
-                  <BlockDrawerLeftIcon className="size-5 shrink-0" />
+                  <BlockDrawerLeftIcon
+                    className={cn(ICON_GLYPH_COMPACT_SIZE_CLASS, "shrink-0")}
+                  />
                 </button>
               </ChatActionTooltip>
             ) : null}
@@ -371,7 +378,6 @@ export function ConversationMain({ children }: { children?: ReactNode } = {}) {
             <ChatInterfaceWrapper
               pendingContent={children}
               isRightPanelShown={!isMobile && isRightPanelShown}
-              showGitControlBar={!isAutomationSetupMode}
               showEmptyStateSuggestions={!isAutomationSetupMode}
               composerDockTarget={composerDockTarget}
               minimalComposer={isMobile && isAutomationSetupMode}

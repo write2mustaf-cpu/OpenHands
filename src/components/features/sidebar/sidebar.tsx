@@ -17,6 +17,10 @@ import { useClickOutsideElement } from "#/hooks/use-click-outside-element";
 import { useCloseOnEscape } from "#/hooks/use-close-on-escape";
 import { useModalFocus } from "#/components/shared/modals/use-modal-focus";
 import { useBackendsHealth } from "#/hooks/query/use-backends-health";
+import {
+  SIDEBAR_RAIL_COLLAPSE_MAX_WIDTH,
+  useBreakpoint,
+} from "#/hooks/use-breakpoint";
 import { useResizableDrawerWidth } from "#/hooks/use-resizable-drawer-width";
 import { ResizeHandle } from "#/components/ui/resize-handle";
 import {
@@ -120,6 +124,7 @@ export function Sidebar() {
   const { backends, active } = useActiveBackendContext();
   const healthByBackendId = useBackendsHealth(backends);
   const activeBackendHealth = healthByBackendId[active.backend.id];
+  const isMobileRail = useBreakpoint(SIDEBAR_RAIL_COLLAPSE_MAX_WIDTH);
   const collapsed = useSidebarStore((state) => state.collapsed);
   const setCollapsed = useSidebarStore((state) => state.setCollapsed);
   const [settingsModalIsOpen, setSettingsModalIsOpen] = React.useState(false);
@@ -307,49 +312,51 @@ export function Sidebar() {
 
   return (
     <>
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the aside acts as a hit-area for the collapsed rail; nested controls handle their own keyboard interactions. */}
-      <aside
-        ref={desktopSidebarRef}
-        aria-label={t(I18nKey.SIDEBAR$NAVIGATION_LABEL)}
-        data-collapsed={collapsed ? "true" : "false"}
-        onClick={handleCollapsedRailClick}
-        onMouseEnter={() => {
-          if (collapsed) {
-            setCollapsedRailHovered(true);
+      {!isMobileRail ? (
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the aside acts as a hit-area for the collapsed rail; nested controls handle their own keyboard interactions.
+        <aside
+          ref={desktopSidebarRef}
+          aria-label={t(I18nKey.SIDEBAR$NAVIGATION_LABEL)}
+          data-collapsed={collapsed ? "true" : "false"}
+          onClick={handleCollapsedRailClick}
+          onMouseEnter={() => {
+            if (collapsed) {
+              setCollapsedRailHovered(true);
+            }
+          }}
+          onMouseLeave={() => {
+            setCollapsedRailHovered(false);
+          }}
+          className={cn(
+            "max-md:hidden relative flex bg-canvas-base flex-col min-h-0 sidebar-text-scale",
+            !isResizingSidebar && "transition-sidebar-width duration-200",
+            "md:border-e md:border-border md:h-full",
+            collapsed
+              ? "md:w-15 md:min-w-15 md:px-2.5"
+              : "md:sidebar-expanded-width pb-2 md:ps-2.5 md:pe-0",
+            currentPath === "/" && "md:pb-3",
+          )}
+          style={
+            {
+              "--sidebar-width": `${sidebarWidth}px`,
+            } as React.CSSProperties
           }
-        }}
-        onMouseLeave={() => {
-          setCollapsedRailHovered(false);
-        }}
-        className={cn(
-          "max-md:hidden relative flex bg-canvas-base flex-col min-h-0 sidebar-text-scale",
-          !isResizingSidebar && "transition-sidebar-width duration-200",
-          "md:border-e md:border-border md:h-full",
-          collapsed
-            ? "md:w-15 md:min-w-15 md:px-2.5"
-            : "md:sidebar-expanded-width pb-2 md:ps-2.5 md:pe-0",
-          currentPath === "/" && "md:pb-3",
-        )}
-        style={
-          {
-            "--sidebar-width": `${sidebarWidth}px`,
-          } as React.CSSProperties
-        }
-      >
-        <SidebarRailBody
-          collapsed={collapsed}
-          showCollapseToggle
-          {...railBodyProps}
-        />
-        {collapsed ? null : (
-          <ResizeHandle
-            testId={SIDEBAR_RESIZE_HANDLE_TEST_ID}
-            className="absolute inset-y-0 -end-px"
-            onMouseDown={handleSidebarResizeStart}
-            isDragging={isResizingSidebar}
+        >
+          <SidebarRailBody
+            collapsed={collapsed}
+            showCollapseToggle
+            {...railBodyProps}
           />
-        )}
-      </aside>
+          {collapsed ? null : (
+            <ResizeHandle
+              testId={SIDEBAR_RESIZE_HANDLE_TEST_ID}
+              className="absolute inset-y-0 -end-px"
+              onMouseDown={handleSidebarResizeStart}
+              isDragging={isResizingSidebar}
+            />
+          )}
+        </aside>
+      ) : null}
 
       {mobileDrawerMounted ? (
         <>

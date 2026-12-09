@@ -291,13 +291,17 @@ function WelcomeSubscriptionGateDialog() {
   );
 }
 
-export function WelcomeSubscriptionGate() {
+export function WelcomeSubscriptionGate({
+  disabled = false,
+}: {
+  disabled?: boolean;
+} = {}) {
   const [isMounted, setIsMounted] = React.useState(false);
 
   React.useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  if (!isMounted) return null;
+  if (disabled || !isMounted) return null;
   return <WelcomeSubscriptionGateDialog />;
 }

@@ -29,6 +29,9 @@ export function useInstallPlugin() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: PLUGINS_QUERY_KEYS.installed });
       queryClient.invalidateQueries({
+        queryKey: PLUGINS_QUERY_KEYS.fileContent,
+      });
+      queryClient.invalidateQueries({
         queryKey: PLUGINS_QUERY_KEYS.marketplace,
       });
       displaySuccessToast(t(I18nKey.SETTINGS$PLUGINS_INSTALL_SUCCESS));

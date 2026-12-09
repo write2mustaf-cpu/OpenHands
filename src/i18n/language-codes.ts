@@ -1,0 +1,18 @@
+export const SUPPORTED_LANGUAGE_CODES = [
+  "en",
+  "ja",
+  "zh-CN",
+  "zh-TW",
+  "ko-KR",
+  "no",
+  "ar",
+  "de",
+  "fr",
+  "it",
+  "pt",
+  "es",
+  "ca",
+  "tr",
+  "uk",
+  "id",
+] as const;

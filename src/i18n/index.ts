@@ -3,6 +3,7 @@ import Backend from "i18next-http-backend";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 import { buildAgentCanvasPath } from "#/utils/base-path";
+import { SUPPORTED_LANGUAGE_CODES } from "./language-codes";
 
 // Re-export so library consumers (`@openhands/agent-canvas/i18n`) keep working
 // without pulling the 1 MB `translation.json` into the app build. Rollup drops
@@ -33,9 +34,7 @@ export const AvailableLanguages = [
 
 const initializationPromises = new WeakMap<I18nInstance, Promise<unknown>>();
 
-const SUPPORTED_LANGUAGE_CODES = new Set<string>(
-  AvailableLanguages.map((language) => language.value),
-);
+const SUPPORTED_LANGUAGE_CODE_SET = new Set<string>(SUPPORTED_LANGUAGE_CODES);
 
 /**
  * Android WebView often reports a regional tag such as `ar-EG` or `en-GB`.
@@ -44,12 +43,12 @@ const SUPPORTED_LANGUAGE_CODES = new Set<string>(
  */
 export function normalizeDetectedLanguage(language: string): string {
   const lower = language.trim().toLowerCase();
-  if (SUPPORTED_LANGUAGE_CODES.has(lower)) return lower;
+  if (SUPPORTED_LANGUAGE_CODE_SET.has(lower)) return lower;
   if (lower.startsWith("zh-tw") || lower.startsWith("zh-hk")) return "zh-TW";
   if (lower.startsWith("zh")) return "zh-CN";
   if (lower.startsWith("ko")) return "ko-KR";
   const base = lower.split("-")[0];
-  return SUPPORTED_LANGUAGE_CODES.has(base) ? base : "en";
+  return SUPPORTED_LANGUAGE_CODE_SET.has(base) ? base : "en";
 }
 
 const initializeI18n = (instance: I18nInstance) => {
@@ -59,7 +58,10 @@ const initializeI18n = (instance: I18nInstance) => {
       .use(LanguageDetector)
       .use(initReactI18next)
       .init({
-        fallbackLng: "en",
+        // Arabic is fully translated and is the app's primary RTL locale;
+        // skipping the English fallback there avoids a second 50 KB locale
+        // request on every cold load. Other locales keep the English fallback.
+        fallbackLng: { default: ["en"], ar: [] },
         debug: import.meta.env.NODE_ENV === "development",
         detection: {
           convertDetectedLanguage: normalizeDetectedLanguage,

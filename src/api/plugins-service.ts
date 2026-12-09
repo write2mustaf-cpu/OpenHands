@@ -133,10 +133,19 @@ class PluginsService {
         "Reading plugin files is only available on a local backend.",
       );
     }
+    const normalizedRelativePath = relativePath.replace(/\\/g, "/");
+    if (
+      !normalizedRelativePath ||
+      normalizedRelativePath.startsWith("/") ||
+      normalizedRelativePath.split("/").includes("..") ||
+      normalizedRelativePath.includes("\0")
+    ) {
+      throw new Error("INVALID_PLUGIN_FILE_PATH");
+    }
 
     const buffer = await new FileClient(
       getAgentServerClientOptions(),
-    ).downloadFile(`${basePath}/${relativePath}`);
+    ).downloadFile(`${basePath}/${normalizedRelativePath}`);
     if (isLikelyBinary(buffer)) {
       return { kind: "binary", text: null };
     }

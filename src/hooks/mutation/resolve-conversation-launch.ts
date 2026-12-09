@@ -26,6 +26,8 @@ import type { DeploymentCapabilities } from "#/manifests/types";
 import { ensureDefaultAgentProfileMigrated } from "#/hooks/use-migrate-default-agent-profile";
 import i18n from "#/i18n";
 import { I18nKey } from "#/i18n/declaration";
+import { useAgentMemoryStore } from "#/stores/agent-memory-store";
+import { buildAgentMemoryContext } from "#/utils/agent-memory-context";
 
 export interface ConversationLaunch {
   /** Unset only on cloud, which launches its own default without one. */
@@ -251,11 +253,31 @@ export async function launchConversation(
       }
     : {};
   assertActiveEnvironment(requestedEnvironment);
+  const memoryState = useAgentMemoryStore.getState();
+  const memory = memoryState.settings.enabled
+    ? buildAgentMemoryContext({
+        memories: memoryState.memories,
+        revision: memoryState.revision,
+        query: options.initialUserMsg,
+        workingDir: options.workingDirOverride,
+      })
+    : null;
   const task = await AgentServerConversationService.createConversation({
     ...options,
     ...setupCapabilities,
     ...launchProfileOptions(launch),
+    ...(memory?.text ? { agentMemory: memory.text } : {}),
   });
+  if (memory?.text && task.status !== "ERROR") {
+    useAgentMemoryStore
+      .getState()
+      .markConversationSynced(`task-${task.id}`, memory.revision);
+    if (task.app_conversation_id) {
+      useAgentMemoryStore
+        .getState()
+        .markConversationSynced(task.app_conversation_id, memory.revision);
+    }
+  }
   // The chat LLM picker names this profile even when several share a model
   // (#1082). Cloud conversations don't use local LLM profiles.
   if (!context.isCloud && task.app_conversation_id && launch.llmProfile) {

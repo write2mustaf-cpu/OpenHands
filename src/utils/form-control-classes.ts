@@ -56,7 +56,7 @@ export const chatInputPillButtonClassName = cn(
 
 /** Circular icon triggers in the chat input actions row. */
 export const chatInputIconButtonClassName = cn(
-  "flex items-center justify-center rounded-full text-muted cursor-pointer",
+  "flex size-8 items-center justify-center rounded-full text-muted cursor-pointer",
   formControlTransitionClassName,
   formControlMutedHoverClassName,
 );

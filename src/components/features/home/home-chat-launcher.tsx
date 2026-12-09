@@ -1,9 +1,8 @@
 import { useConversationLaunchStore } from "#/stores/conversation-launch-store";
 import { useConversationWorkspace } from "#/hooks/query/use-conversation-workspace";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { ConversationStartupProgress } from "#/components/features/chat/conversation-startup-progress";
 import { CustomChatInput } from "#/components/features/chat/custom-chat-input";
 import { useActiveBackend } from "#/contexts/active-backend-context";
 import { useCreateConversation } from "#/hooks/mutation/use-create-conversation";
@@ -46,26 +45,58 @@ import { useSettings } from "#/hooks/query/use-settings";
 import { WorkspaceModeSelector } from "#/components/features/chat/workspace-mode-selector";
 import type { PluginSpec } from "#/api/conversation-service/agent-server-conversation-service.types";
 import { markAutomationSetupHandoff } from "#/api/automation-setup-handoff-store";
-import { PluginPickerModal } from "#/components/features/plugins/plugin-picker-modal";
 import { PluginPickerTrigger } from "#/components/features/plugins/plugin-picker-trigger";
-import { RecommendedAutomationsLauncher } from "#/components/features/automations/recommended-automations-launcher";
 import { useHomeRecommendedAutomationsDismissed } from "./use-home-recommended-automations-dismissed";
 import { writeHomeRecommendedAutomationsDismissed } from "./home-recommended-automations-storage";
-import { PinnedAutomationsDashboard } from "./featured-automations/pinned-automations-dashboard";
-import { RunningAutomationsList } from "./featured-automations/running-automations-list";
 import { HomeHeaderTitle } from "./home-header/home-header-title";
 import { HomePromptSuggestions } from "./home-prompt-suggestions";
 import { HomeLauncherModeToggle } from "./home-launcher-mode-toggle";
 import type { HomeLauncherMode } from "./home-launcher-mode-toggle";
 import { OpenLauncherButton } from "./open-launcher-button";
-import { OpenWorkspaceDialog } from "./open-workspace-dialog";
-import { OpenRepositoryDialog } from "./open-repository-dialog";
 import { HomeGitControlBarPreview } from "./home-git-control-bar-preview";
+import type { ToolRepositorySpec } from "#/types/tool-repositories";
+import { buildToolRepositoriesSystemContext } from "#/utils/tool-repositories";
 
 // How long a create may run before the "Creating conversation…" toast appears.
 const CREATING_TOAST_DELAY_MS = 600;
 // Once shown, how long it stays up at least, so it never flashes.
 const CREATING_TOAST_MIN_VISIBLE_MS = 700;
+
+const ConversationStartupProgress = lazy(() =>
+  import("#/components/features/chat/conversation-startup-progress").then(
+    (m) => ({ default: m.ConversationStartupProgress }),
+  ),
+);
+const PluginPickerModal = lazy(() =>
+  import("#/components/features/plugins/plugin-picker-modal").then((m) => ({
+    default: m.PluginPickerModal,
+  })),
+);
+const OpenWorkspaceDialog = lazy(() =>
+  import("./open-workspace-dialog").then((m) => ({
+    default: m.OpenWorkspaceDialog,
+  })),
+);
+const OpenRepositoryDialog = lazy(() =>
+  import("./open-repository-dialog").then((m) => ({
+    default: m.OpenRepositoryDialog,
+  })),
+);
+const RecommendedAutomationsLauncher = lazy(() =>
+  import("#/components/features/automations/recommended-automations-launcher").then(
+    (m) => ({ default: m.RecommendedAutomationsLauncher }),
+  ),
+);
+const PinnedAutomationsDashboard = lazy(() =>
+  import("./featured-automations/pinned-automations-dashboard").then((m) => ({
+    default: m.PinnedAutomationsDashboard,
+  })),
+);
+const RunningAutomationsList = lazy(() =>
+  import("./featured-automations/running-automations-list").then((m) => ({
+    default: m.RunningAutomationsList,
+  })),
+);
 
 export function HomeChatLauncher() {
   const { t } = useTranslation("openhands");
@@ -93,6 +124,9 @@ export function HomeChatLauncher() {
     setSelection: setRepositorySelection,
     clearSelection: clearRepositorySelection,
   } = useRememberedRepositorySelection(backend.id, !isLocal);
+  const [toolRepositories, setToolRepositories] = useState<
+    ToolRepositorySpec[]
+  >([]);
   const { data: settings } = useSettings();
   const [lastUsedWorkspaceMode] = useState(readStoredLocalWorkspaceMode);
   const [pickedWorkspaceMode, setPickedWorkspaceMode] =
@@ -246,6 +280,21 @@ export function HomeChatLauncher() {
             ? { gitProviderId: repositorySelection.repository.git_provider_id }
             : {}),
         },
+        ...((toolRepositories?.length ?? 0) > 0
+          ? {
+              toolRepositories,
+              conversationSystemSuffix: buildToolRepositoriesSystemContext(
+                {
+                  fullName: repositorySelection.repository.full_name,
+                  branch: repositorySelection.branch.name,
+                  provider:
+                    repositorySelection.provider ??
+                    repositorySelection.repository.git_provider,
+                },
+                toolRepositories,
+              ),
+            }
+          : {}),
       };
     }
 
@@ -470,25 +519,27 @@ export function HomeChatLauncher() {
                 </ul>
               )}
             </div>
-            <ConversationStartupProgress
-              key={activeLaunch.id}
-              error={activeLaunch.error}
-              onEdit={() => {
-                useConversationLaunchStore.getState().remove(activeLaunch.id);
-                setPendingLaunchId(null);
-                restoreMessageToInputIfEmpty(activeLaunch.message);
-                if (activeLaunch.attachments) {
-                  const composer = useConversationStore.getState();
-                  composer.addImages(activeLaunch.attachments.images);
-                  composer.addFiles(activeLaunch.attachments.files);
-                  for (const name of activeLaunch.attachments
-                    .imagesMarkedUploadAsFile) {
-                    if (!composer.imagesMarkedUploadAsFile.includes(name))
-                      composer.toggleImageUploadAsFile(name);
+            <Suspense fallback={null}>
+              <ConversationStartupProgress
+                key={activeLaunch.id}
+                error={activeLaunch.error}
+                onEdit={() => {
+                  useConversationLaunchStore.getState().remove(activeLaunch.id);
+                  setPendingLaunchId(null);
+                  restoreMessageToInputIfEmpty(activeLaunch.message);
+                  if (activeLaunch.attachments) {
+                    const composer = useConversationStore.getState();
+                    composer.addImages(activeLaunch.attachments.images);
+                    composer.addFiles(activeLaunch.attachments.files);
+                    for (const name of activeLaunch.attachments
+                      .imagesMarkedUploadAsFile) {
+                      if (!composer.imagesMarkedUploadAsFile.includes(name))
+                        composer.toggleImageUploadAsFile(name);
+                    }
                   }
-                }
-              }}
-            />
+                }}
+              />
+            </Suspense>
           </div>
         )}
         <div
@@ -598,47 +649,61 @@ export function HomeChatLauncher() {
             activeLaunch && "hidden",
           )}
         >
-          {/* @spec HL-002 — Only Home's rail is dismissible; dismissal unmounts it, inset included */}
-          {!isRecommendedAutomationsDismissed && (
-            <RecommendedAutomationsLauncher
-              variant="rail"
-              dismissible
-              onDismiss={() => writeHomeRecommendedAutomationsDismissed(true)}
-            />
-          )}
-          <PinnedAutomationsDashboard />
-          <RunningAutomationsList />
+          <Suspense fallback={null}>
+            {/* @spec HL-002 — Only Home's rail is dismissible; dismissal unmounts it, inset included */}
+            {!isRecommendedAutomationsDismissed && (
+              <RecommendedAutomationsLauncher
+                variant="rail"
+                dismissible
+                onDismiss={() => writeHomeRecommendedAutomationsDismissed(true)}
+              />
+            )}
+            <PinnedAutomationsDashboard />
+            <RunningAutomationsList />
+          </Suspense>
         </div>
       </div>
 
-      {isLocal ? (
-        <OpenWorkspaceDialog
-          isOpen={isDialogOpen}
-          onClose={() => setIsDialogOpen(false)}
-          onConfirm={setPendingWorkspace}
-        />
-      ) : (
-        <OpenRepositoryDialog
-          isOpen={isDialogOpen}
-          onClose={() => setIsDialogOpen(false)}
-          onConfirm={({ repository, branch, provider }) => {
-            setRepositorySelection({
-              repository,
-              branch,
-              provider: provider ?? repository.git_provider,
-            });
-            setPickedWorkspaceMode("local_repo");
-          }}
-        />
-      )}
+      {isDialogOpen ? (
+        <Suspense fallback={null}>
+          {isLocal ? (
+            <OpenWorkspaceDialog
+              isOpen
+              onClose={() => setIsDialogOpen(false)}
+              onConfirm={setPendingWorkspace}
+            />
+          ) : (
+            <OpenRepositoryDialog
+              isOpen
+              onClose={() => setIsDialogOpen(false)}
+              onConfirm={({
+                repository,
+                branch,
+                provider,
+                toolRepositories: selectedToolRepositories,
+              }) => {
+                setRepositorySelection({
+                  repository,
+                  branch,
+                  provider: provider ?? repository.git_provider,
+                });
+                setToolRepositories(selectedToolRepositories ?? []);
+                setPickedWorkspaceMode("local_repo");
+              }}
+            />
+          )}
+        </Suspense>
+      ) : null}
 
-      {isPluginPickerOpen && (
-        <PluginPickerModal
-          selected={selectedPlugins}
-          onChange={setSelectedPlugins}
-          onClose={() => setIsPluginPickerOpen(false)}
-        />
-      )}
+      {isPluginPickerOpen ? (
+        <Suspense fallback={null}>
+          <PluginPickerModal
+            selected={selectedPlugins}
+            onChange={setSelectedPlugins}
+            onClose={() => setIsPluginPickerOpen(false)}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

@@ -94,6 +94,9 @@ export function McpLogoBadge({
           src={entry.logoUrl}
           alt={`${entry.name} logo`}
           className="h-full w-full object-contain p-[22%]"
+          loading="lazy"
+          decoding="async"
+          fetchPriority="low"
           onError={(e) => {
             const image = e.currentTarget;
             image.style.display = "none";

@@ -19,11 +19,6 @@ import {
   localizedExtensionLabel,
 } from "./extensions-navigation";
 
-/**
- * The Skills item points to a cloud-hosted page; so does the MCP Servers item
- * on an OpenHands Enterprise instance with organization MCP servers on.
- */
-const CLOUD_LINKED_EXTENSION_PATH = "/skills";
 /** Backend-installed artifacts are not available on Cloud backends yet. */
 const CLOUD_HIDDEN_EXTENSION_PATHS = new Set(["/plugins", "/apps"]);
 
@@ -45,19 +40,13 @@ export function ExtensionsMobileHub() {
           (item) =>
             !(CLOUD_HIDDEN_EXTENSION_PATHS.has(item.to) && isCloudBackend),
         ).map((item) => {
-          const isCloudSkillsLink =
-            item.to === CLOUD_LINKED_EXTENSION_PATH && isCloudBackend;
-          let externalUrl: string | null = null;
-          if (isCloudSkillsLink) {
-            externalUrl = `${backend.host.replace(/\/+$/, "")}/settings/skills`;
-          } else if (item.to === "/mcp") {
-            externalUrl = cloudMcpSettingsUrl;
-          }
+          const isCloudSkillsLink = item.path === "/skills" && isCloudBackend;
+          const externalUrl = item.to === "/mcp" ? cloudMcpSettingsUrl : null;
           if (externalUrl) {
             return (
               <a
                 key={item.to}
-                data-testid={`sidebar-extensions-${item.to}`}
+                data-testid={item.testId ?? `sidebar-extensions-${item.to}`}
                 href={externalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -84,9 +73,13 @@ export function ExtensionsMobileHub() {
             <SidebarNavLink
               key={item.to}
               to={item.to}
-              label={localizedExtensionLabel(t, item)}
+              label={
+                isCloudSkillsLink
+                  ? t(I18nKey.SIDEBAR$SKILLS_AND_PLUGINS_CLOUD_LINK)
+                  : localizedExtensionLabel(t, item)
+              }
               end={item.end}
-              testId={`sidebar-extensions-${item.to}`}
+              testId={item.testId ?? `sidebar-extensions-${item.to}`}
               icon={item.icon}
               disabled={item.comingSoon}
             />

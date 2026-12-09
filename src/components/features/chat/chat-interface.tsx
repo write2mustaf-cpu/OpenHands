@@ -82,6 +82,10 @@ import { I18nKey } from "#/i18n/declaration";
 import { hasConversationStarted } from "./components/resolve-picker-kind";
 import { ComposerDockedProvider } from "#/context/composer-docked-context";
 import { isContentEmpty } from "./utils/chat-input.utils";
+import { ManagedSkillsIndicator } from "#/components/features/managed-skills/managed-skills-indicator";
+import { ToolRepositoriesBar } from "#/components/features/tool-repositories/tool-repositories-bar";
+import { PreviewPanel } from "#/components/features/preview/preview-panel";
+import { resolvePreviewProjectDir } from "#/utils/preview";
 
 // Ctrl/Cmd+Enter in a text field that holds text belongs to that field (the
 // composer sends it); an empty field or any other target builds the plan.
@@ -100,14 +104,12 @@ function isTextFieldWithText(target: EventTarget | null): boolean {
 }
 
 export function ChatInterface({
-  showGitControlBar = true,
   showEmptyStateSuggestions = true,
   composerDockTarget = null,
   onDockedComposerSubmit,
   minimalComposer = false,
   composerPlaceholder,
 }: {
-  showGitControlBar?: boolean;
   showEmptyStateSuggestions?: boolean;
   composerDockTarget?: HTMLElement | null;
   onDockedComposerSubmit?: () => void;
@@ -195,6 +197,11 @@ export function ChatInterface({
   // and show an explanatory banner. For local backends sandbox_status is
   // always null, so this is effectively a no-op for non-cloud use.
   const { data: activeConversation } = useActiveConversation();
+  const previewProjectDir = resolvePreviewProjectDir({
+    workingDir: activeConversation?.workspace?.working_dir,
+    selectedWorkspace: activeConversation?.selected_workspace,
+    selectedRepository: activeConversation?.selected_repository,
+  });
   const sandboxStatus = activeConversation?.sandbox_status ?? null;
   const isArchivedConversation = useIsArchivedConversation();
 
@@ -783,6 +790,9 @@ export function ChatInterface({
         enabled={isComposerDocked}
         minimal={isMinimalComposer}
       >
+        {!isMinimalComposer ? (
+          <ManagedSkillsIndicator conversationId={conversationId} />
+        ) : null}
         <InteractiveChatBox
           onSubmit={(content, images, files) => {
             if (isComposerDocked) onDockedComposerSubmit?.();
@@ -790,7 +800,6 @@ export function ChatInterface({
           }}
           disabled={isTask || isNewConversationPending || llmBlocked}
           hasStartedConversation={hasStartedConversation}
-          showGitControlBar={showGitControlBar}
           placeholder={
             isMinimalComposer
               ? t(I18nKey.AUTOMATION_SETUP$DOCKED_COMPOSER_PLACEHOLDER)
@@ -812,6 +821,13 @@ export function ChatInterface({
     <WorkspaceFilesForChatProvider>
       <ScrollProvider value={scrollProviderValue}>
         <div className={CHAT_BODY_CLASS_NAME} data-testid="chat-interface">
+          <ToolRepositoriesBar />
+          {!isTask ? (
+            <PreviewPanel
+              conversationId={conversationId}
+              projectDir={previewProjectDir}
+            />
+          ) : null}
           {sessionHistoryKnown &&
             !hasSubstantiveAgentActions &&
             !hasPendingUserMessages &&

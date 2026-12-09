@@ -63,6 +63,7 @@ describe("the command menu settings group", () => {
       "llm-settings",
       "meta-llm-settings",
       "agent-context-settings",
+      "agent-memory-settings",
       "verification-settings",
       "runtime-settings",
       "app-settings",

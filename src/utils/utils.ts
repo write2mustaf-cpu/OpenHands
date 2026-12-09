@@ -454,6 +454,25 @@ export const getCreateNewBranchPrompt = (): string =>
   "Please create a new branch with a descriptive name related to the work you plan to do.";
 
 /**
+ * Generate a prompt that brings the current branch and its remote up to date.
+ * @param gitProvider The git provider
+ * @returns The git sync prompt
+ */
+export const getGitSyncPrompt = (gitProvider: Provider): string => {
+  const providerName = getProviderName(gitProvider);
+
+  return `Please sync the current branch with ${providerName}: fetch and pull the latest remote changes, then push any local commits to the same branch. Do not create a pull request.`;
+};
+
+/**
+ * Generate a prompt that switches to an existing branch without creating one.
+ * @param branchName The exact branch name selected by the user
+ * @returns The branch switch prompt
+ */
+export const getGitSwitchBranchPrompt = (branchName: string): string =>
+  `Please switch the workspace to the existing branch ${JSON.stringify(branchName)}. Do not create a new branch. Confirm the current branch after switching.`;
+
+/**
  * Check if a task is currently being polled (loading state)
  * @param taskStatus The task status string (e.g., "WORKING", "ERROR", "READY")
  * @returns True if the task is in a loading state (not ERROR and not READY)

@@ -10,6 +10,7 @@ import { getAgentServerWorkingDir } from "#/api/agent-server-config";
 import { useConversationSkills } from "#/hooks/query/use-conversation-skills";
 import { useActiveConversation } from "#/hooks/query/use-active-conversation";
 import { useSkillEnabledFilter } from "#/hooks/use-skill-enablement";
+import { useManagedSkillsStore } from "#/stores/managed-skills-store";
 import {
   groupSkillsByScope,
   SKILL_SCOPE_ORDER,
@@ -21,6 +22,7 @@ import { SkillsModalSection } from "./skills-modal-section";
 import { SkillsLoadingState } from "./skills-loading-state";
 import { SkillsEmptyState } from "./skills-empty-state";
 import { SkillItem } from "./skill-item";
+import { ConversationManagedSkillsSection } from "./conversation-managed-skills-section";
 
 interface SkillsModalProps {
   onClose: () => void;
@@ -50,6 +52,9 @@ export function SkillsModal({ onClose }: SkillsModalProps) {
   const { data: conversation } = useActiveConversation();
   const isSkillEnabled = useSkillEnabledFilter(
     conversation?.launched_agent_profile?.agent_profile_id,
+  );
+  const managedSkillCount = useManagedSkillsStore(
+    (state) => state.skills.length,
   );
 
   // The modal reports what the conversation actually has, so it lists the
@@ -89,9 +94,12 @@ export function SkillsModal({ onClose }: SkillsModalProps) {
         />
 
         <div className="w-full conversation-dialog-reading-height overflow-auto rounded-md border border-border bg-surface-raised custom-scrollbar-always">
+          <ConversationManagedSkillsSection onClose={onClose} />
           {isLoading ? (
             <SkillsLoadingState />
-          ) : isError || !skills || visibleSkills.length === 0 ? (
+          ) : isError ||
+            !skills ||
+            (visibleSkills.length === 0 && managedSkillCount === 0) ? (
             <SkillsEmptyState isError={isError} />
           ) : (
             groupedSkills && (

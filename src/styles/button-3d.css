@@ -1,0 +1,217 @@
+/*
+ * Central 3D button treatment.
+ *
+ * Buttons keep their existing colour, size, and label. This layer only adds a
+ * pill silhouette, a same-hue top light / bottom shade, a crisp rim, edge
+ * highlights, and a soft elevation that compresses on press. Row-like
+ * controls, menus, tabs, and switches opt out because they are surfaces rather
+ * than action buttons.
+ */
+
+:root {
+  --oh-button-3d-radius: 999px;
+  --oh-button-3d-highlight: rgba(255, 255, 255, 0.18);
+  --oh-button-3d-sheen: rgba(255, 255, 255, 0.12);
+  --oh-button-3d-shade: rgba(0, 0, 0, 0.24);
+  --oh-button-3d-edge-light: rgba(255, 255, 255, 0.12);
+  --oh-button-3d-edge-dark: rgba(0, 0, 0, 0.3);
+  --oh-button-3d-rim: rgba(255, 255, 255, 0.12);
+  --oh-button-3d-shadow: rgba(0, 0, 0, 0.45);
+  --oh-button-3d-upper-glow: rgba(255, 255, 255, 0.08);
+  --oh-button-3d-pressed-shadow: rgba(0, 0, 0, 0.38);
+}
+
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --oh-button-3d-highlight: light-dark(
+      rgba(255, 255, 255, 0.62),
+      rgba(255, 255, 255, 0.22)
+    );
+    --oh-button-3d-sheen: light-dark(
+      rgba(255, 255, 255, 0.5),
+      rgba(255, 255, 255, 0.14)
+    );
+    --oh-button-3d-shade: light-dark(
+      rgba(0, 0, 0, 0.1),
+      rgba(0, 0, 0, 0.32)
+    );
+    --oh-button-3d-edge-light: light-dark(
+      rgba(255, 255, 255, 0.55),
+      rgba(255, 255, 255, 0.16)
+    );
+    --oh-button-3d-edge-dark: light-dark(
+      rgba(0, 0, 0, 0.14),
+      rgba(0, 0, 0, 0.42)
+    );
+    --oh-button-3d-rim: light-dark(
+      rgba(15, 23, 42, 0.18),
+      rgba(255, 255, 255, 0.16)
+    );
+    --oh-button-3d-shadow: light-dark(
+      rgba(15, 23, 42, 0.22),
+      rgba(0, 0, 0, 0.62)
+    );
+    --oh-button-3d-upper-glow: light-dark(
+      rgba(255, 255, 255, 0.7),
+      rgba(255, 255, 255, 0.1)
+    );
+    --oh-button-3d-pressed-shadow: light-dark(
+      rgba(15, 23, 42, 0.18),
+      rgba(0, 0, 0, 0.52)
+    );
+  }
+}
+
+@layer components {
+  button:not([data-button-3d="flat"]):not([role="switch"]):not(
+      [role="tab"]
+    ):not([role="menuitem"]):not([role="option"]):not([role="checkbox"]):not([class*="text-start"]):not([data-file-tree-row]):not(
+      .bg-transparent
+    ):not(.underline) {
+    border-radius: var(--oh-button-3d-radius) !important;
+  }
+
+  button:not(:disabled):not([data-button-3d="flat"]):not([role="switch"]):not(
+      [role="tab"]
+    ):not([role="menuitem"]):not([role="option"]):not([role="checkbox"]):not([class*="text-start"]):not([data-file-tree-row]):not(
+      .bg-transparent
+    ):not(.underline) {
+    background-image:
+      radial-gradient(
+        120% 95% at 50% 0%,
+        var(--oh-button-3d-sheen) 0%,
+        transparent 58%
+      ),
+      linear-gradient(
+        180deg,
+        var(--oh-button-3d-highlight) 0%,
+        transparent 48%,
+        var(--oh-button-3d-shade) 100%
+      ) !important;
+    box-shadow:
+      0 0 0 1px var(--oh-button-3d-rim),
+      inset 0 1px 0 var(--oh-button-3d-edge-light),
+      inset 0 -1px 0 var(--oh-button-3d-edge-dark),
+      0 -1px 2px var(--oh-button-3d-upper-glow),
+      0 4px 6px -2px var(--oh-button-3d-shadow),
+      0 1px 2px var(--oh-button-3d-shadow);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:not(:disabled):not([data-button-3d="flat"]):not(
+        [role="switch"]
+      ):not([role="tab"]):not([role="menuitem"]):not([role="option"]):not(
+        [role="checkbox"]
+      ):not([class*="text-start"]):not([data-file-tree-row]):not(
+        .bg-transparent
+      ):not(.underline):hover:not(:active) {
+      box-shadow:
+        0 0 0 1px var(--oh-button-3d-rim),
+        inset 0 1px 0 var(--oh-button-3d-edge-light),
+        inset 0 -1px 0 var(--oh-button-3d-edge-dark),
+        0 -1px 2px var(--oh-button-3d-upper-glow),
+        0 6px 10px -3px var(--oh-button-3d-shadow),
+        0 2px 3px var(--oh-button-3d-shadow);
+      translate: 0 -1px;
+    }
+  }
+
+  button:not(:disabled):not([data-button-3d="flat"]):not([role="switch"]):not(
+      [role="tab"]
+    ):not([role="menuitem"]):not([role="option"]):not([role="checkbox"]):not([class*="text-start"]):not([data-file-tree-row]):not(
+      .bg-transparent
+    ):not(.underline):active {
+    background-image:
+      radial-gradient(
+        120% 95% at 50% 100%,
+        var(--oh-button-3d-sheen) 0%,
+        transparent 58%
+      ),
+      linear-gradient(
+        180deg,
+        var(--oh-button-3d-shade) 0%,
+        transparent 52%,
+        var(--oh-button-3d-highlight) 100%
+      ) !important;
+    box-shadow:
+      0 0 0 1px var(--oh-button-3d-rim),
+      inset 0 2px 4px var(--oh-button-3d-pressed-shadow),
+      inset 0 1px 0 var(--oh-button-3d-edge-dark),
+      0 1px 1px var(--oh-button-3d-shadow);
+    translate: 0 2px;
+  }
+
+  button:disabled:not([data-button-3d="flat"]):not([role="switch"]):not(
+      [role="tab"]
+    ):not([role="menuitem"]):not([role="option"]):not([role="checkbox"]):not([class*="text-start"]):not([data-file-tree-row]) {
+    border-radius: var(--oh-button-3d-radius) !important;
+    background-image: none !important;
+    box-shadow: none;
+    translate: none;
+  }
+
+  [data-testid="mobile-tab-bar"] a[aria-current="page"] {
+    border-radius: var(--oh-button-3d-radius) !important;
+    background-image:
+      radial-gradient(
+        120% 95% at 50% 0%,
+        var(--oh-button-3d-sheen) 0%,
+        transparent 58%
+      ),
+      linear-gradient(
+        180deg,
+        var(--oh-button-3d-highlight) 0%,
+        transparent 52%,
+        var(--oh-button-3d-shade) 100%
+      );
+    box-shadow:
+      0 0 0 1px var(--oh-button-3d-rim),
+      inset 0 1px 0 var(--oh-button-3d-edge-light),
+      inset 0 -1px 0 var(--oh-button-3d-edge-dark),
+      0 -1px 2px var(--oh-button-3d-upper-glow),
+      0 4px 6px -2px var(--oh-button-3d-shadow),
+      0 1px 2px var(--oh-button-3d-shadow);
+    translate: 0 -1px;
+  }
+
+  [data-testid="mobile-tab-bar"] a[aria-current="page"]:active {
+    background-image:
+      radial-gradient(
+        120% 95% at 50% 100%,
+        var(--oh-button-3d-sheen) 0%,
+        transparent 58%
+      ),
+      linear-gradient(
+        180deg,
+        var(--oh-button-3d-shade) 0%,
+        transparent 52%,
+        var(--oh-button-3d-highlight) 100%
+      ) !important;
+    box-shadow:
+      0 0 0 1px var(--oh-button-3d-rim),
+      inset 0 2px 4px var(--oh-button-3d-pressed-shadow),
+      inset 0 1px 0 var(--oh-button-3d-edge-dark),
+      0 1px 1px var(--oh-button-3d-shadow);
+    translate: 0 2px;
+  }
+}
+
+button:not(:disabled):not([data-button-3d="flat"]),
+[data-testid="mobile-tab-bar"] a[aria-current="page"] {
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    background-image 120ms ease,
+    opacity 120ms ease,
+    transform 120ms ease,
+    translate 120ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  [data-testid="mobile-tab-bar"] a {
+    transition-duration: 0.01ms !important;
+  }
+}

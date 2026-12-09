@@ -84,4 +84,11 @@ describe("plugin-spec-identity", () => {
     expect(matchesPluginPickerSearch(catalogPlugin, "WEATHER")).toBe(true);
     expect(matchesPluginPickerSearch(catalogPlugin, "nonexistent")).toBe(false);
   });
+
+  it("folds Arabic orthography when filtering", () => {
+    const arabicPlugin = { ...catalogPlugin, name: "مراجعة الكود" };
+
+    expect(matchesPluginPickerSearch(arabicPlugin, "مراجعه")).toBe(true);
+    expect(matchesPluginPickerSearch(arabicPlugin, "مُرَاجَعَة")).toBe(true);
+  });
 });

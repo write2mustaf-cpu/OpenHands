@@ -180,6 +180,7 @@ describe("SkillsPluginsScreen", () => {
     await user.click(
       await screen.findByTestId("plugin-detail-uninstall-demo-plugin"),
     );
+    await user.click(await screen.findByTestId("confirm-button"));
 
     await waitFor(() =>
       expect(uninstallSpy).toHaveBeenCalledWith("demo-plugin"),

@@ -1313,6 +1313,23 @@ code .token {
   max-height: 60vh;
 }
 
+@utility extension-dialog-height {
+  max-height: 92vh;
+}
+
+@utility extension-dialog-height-sm {
+  max-height: 90vh;
+}
+
+@utility pull-refresh-indicator {
+  height: var(--pull-height);
+  opacity: var(--pull-opacity);
+}
+
+@utility progress-fill-width {
+  width: var(--progress-width);
+}
+
 @utility automation-log-min-height {
   min-height: 12rem;
 }

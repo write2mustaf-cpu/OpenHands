@@ -100,19 +100,6 @@ vi.mock("#/components/shared/modals/settings/settings-modal", () => ({
   SettingsModal: () => null,
 }));
 
-vi.mock("#/components/features/settings/agent-canvas-version-tile", () => ({
-  AgentCanvasVersionTile: ({
-    hideWhenUpToDate,
-  }: {
-    hideWhenUpToDate?: boolean;
-  } = {}) =>
-    hideWhenUpToDate ? (
-      <button type="button" data-testid="agent-canvas-version-tile">
-        Agent Canvas version
-      </button>
-    ) : null,
-}));
-
 vi.mock("#/components/features/backends/backend-selector", () => ({
   BackendSelector: ({
     onSelectOption,

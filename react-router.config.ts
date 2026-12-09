@@ -93,10 +93,40 @@ const unpackClientDirectory = async () => {
   await unpackClientDirectoryPromise;
 };
 
+/**
+ * React Router's SPA route discovery preloads every route chunk. The browser
+ * still imports them through the route manifest, so the hints only make the
+ * entry and current route compete with ~85 unrelated chunks for bandwidth.
+ */
+const stripRoutePreloadHints = async () => {
+  const fs = await import("fs");
+  const path = await import("path");
+  const buildDir = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "build",
+  );
+
+  for (const indexPath of [
+    path.join(buildDir, "index.html"),
+    path.join(buildDir, "client", "index.html"),
+  ]) {
+    try {
+      const html = await fs.promises.readFile(indexPath, "utf8");
+      const stripped = html.replace(/<link rel="modulepreload"[^>]*>\s*/g, "");
+      if (stripped !== html) await fs.promises.writeFile(indexPath, stripped);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
+};
+
 export default {
   appDirectory: "src",
   ...(basename ? { basename } : {}),
-  buildEnd: unpackClientDirectory,
+  buildEnd: async () => {
+    await unpackClientDirectory();
+    await stripRoutePreloadHints();
+  },
   presets: [vercelPreset()],
   ssr: false,
 } satisfies Config;

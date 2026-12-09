@@ -9,14 +9,17 @@ import {
 } from "#/hooks/query/use-backends-health";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
+import { iconButtonClassName } from "#/utils/icon-button-classes";
 import { BackendStatusDot } from "./backend-status-dot";
 import { BackendVersion } from "./backend-version";
 import { DeviceFlowAuth } from "./device-flow-auth";
 import { getBackendStatusLabel } from "./backend-status-label";
 import { getLockedCloudHost } from "#/api/agent-server-config";
 
-const ROW_ACTION_BUTTON_CLASS =
-  "inline-flex cursor-pointer items-center justify-center rounded-md p-1 text-muted transition-colors hover:bg-interactive-hover hover:text-contrast";
+const ROW_ACTION_BUTTON_CLASS = cn(
+  iconButtonClassName,
+  "size-10 text-muted hover:bg-interactive-hover hover:text-contrast",
+);
 
 interface BackendRowProps {
   backend: Backend;
@@ -70,7 +73,7 @@ export function BackendRow({
 
   return (
     <li
-      className="flex items-stretch"
+      className="flex flex-col sm:flex-row sm:items-stretch"
       data-testid={`manage-backends-row-${backend.name}`}
     >
       <button
@@ -127,7 +130,7 @@ export function BackendRow({
               : t(I18nKey.BACKEND$KIND_LOCAL)}
         </span>
       </button>
-      <div className="flex shrink-0 items-center gap-2 px-3 py-3">
+      <div className="flex shrink-0 items-center justify-end gap-2 px-3 pb-3 sm:py-3">
         {isCloudLoggedOut && onLogin ? (
           <DeviceFlowAuth
             host={backend.host}
@@ -150,9 +153,10 @@ export function BackendRow({
             onClick={onEdit}
             aria-label={t(I18nKey.BACKEND$EDIT)}
             data-testid={`manage-backends-edit-${backend.name}`}
+            data-button-3d="flat"
             className={ROW_ACTION_BUTTON_CLASS}
           >
-            <Pencil aria-hidden className="size-4" strokeWidth={2} />
+            <Pencil aria-hidden className="size-5" strokeWidth={2} />
           </button>
         )}
         {!lockedCloudHost && (
@@ -161,9 +165,10 @@ export function BackendRow({
             onClick={onRemove}
             aria-label={t(I18nKey.BACKEND$REMOVE)}
             data-testid={`manage-backends-remove-${backend.name}`}
+            data-button-3d="flat"
             className={ROW_ACTION_BUTTON_CLASS}
           >
-            <Trash2 aria-hidden className="size-4" strokeWidth={2} />
+            <Trash2 aria-hidden className="size-5" strokeWidth={2} />
           </button>
         )}
       </div>

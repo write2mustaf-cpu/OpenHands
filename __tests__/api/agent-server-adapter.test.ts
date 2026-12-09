@@ -1353,6 +1353,20 @@ describe("profile launch additions", () => {
     expect(appended).not.toContain("MARKER-GLOBAL-RULES");
   });
 
+  it("prepends Agent Memory to the system suffix", () => {
+    const payload = buildStartConversationRequest({
+      ...PROFILE,
+      settings: DEFAULT_SETTINGS,
+      query: "hello",
+      agentMemory:
+        "<AGENT_MEMORY_CONTEXT>Always use pnpm.</AGENT_MEMORY_CONTEXT>",
+    });
+
+    const appended = additionsOf(payload)?.system_message_suffix_append;
+    expect(appended?.startsWith("<AGENT_MEMORY_CONTEXT>")).toBe(true);
+    expect(appended).toContain("Always use pnpm.");
+  });
+
   it("carries runtime services on an ACP profile launch too", () => {
     const payload = buildStartConversationRequest({
       settings: DEFAULT_SETTINGS,

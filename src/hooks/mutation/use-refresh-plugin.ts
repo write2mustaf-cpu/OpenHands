@@ -22,6 +22,9 @@ export function useRefreshPlugin() {
     mutationFn: (name: string) => PluginsManagementService.refreshPlugin(name),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: PLUGINS_QUERY_KEYS.installed });
+      queryClient.invalidateQueries({
+        queryKey: PLUGINS_QUERY_KEYS.fileContent,
+      });
       displaySuccessToast(t(I18nKey.SETTINGS$PLUGINS_REFRESH_SUCCESS));
     },
     onError: (error) => displayApiErrorToast(error, t(I18nKey.ERROR$GENERIC)),

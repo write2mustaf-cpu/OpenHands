@@ -3,6 +3,7 @@ import {
   Bot,
   Brain,
   Container,
+  Database,
   Home,
   Keyboard,
   KeyRound,
@@ -44,6 +45,7 @@ export const COMMAND_MENU_ROUTE = {
   metaLlmSettings: "/settings/meta-llm",
   condenserSettings: "/settings/condenser",
   agentContextSettings: "/settings/agent-context",
+  agentMemorySettings: "/settings/agent-memory",
   verificationSettings: "/settings/verification",
   runtimeSettings: "/settings/runtime",
   appSettings: "/settings/app",
@@ -66,6 +68,7 @@ export type CommandMenuItemId =
   | "meta-llm-settings"
   | "condenser-settings"
   | "agent-context-settings"
+  | "agent-memory-settings"
   | "verification-settings"
   | "runtime-settings"
   | "app-settings"
@@ -242,6 +245,15 @@ export const createCommandMenuItems = ({
       keywordsKey: I18nKey.COMMAND_MENU$AGENT_CONTEXT_SETTINGS_KEYWORDS,
       icon: <Brain size={ICON_SIZE} />,
       to: COMMAND_MENU_ROUTE.agentContextSettings,
+    },
+    {
+      id: "agent-memory-settings",
+      group: "settings",
+      titleKey: I18nKey.SETTINGS$NAV_AGENT_MEMORY,
+      descriptionKey: I18nKey.SETTINGS$PAGE_AGENT_MEMORY_SUBLINE,
+      keywordsKey: I18nKey.COMMAND_MENU$AGENT_MEMORY_SETTINGS_KEYWORDS,
+      icon: <Database size={ICON_SIZE} />,
+      to: COMMAND_MENU_ROUTE.agentMemorySettings,
     },
     {
       id: "verification-settings",

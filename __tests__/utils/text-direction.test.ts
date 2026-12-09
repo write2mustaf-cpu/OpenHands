@@ -43,6 +43,9 @@ describe("TEXT_DIRECTION_BOOTSTRAP_SCRIPT", () => {
     }
     document.documentElement.lang = originalLang;
     document.documentElement.dir = originalDir;
+    document.head
+      .querySelectorAll('link[data-i18n-preload="true"]')
+      .forEach((link) => link.remove());
   });
 
   it("applies the persisted Arabic language and rtl direction", () => {
@@ -59,5 +62,19 @@ describe("TEXT_DIRECTION_BOOTSTRAP_SCRIPT", () => {
 
     expect(document.documentElement.lang).toBe("en");
     expect(document.documentElement.dir).toBe("ltr");
+  });
+
+  it("preloads the normalized locale file", () => {
+    window.localStorage.setItem("i18nextLng", "ar-EG");
+    (0, eval)(TEXT_DIRECTION_BOOTSTRAP_SCRIPT);
+
+    const preload = document.head.querySelector<HTMLLinkElement>(
+      'link[data-i18n-preload="true"]',
+    );
+
+    expect(preload?.rel).toBe("preload");
+    expect(preload?.as).toBe("fetch");
+    expect(preload?.getAttribute("fetchpriority")).toBe("high");
+    expect(preload?.getAttribute("href")).toBe("/locales/ar/openhands.json");
   });
 });

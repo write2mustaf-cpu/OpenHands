@@ -197,7 +197,8 @@ export function ErrorMessageBanner({
         <button
           type="button"
           onClick={handleCopy}
-          className="shrink-0 cursor-pointer rounded-md p-1 text-muted hover:bg-interactive-hover hover:text-foreground"
+          data-button-3d="flat"
+          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-interactive-hover hover:text-foreground"
           aria-label={t(isCopied ? I18nKey.BUTTON$COPIED : I18nKey.BUTTON$COPY)}
           data-testid="error-message-banner-copy"
         >
@@ -212,7 +213,8 @@ export function ErrorMessageBanner({
           <button
             type="button"
             onClick={onDismiss}
-            className="shrink-0 cursor-pointer rounded-md p-1 text-muted hover:bg-interactive-hover hover:text-foreground"
+            data-button-3d="flat"
+            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-interactive-hover hover:text-foreground"
             aria-label={t(I18nKey.BUTTON$CLOSE)}
             data-testid="error-message-banner-dismiss"
           >

@@ -25,6 +25,14 @@ export function PluginFilesSection({
   const { t } = useTranslation("openhands");
   const [selectedPath, setSelectedPath] = React.useState<string | null>(null);
 
+  React.useEffect(() => {
+    setSelectedPath(null);
+  }, [basePath]);
+
+  React.useEffect(() => {
+    if (selectedPath && !files.includes(selectedPath)) setSelectedPath(null);
+  }, [files, selectedPath]);
+
   // Derived rather than synced: a refetch that drops the selected file cannot
   // leave a dangling selection.
   const effectivePath =

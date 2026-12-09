@@ -9,6 +9,10 @@ import {
 } from "#/hooks/use-conversation-overview-panel-peek";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
+import {
+  ICON_BUTTON_COMPACT_SIZE_CLASS,
+  ICON_GLYPH_COMPACT_SIZE_CLASS,
+} from "#/utils/icon-button-classes";
 import { mobileTopBarIconButtonClassName } from "#/utils/mobile-top-bar-icon-button-classes";
 import { ChatActionTooltip } from "../chat/chat-action-tooltip";
 import { useIsArchivedConversation } from "#/hooks/use-is-archived-conversation";
@@ -158,10 +162,8 @@ export function ConversationOverviewToggle({
             onClick={handleToggle}
             disabled={isArchivedConversation}
             className={cn(
-              // Match RightPanelToggle hit target (p-1 + size-5 = 28px) while
-              // keeping the smaller Info glyph.
               mobileTopBarIconButtonClassName,
-              "size-7",
+              ICON_BUTTON_COMPACT_SIZE_CLASS,
               isOverviewVisible && "bg-contrast/10 text-foreground",
               isArchivedConversation &&
                 "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted",
@@ -172,7 +174,11 @@ export function ConversationOverviewToggle({
             aria-disabled={isArchivedConversation}
             data-testid="conversation-overview-toggle"
           >
-            <Info className="h-4 w-4 shrink-0" size={16} aria-hidden />
+            <Info
+              className={cn(ICON_GLYPH_COMPACT_SIZE_CLASS, "shrink-0")}
+              size={16}
+              aria-hidden
+            />
           </button>
         </ChatActionTooltip>
       </div>

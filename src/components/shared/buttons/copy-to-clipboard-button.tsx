@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import CheckmarkIcon from "#/icons/checkmark.svg?react";
 import CopyIcon from "#/icons/copy.svg?react";
 import { I18nKey } from "#/i18n/declaration";
+import { cn } from "#/utils/utils";
+import { iconButtonSmallClassName } from "#/utils/icon-button-classes";
 
 interface CopyToClipboardButtonProps {
   isHidden: boolean;
@@ -27,10 +29,11 @@ export function CopyToClipboardButton({
       aria-label={t(
         mode === "copy" ? I18nKey.BUTTON$COPY : I18nKey.BUTTON$COPIED,
       )}
-      className="button-base p-1 cursor-pointer"
+      data-button-3d="flat"
+      className={cn(iconButtonSmallClassName, "button-base cursor-pointer")}
     >
-      {mode === "copy" && <CopyIcon width={15} height={15} />}
-      {mode === "copied" && <CheckmarkIcon width={15} height={15} />}
+      {mode === "copy" && <CopyIcon className="size-4" />}
+      {mode === "copied" && <CheckmarkIcon className="size-4" />}
     </button>
   );
 }

@@ -1,4 +1,5 @@
-import { http, HttpResponse, delay } from "msw";
+import { http, HttpResponse } from "msw";
+import { delay } from "./mock-delay";
 import capabilitiesFixture from "@openhands/extensions/testing/automations/capabilities.json";
 import type {
   AutomationDraftApiResponse,

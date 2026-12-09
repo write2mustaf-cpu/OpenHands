@@ -75,6 +75,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify version sources
+        run: npm run version:check
+
       - name: Lint
         if: matrix.full_checks
         run: npm run lint

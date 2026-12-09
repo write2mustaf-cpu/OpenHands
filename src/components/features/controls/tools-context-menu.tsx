@@ -1,15 +1,12 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useClickOutsideElement } from "#/hooks/use-click-outside-element";
-import { useActiveConversation } from "#/hooks/query/use-active-conversation";
-import { useUserProviders } from "#/hooks/use-user-providers";
 import { cn } from "#/utils/utils";
 import { ContextMenu } from "#/ui/context-menu";
 import { ContextMenuListItem } from "../context-menu/context-menu-list-item";
 import { Divider } from "#/ui/divider";
 import { I18nKey } from "#/i18n/declaration";
 
-import CodeBranchIcon from "#/icons/u-code-branch.svg?react";
 import SkillsIcon from "#/icons/skills.svg?react";
 import PuzzleIcon from "#/icons/u-puzzle-piece.svg?react";
 import FishingHookIcon from "#/icons/fishing-hook.svg?react";
@@ -18,7 +15,6 @@ import RobotIcon from "#/icons/u-robot.svg?react";
 import SettingsIcon from "#/icons/settings.svg?react";
 import CarretRightFillIcon from "#/icons/carret-right-fill.svg?react";
 import { ToolsContextMenuIconText } from "./tools-context-menu-icon-text";
-import { GitToolsSubmenu } from "./git-tools-submenu";
 import { MacrosSubmenu } from "./macros-submenu";
 import { ChatInputProfileMenuContent } from "#/components/features/chat/components/chat-input-profile-picker";
 import { ArchivedDisabledTooltip } from "../context-menu/archived-disabled-tooltip";
@@ -64,17 +60,11 @@ export function ToolsContextMenu({
   footerActions = [],
 }: ToolsContextMenuProps) {
   const { t } = useTranslation("openhands");
-  const { data: conversation } = useActiveConversation();
-  const { providers } = useUserProviders();
   const isArchivedConversation = useIsArchivedConversation();
 
   const [activeSubmenu, setActiveSubmenu] = useState<
     "git" | "macros" | "agent-profile" | null
   >(null);
-
-  const hasRepository = !!conversation?.selected_repository;
-  const providersAreSet = providers.length > 0;
-  const showGitTools = hasRepository && providersAreSet;
 
   const handleSubmenuClick = (submenu: "git" | "macros" | "agent-profile") => {
     if (isArchivedConversation) {
@@ -165,54 +155,6 @@ export function ToolsContextMenu({
               />
             </ContextMenu>
           </div>
-        </div>
-      )}
-
-      {/* Git Tools */}
-      {showGitTools && (
-        <div className="relative group/git">
-          <ArchivedDisabledTooltip isDisabled={isArchivedConversation}>
-            <ContextMenuListItem
-              testId="git-tools-button"
-              onClick={() => handleSubmenuClick("git")}
-              isDisabled={isArchivedConversation}
-            >
-              <ToolsContextMenuIconText
-                icon={<CodeBranchIcon width={16} height={16} />}
-                text={t(I18nKey.COMMON$GIT_TOOLS)}
-                rightIcon={
-                  <CarretRightFillIcon
-                    width={10}
-                    height={10}
-                    className="rtl:rotate-180"
-                  />
-                }
-              />
-            </ContextMenuListItem>
-          </ArchivedDisabledTooltip>
-          {!isArchivedConversation && (
-            <div
-              data-tools-submenu="git"
-              data-active={activeSubmenu === "git"}
-              className={cn(
-                "z-60 transition-all duration-200",
-                floating
-                  ? cn(
-                      "w-full",
-                      activeSubmenu === "git" ? "mt-1 block" : "hidden",
-                    )
-                  : cn(
-                      "absolute start-full tools-git-submenu-offset ms-px opacity-0 invisible pointer-events-none",
-                      "group-hover/git:opacity-100 group-hover/git:visible group-hover/git:pointer-events-auto",
-                      "hover:opacity-100 hover:visible hover:pointer-events-auto",
-                      activeSubmenu === "git" &&
-                        "opacity-100 visible pointer-events-auto",
-                    ),
-              )}
-            >
-              <GitToolsSubmenu onClose={handleClose} floating={floating} />
-            </div>
-          )}
         </div>
       )}
 

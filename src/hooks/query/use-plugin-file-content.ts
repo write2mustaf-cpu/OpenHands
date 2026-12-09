@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useActiveBackend } from "#/contexts/active-backend-context";
 import PluginsService, { type PluginFileContent } from "#/api/plugins-service";
+import { PLUGINS_QUERY_KEYS } from "#/hooks/query/query-keys";
 
 /**
  * Query hook for one plugin file's content, shown in the plugin detail
@@ -15,7 +16,7 @@ export const usePluginFileContent = (
 
   return useQuery<PluginFileContent>({
     queryKey: [
-      "plugin-file-content",
+      ...PLUGINS_QUERY_KEYS.fileContent,
       basePath,
       relativePath,
       backend.id,
@@ -27,6 +28,7 @@ export const usePluginFileContent = (
     },
     enabled: Boolean(basePath && relativePath),
     retry: false,
+    meta: { disableToast: true },
     staleTime: 1000 * 60 * 10, // 10 minutes
     refetchOnWindowFocus: false,
   });

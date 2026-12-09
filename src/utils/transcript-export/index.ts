@@ -25,6 +25,7 @@ import { handleEventForUI } from "#/utils/handle-event-for-ui";
 import { markdownFence } from "#/utils/markdown-fence";
 import { shouldRenderEvent } from "#/components/conversation-events/chat/event-content-helpers/should-render-event";
 import { parseMessageFromEvent } from "#/components/conversation-events/chat/event-content-helpers/parse-message-from-event";
+import { extractAgentMemorySuggestions } from "#/utils/agent-memory-context";
 import { getActionContent } from "#/components/conversation-events/chat/event-content-helpers/get-action-content";
 import { getObservationContent } from "#/components/conversation-events/chat/event-content-helpers/get-observation-content";
 import {
@@ -399,7 +400,8 @@ const buildTranscriptEntries = (
       if (isMessageEvent(event)) {
         const parsed = parseMessageFromEvent(event).trim();
         if (event.source === "agent") {
-          const { reasoning, message } = splitInlineThink(parsed);
+          const { text: visible } = extractAgentMemorySuggestions(parsed);
+          const { reasoning, message } = splitInlineThink(visible);
           [reasoning, message].filter(Boolean).forEach((content) => {
             entries.push({
               kind: "message",

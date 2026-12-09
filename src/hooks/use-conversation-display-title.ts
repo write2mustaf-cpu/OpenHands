@@ -33,10 +33,29 @@ function useCachedQuery<T>(queryKey: QueryKey) {
   const client = useQueryClient();
   const queryHash = hashKey(queryKey);
   const subscribe = useCallback(
-    (onChange: () => void) =>
-      client.getQueryCache().subscribe((event) => {
-        if (event.query.queryHash === queryHash) onChange();
-      }),
+    (onChange: () => void) => {
+      let active = true;
+      let scheduled = false;
+      const notify = () => {
+        if (!active || scheduled) return;
+        scheduled = true;
+        // Query-cache updates can arrive while another component renders.
+        // Defer the external-store notification so React never receives a
+        // render-phase update from a different component.
+        queueMicrotask(() => {
+          if (!active) return;
+          scheduled = false;
+          onChange();
+        });
+      };
+      const unsubscribe = client.getQueryCache().subscribe((event) => {
+        if (event.query.queryHash === queryHash) notify();
+      });
+      return () => {
+        active = false;
+        unsubscribe();
+      };
+    },
     [client, queryHash],
   );
   const getSnapshot = () => client.getQueryState<T>(queryKey);

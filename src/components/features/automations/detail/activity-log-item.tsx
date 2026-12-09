@@ -111,7 +111,7 @@ export function ActivityLogItem({ run, automation }: ActivityLogItemProps) {
     <button
       type="button"
       onClick={handleLogsClick}
-      className="rounded-md p-1 text-muted hover:bg-surface-raised hover:text-foreground focus:bg-surface-raised focus:outline-none"
+      className="flex size-8 items-center justify-center rounded-md text-muted hover:bg-surface-raised hover:text-foreground focus:bg-surface-raised focus:outline-none"
       aria-label={t(I18nKey.AUTOMATIONS$DETAIL$LOGS_VIEW, {
         timestamp: formattedTimestamp,
       })}

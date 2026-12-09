@@ -7,6 +7,8 @@
 // language before the body paints; `useSyncDocumentLanguage` keeps it in sync
 // afterwards.
 
+import { SUPPORTED_LANGUAGE_CODES } from "./language-codes";
+
 export type TextDirection = "ltr" | "rtl";
 
 /** i18next-browser-languagedetector's default localStorage key. */
@@ -48,6 +50,18 @@ export function getTextDirection(
 /** Runs in the document head before the body paints or React hydrates. */
 export const TEXT_DIRECTION_BOOTSTRAP_SCRIPT = `(() => {
   const rtlBases = new Set(${JSON.stringify([...RTL_LANGUAGE_BASES])});
+  const supportedLanguages = new Set(${JSON.stringify(SUPPORTED_LANGUAGE_CODES)});
+  const assetBase = ${JSON.stringify(import.meta.env.BASE_URL || "/")};
+  const normalizeLanguage = (value) => {
+    const lower = String(value).trim().toLowerCase();
+    if (supportedLanguages.has(lower)) return lower;
+    if (lower.startsWith("zh-tw") || lower.startsWith("zh-hk")) return "zh-TW";
+    if (lower.startsWith("zh")) return "zh-CN";
+    if (lower.startsWith("ko")) return "ko-KR";
+    const base = lower.split(/[-_]/)[0];
+    return supportedLanguages.has(base) ? base : "en";
+  };
+
   let language = "en";
   try {
     language =
@@ -55,8 +69,19 @@ export const TEXT_DIRECTION_BOOTSTRAP_SCRIPT = `(() => {
       navigator.language ||
       "en";
   } catch {}
-  const base = String(language).trim().toLowerCase().split(/[-_]/)[0];
+  const normalizedLanguage = normalizeLanguage(language);
+  const base = normalizedLanguage.split("-")[0];
   const root = document.documentElement;
-  root.lang = String(language);
+  root.lang = normalizedLanguage;
   root.dir = rtlBases.has(base) ? "rtl" : "ltr";
+
+  try {
+    const preload = document.createElement("link");
+    preload.rel = "preload";
+    preload.as = "fetch";
+    preload.setAttribute("fetchpriority", "high");
+    preload.dataset.i18nPreload = "true";
+    preload.href = assetBase + "locales/" + normalizedLanguage + "/openhands.json";
+    document.head.appendChild(preload);
+  } catch {}
 })();`;

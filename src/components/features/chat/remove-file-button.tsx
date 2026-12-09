@@ -18,12 +18,13 @@ export function RemoveFileButton({
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
+      data-button-3d="flat"
       className={cn(
-        "z-10 flex w-4 h-4 rounded-full items-center justify-center bg-surface hover:bg-interactive-hover dark:hover:bg-muted cursor-pointer absolute top-1 end-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200",
+        "absolute end-1 top-1 z-10 flex size-5 cursor-pointer items-center justify-center rounded-full bg-surface opacity-0 transition-opacity duration-200 hover:bg-interactive-hover group-hover:opacity-100 dark:hover:bg-muted",
         isMobile && "opacity-100",
       )}
     >
-      <CloseIcon width={10} height={10} className="text-contrast" />
+      <CloseIcon className="size-3 text-contrast" />
     </button>
   );
 }

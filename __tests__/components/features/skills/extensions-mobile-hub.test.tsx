@@ -66,7 +66,7 @@ describe("ExtensionsMobileHub", () => {
   });
 
   describe("cloud backend", () => {
-    it("renders the Skills item as an external link to {cloudHost}/settings/skills with the renamed label", () => {
+    it("renders the Skills item as an in-app manager link with the renamed label", () => {
       setRegisteredBackends([cloudBackend]);
       setActiveSelection({ backendId: cloudBackend.id });
 
@@ -75,12 +75,8 @@ describe("ExtensionsMobileHub", () => {
       const hub = screen.getByTestId("extensions-mobile-hub");
       const skillsItem = within(hub).getByTestId("sidebar-extensions-/skills");
       expect(skillsItem.tagName).toBe("A");
-      expect(skillsItem).toHaveAttribute(
-        "href",
-        "https://app.all-hands.dev/settings/skills",
-      );
-      expect(skillsItem).toHaveAttribute("target", "_blank");
-      expect(skillsItem).toHaveAttribute("rel", "noopener noreferrer");
+      expect(skillsItem).toHaveAttribute("href", "/skills?view=manager");
+      expect(skillsItem).not.toHaveAttribute("target");
       expect(skillsItem).toHaveTextContent(
         "SIDEBAR$SKILLS_AND_PLUGINS_CLOUD_LINK",
       );

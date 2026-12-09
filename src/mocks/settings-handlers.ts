@@ -1,4 +1,5 @@
-import { http, delay, HttpResponse } from "msw";
+import { http, HttpResponse } from "msw";
+import { delay } from "./mock-delay";
 import { WebClientConfig } from "#/api/option-service/option.types";
 import type { SaveProfileRequest } from "#/api/profiles-service/profiles-service.api";
 import { DEFAULT_SETTINGS } from "#/services/settings";

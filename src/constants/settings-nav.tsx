@@ -2,6 +2,7 @@ import {
   AppWindow,
   Brain,
   Container,
+  Database,
   FlaskConical,
   Gauge,
   Heart,
@@ -60,6 +61,12 @@ export const OSS_NAV_ITEMS: SettingsNavItem[] = [
     to: "/settings/agent-context",
     text: "SETTINGS$NAV_AGENT_CONTEXT",
     subtitle: "SETTINGS$PAGE_AGENT_CONTEXT_SUBLINE",
+  },
+  {
+    icon: <Database className="size-4" strokeWidth={2} aria-hidden />,
+    to: "/settings/agent-memory",
+    text: "SETTINGS$NAV_AGENT_MEMORY",
+    subtitle: "SETTINGS$PAGE_AGENT_MEMORY_SUBLINE",
   },
   {
     icon: <Shield className="size-4" strokeWidth={2} aria-hidden />,

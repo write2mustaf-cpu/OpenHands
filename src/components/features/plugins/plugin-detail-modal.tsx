@@ -167,7 +167,7 @@ export function PluginDetailModal({
               type="button"
               variant="secondary"
               testId={`plugin-detail-install-${plugin.name}`}
-              isDisabled={actionsDisabled}
+              isDisabled={actionsDisabled || !plugin.source}
               onClick={onInstall}
             >
               {t(
@@ -182,6 +182,7 @@ export function PluginDetailModal({
               type="button"
               variant="secondary"
               testId={`plugin-detail-start-conversation-${plugin.name}`}
+              isDisabled={actionsDisabled}
               onClick={onStartConversation}
             >
               {t(I18nKey.COMMON$START_CONVERSATION)}

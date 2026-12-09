@@ -146,6 +146,9 @@ RUN if [ -n "${AGENT_SERVER_SDK_GIT_REF}" ]; then \
 # react-router.config.ts unpacks build/client/ into build/ for non-Vercel builds.
 COPY --from=frontend-build /build/build /opt/agent-canvas/frontend
 
+# static-server.mjs mounts the preview service; keep its modules next to it.
+COPY preview/*.mjs /opt/agent-canvas/preview/
+
 # Copy the static-server scripts and their production runtime deps.
 COPY scripts/static-server.mjs /opt/agent-canvas/static-server.mjs
 COPY scripts/bind-host.mjs /opt/agent-canvas/bind-host.mjs
@@ -163,6 +166,10 @@ COPY scripts/tunnel-client.mjs /opt/agent-canvas/tunnel-client.mjs
 COPY scripts/tunnel-registry.mjs /opt/agent-canvas/tunnel-registry.mjs
 COPY --from=frontend-build /build/node_modules/ws /opt/agent-canvas/node_modules/ws
 COPY --from=frontend-build /build/node_modules/httpxy /opt/agent-canvas/node_modules/httpxy
+# The preview service lazily imports Playwright when a web preview starts.
+COPY --from=frontend-build /build/node_modules/playwright /opt/agent-canvas/node_modules/playwright
+COPY --from=frontend-build /build/node_modules/playwright-core /opt/agent-canvas/node_modules/playwright-core
+COPY --from=frontend-build /build/node_modules/@playwright/test /opt/agent-canvas/node_modules/@playwright/test
 COPY --from=frontend-build /build/node_modules/sirv /opt/agent-canvas/node_modules/sirv
 COPY --from=frontend-build /build/node_modules/@polka /opt/agent-canvas/node_modules/@polka
 COPY --from=frontend-build /build/node_modules/mrmime /opt/agent-canvas/node_modules/mrmime

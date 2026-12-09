@@ -13,6 +13,7 @@ import {
 import "./tailwind.css";
 import "./index.css";
 import "./styles/ios.css";
+import "./styles/button-3d.css";
 import React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
@@ -64,6 +65,7 @@ import {
   readPersistedColorTheme,
 } from "#/themes/color-themes";
 import { TEXT_DIRECTION_BOOTSTRAP_SCRIPT } from "#/i18n/text-direction";
+import OpenHandsLogo from "#/assets/branding/openhands-logo-white.svg?react";
 
 /** Applies the persisted palette before paint; useEffect lands a frame late. */
 function ColorThemeApplier() {
@@ -71,6 +73,41 @@ function ColorThemeApplier() {
     applyColorTheme(readPersistedColorTheme());
   }, []);
   return null;
+}
+
+/**
+ * The prerendered shell has no content, so FCP waits for hydration. Paint the
+ * brand mark immediately and drop it once the route has real content.
+ */
+function BootSplash() {
+  const [visible, setVisible] = React.useState(true);
+  React.useEffect(() => {
+    let frame = 0;
+    const startedAt = performance.now();
+    const check = () => {
+      const outlet = document.getElementById("root-outlet");
+      const hasContent = Boolean(outlet?.firstElementChild);
+      if (hasContent || performance.now() - startedAt > 2500) {
+        setVisible(false);
+        return;
+      }
+      frame = requestAnimationFrame(check);
+    };
+    frame = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  if (!visible) return null;
+  return (
+    <div
+      data-testid="boot-splash"
+      aria-hidden="true"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-canvas-base"
+    >
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-logo shadow-sm">
+        <OpenHandsLogo className="h-6 w-auto" />
+      </span>
+    </div>
+  );
 }
 
 // Only rendered when the active backend is unreachable; keep the modal out of
@@ -111,6 +148,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link rel="preconnect" href="https://cdn.simpleicons.org" />
         <Meta />
         <Links />
         <script
@@ -122,10 +166,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body data-agent-server-ui="" className="m-0">
         <AgentServerUIRoot contentClassName="h-dvh min-h-0">
+          <BootSplash />
           <ColorThemeApplier />
           {children}
           <Toaster toastOptions={TOAST_OPTIONS} />
-          <WelcomeSubscriptionGate />
+          <WelcomeSubscriptionGate
+            disabled={import.meta.env.VITE_DISABLE_WELCOME_GATE === "true"}
+          />
           <div id="modal-portal-exit" />
         </AgentServerUIRoot>
         <ScrollRestoration />

@@ -1,4 +1,5 @@
-import { delay, http, HttpResponse } from "msw";
+import { http, HttpResponse } from "msw";
+import { delay } from "./mock-delay";
 import { GitRepository, Branch, PaginatedBranchesResponse } from "#/types/git";
 import { Provider } from "#/types/settings";
 import { matchesSearchText } from "#/utils/search-normalization";

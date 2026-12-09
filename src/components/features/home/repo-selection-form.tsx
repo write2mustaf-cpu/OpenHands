@@ -18,6 +18,10 @@ import { GitProviderDropdown } from "./git-provider-dropdown";
 import { GitBranchDropdown } from "./git-branch-dropdown";
 import { GitRepoDropdown } from "./git-repo-dropdown";
 import { useHomeStore } from "#/stores/home-store";
+import { useToolRepositoriesStore } from "#/stores/tool-repositories-store";
+import { ToolRepositoriesSection } from "#/components/features/tool-repositories/tool-repositories-section";
+import { buildToolRepositoriesSystemContext } from "#/utils/tool-repositories";
+import type { ToolRepositorySpec } from "#/types/tool-repositories";
 
 interface RepositorySelectionFormProps {
   /**
@@ -39,6 +43,7 @@ interface RepositorySelectionFormProps {
     repository: GitRepository;
     branch: Branch;
     provider: Provider | null;
+    toolRepositories: ToolRepositorySpec[];
   }) => void;
 }
 
@@ -56,12 +61,18 @@ export function RepositorySelectionForm({
   );
   const [pickedOption, setPickedOption] =
     React.useState<GitProviderOption | null>(null);
+  const [toolRepositories, setToolRepositories] = React.useState<
+    ToolRepositorySpec[]
+  >([]);
 
   const { options, isLoading: isLoadingProviders } = useGitProviderOptions();
   const selectedOption =
     options.find((option) => gitProviderOptionsMatch(option, pickedOption)) ??
     null;
   const selectedProvider = selectedOption?.provider ?? null;
+  const rememberToolRepository = useToolRepositoriesStore(
+    (state) => state.remember,
+  );
   const {
     addRecentRepository,
     setLastSelectedProvider,
@@ -131,6 +142,27 @@ export function RepositorySelectionForm({
   const handleBranchSelection = React.useCallback((branch: Branch | null) => {
     setSelectedBranch(branch);
   }, []);
+
+  const usableToolRepositories = React.useMemo(
+    () =>
+      toolRepositories.filter(
+        (repository) =>
+          repository.fullName && repository.validation !== "error",
+      ),
+    [toolRepositories],
+  );
+
+  const projectContext = selectedRepository
+    ? {
+        fullName: selectedRepository.full_name,
+        branch: selectedBranch?.name ?? "",
+        provider: selectedRepository.git_provider ?? selectedProvider,
+      }
+    : null;
+
+  const rememberTools = () => {
+    usableToolRepositories.forEach(rememberToolRepository);
+  };
 
   // Render the provider dropdown
   const renderProviderSelector = () => {
@@ -210,8 +242,23 @@ export function RepositorySelectionForm({
       )}
 
       <div className="flex flex-col gap-2.5 pb-4">
-        <div className="flex items-center justify-between">
-          <span className="text-sm text-contrast font-normal leading-5.5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <span className="block text-sm font-medium text-contrast leading-5.5">
+              {t(I18nKey.TOOL_REPOSITORIES$PROJECT_TITLE)}
+            </span>
+            <p className="mt-0.5 text-xs leading-5 text-muted">
+              {t(I18nKey.TOOL_REPOSITORIES$PROJECT_DESCRIPTION)}
+            </p>
+          </div>
+          {selectedRepository && selectedBranch ? (
+            <span className="shrink-0 text-2xs text-feedback-success">
+              {t(I18nKey.TOOL_REPOSITORIES$READY)}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs text-muted">
             {t(I18nKey.HOME$SELECT_OR_INSERT_URL)}
           </span>
           {renderProviderSelector()}
@@ -219,6 +266,14 @@ export function RepositorySelectionForm({
         {renderRepositorySelector()}
         {renderBranchSelector()}
       </div>
+
+      <ToolRepositoriesSection
+        repositories={toolRepositories}
+        onChange={setToolRepositories}
+        projectRepository={selectedRepository?.full_name ?? null}
+        disabled={isLoadingSettings}
+        className="pb-4"
+      />
 
       <BrandButton
         testId="repo-launch-button"
@@ -237,12 +292,14 @@ export function RepositorySelectionForm({
           // Persist the repository to recent repositories on every confirm so
           // the home launcher and the inline path stay in sync.
           addRecentRepository(selectedRepository);
+          rememberTools();
 
           if (onConfirm) {
             onConfirm({
               repository: selectedRepository,
               branch: selectedBranch,
               provider: selectedProvider,
+              toolRepositories: usableToolRepositories,
             });
             return;
           }
@@ -257,6 +314,11 @@ export function RepositorySelectionForm({
                   ? { gitProviderId: selectedRepository.git_provider_id }
                   : {}),
               },
+              toolRepositories: usableToolRepositories,
+              conversationSystemSuffix: buildToolRepositoriesSystemContext(
+                projectContext,
+                usableToolRepositories,
+              ),
               entryPoint: "home_repo_form",
             },
             {

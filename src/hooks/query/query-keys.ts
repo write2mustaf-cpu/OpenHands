@@ -76,6 +76,8 @@ export const PLUGINS_QUERY_KEYS = {
   installed: ["plugins-installed"] as const,
   /** Locally-discovered ambient plugins (used by `use-local-plugins`). */
   local: ["plugins-local"] as const,
+  /** Inline file contents for the plugin detail modal. */
+  fileContent: ["plugin-file-content"] as const,
 } as const;
 
 export const CANVAS_EXTENSIONS_QUERY_KEYS = {

@@ -22,4 +22,25 @@ describe("buildPluginLaunchPath", () => {
     expect(url.pathname).toBe("/launch");
     expect(decoded).toEqual(plugins);
   });
+
+  it("round-trips non-ASCII plugin coordinates", () => {
+    const plugins: PluginSpec[] = [
+      {
+        source: "file:/Users/مستخدم/الإضافات",
+        ref: "فرع-التحسينات",
+        repo_path: "مجلد/فرعي",
+      },
+    ];
+
+    const path = buildPluginLaunchPath(plugins);
+    const url = new URL(path, "http://localhost");
+    const binary = atob(url.searchParams.get("plugins") ?? "");
+    const decoded = JSON.parse(
+      new TextDecoder().decode(
+        Uint8Array.from(binary, (char) => char.charCodeAt(0)),
+      ),
+    );
+
+    expect(decoded).toEqual(plugins);
+  });
 });

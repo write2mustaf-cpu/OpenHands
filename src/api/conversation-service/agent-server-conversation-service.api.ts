@@ -64,6 +64,8 @@ import {
   toHooksResponse,
 } from "../agent-server-adapter";
 import { GetVSCodeUrlResponse } from "../open-hands.types";
+import { buildToolRepositoryTags } from "#/utils/tool-repositories";
+import type { ToolRepositorySpec } from "#/types/tool-repositories";
 import {
   getAgentServerClientOptions,
   NoBackendAvailableError,
@@ -521,6 +523,9 @@ export interface CreateConversationOptions {
   /** The automation service's capabilities, for the setup assistant's form tool. */
   automationSetupCapabilities?: DeploymentCapabilities | null;
   conversationInstructions?: string;
+  /** Extra system-prompt context, appended after the built-in launch suffixes. */
+  conversationSystemSuffix?: string;
+  toolRepositories?: ToolRepositorySpec[];
   plugins?: PluginSpec[];
   metadata?: ConversationMetadata | null;
   workingDirOverride?: string;
@@ -567,6 +572,8 @@ export interface CreateConversationOptions {
   agentLlmProfileOverride?: string;
   /** Cloud only: run this conversation on the named LLM profile (`llm_profile`). */
   llmProfile?: string;
+  /** Prompt block built from the user's persistent Agent Memory. */
+  agentMemory?: string;
 }
 
 class AgentServerConversationService {
@@ -634,6 +641,8 @@ class AgentServerConversationService {
       automationSetupContext,
       automationSetupCapabilities,
       conversationInstructions,
+      conversationSystemSuffix,
+      toolRepositories,
       plugins,
       metadata,
       workingDirOverride,
@@ -648,6 +657,7 @@ class AgentServerConversationService {
       profileHasRouter,
       acpServer,
       llmProfile,
+      agentMemory,
     } = options;
 
     if (getActiveBackend().backend.kind === "cloud") {
@@ -665,6 +675,13 @@ class AgentServerConversationService {
         options.runRouterAtConversationStart ?? false,
         options.hasActiveMetaProfile ?? false,
       );
+      const launchSuffix = [
+        conversationSystemSuffix,
+        agentMemory,
+        routerAtStartSuffix,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
       const request: AppConversationStartRequest = {
         generate_title_on_submit: true,
         initial_message: initialUserMsg
@@ -696,17 +713,23 @@ class AgentServerConversationService {
         sandbox_id: sandboxId ?? null,
         agent_profile_id: agentProfileId ?? null,
         ...(llmProfile ? { llm_profile: llmProfile } : {}),
-        ...(routerAtStartSuffix
+        ...(launchSuffix
           ? {
               agent_launch_additions: {
-                system_message_suffix_append: routerAtStartSuffix,
+                system_message_suffix_append: launchSuffix,
               },
             }
           : {}),
         trigger: "gui",
-        ...(automationSetup
-          ? { tags: buildAutomationSetupModeTags(automationSetupTags) }
-          : {}),
+        ...(() => {
+          const tags = {
+            ...(automationSetup
+              ? buildAutomationSetupModeTags(automationSetupTags)
+              : {}),
+            ...buildToolRepositoryTags(toolRepositories ?? []),
+          };
+          return Object.keys(tags).length > 0 ? { tags } : {};
+        })(),
         ...(automationSetup && agentProfileKind !== "acp"
           ? {
               client_tools: [
@@ -769,6 +792,7 @@ class AgentServerConversationService {
       automationSetupContext,
       automationSetupCapabilities,
       conversationInstructions,
+      conversationSystemSuffix,
       plugins,
       conversationId,
       // The agent-server rejects a parent in a different workspace, so callers
@@ -786,6 +810,7 @@ class AgentServerConversationService {
       suppressRouterAtStart: options.suppressRouterAtStart,
       acpServer,
       titleLlmProfile,
+      agentMemory,
     });
 
     // Persist the selected workspace as a server-side conversation tag so local
@@ -802,6 +827,10 @@ class AgentServerConversationService {
     if (metadata?.git_provider) {
       metadataTags[GIT_PROVIDER_TAG_KEY] = metadata.git_provider;
     }
+    Object.assign(
+      metadataTags,
+      buildToolRepositoryTags(toolRepositories ?? []),
+    );
     // An over-long value (a deep workspace path, a long branch) stays in
     // localStorage only, so it cannot block the conversation from starting.
     for (const [key, value] of Object.entries(metadataTags)) {
@@ -843,6 +872,9 @@ class AgentServerConversationService {
         git_provider: metadata?.git_provider ?? null,
         selected_workspace: workingDirOverride ?? null,
         workspace_mode: resolvedWorkspaceMode,
+        ...(toolRepositories?.length
+          ? { tool_repositories: toolRepositories }
+          : {}),
       });
     }
 

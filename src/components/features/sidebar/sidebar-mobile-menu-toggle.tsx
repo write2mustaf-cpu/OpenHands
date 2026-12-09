@@ -22,13 +22,11 @@ export function SidebarMobileMenuToggle() {
       aria-label={
         isOpen ? t(I18nKey.SIDEBAR$CLOSE_MENU) : t(I18nKey.SIDEBAR$OPEN_MENU)
       }
-      className={cn(
-        mobileTopBarIconButtonClassName,
-        "size-12 p-0 text-contrast",
-      )}
+      data-button-3d="flat"
+      className={cn(mobileTopBarIconButtonClassName, "text-contrast")}
     >
       <BlockDrawerLeftIcon
-        className={cn(mobileTopBarIconClassName, "size-6 rtl:-scale-x-100")}
+        className={cn(mobileTopBarIconClassName, "rtl:-scale-x-100")}
         aria-hidden
       />
     </button>

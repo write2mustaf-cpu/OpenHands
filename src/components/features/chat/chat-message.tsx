@@ -213,7 +213,8 @@ export function ChatMessage({
               <button
                 type="button"
                 onClick={action.onClick}
-                className="button-base p-1 cursor-pointer"
+                data-button-3d="flat"
+                className="button-base size-8 p-0 cursor-pointer"
                 aria-label={action.tooltip}
               >
                 {action.icon}
@@ -224,7 +225,8 @@ export function ChatMessage({
               key={index}
               type="button"
               onClick={action.onClick}
-              className="button-base p-1 cursor-pointer"
+              data-button-3d="flat"
+              className="button-base size-8 p-0 cursor-pointer"
               aria-label={`Action ${index + 1}`}
             >
               {action.icon}

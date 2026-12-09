@@ -48,7 +48,10 @@ function parsePluginsFromUrl(searchParams: URLSearchParams): ParseResult {
   const pluginsParam = searchParams.get("plugins");
   if (pluginsParam) {
     try {
-      const decoded = atob(pluginsParam);
+      const binary = atob(pluginsParam);
+      const decoded = new TextDecoder().decode(
+        Uint8Array.from(binary, (char) => char.charCodeAt(0)),
+      );
       const parsed = JSON.parse(decoded);
 
       if (!Array.isArray(parsed)) {

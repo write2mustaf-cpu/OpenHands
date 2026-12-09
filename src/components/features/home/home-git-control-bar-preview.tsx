@@ -72,7 +72,7 @@ export function HomeGitControlBarPreview({
         onClick={onClear}
         aria-label={t(I18nKey.COMMON$CLEAR_SELECTION)}
         title={t(I18nKey.COMMON$CLEAR_SELECTION)}
-        className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-text-secondary hover:bg-surface-raised hover:text-contrast"
+        className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-text-secondary hover:bg-surface-raised hover:text-contrast"
       >
         <X aria-hidden className="h-3.5 w-3.5" strokeWidth={2} />
       </button>

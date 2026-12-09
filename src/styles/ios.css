@@ -51,6 +51,32 @@ a {
   touch-action: manipulation;
 }
 
+/* A glyph must never paint outside its control, even when a caller forgets
+   an explicit width/height. */
+button > svg,
+[role="button"] > svg,
+a > svg {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+}
+
+/* The browser's default focus ring is a thick black ring on Chromium and is
+   easily mistaken for an oversized icon. Keep focus visible, but aligned with
+   the app accent and offset from the control edge. */
+button:focus-visible,
+[role="button"]:focus-visible,
+a:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ios-accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+/* Flat icon controls use a subtle fill for focus instead of a thick outline:
+   a 2px ring around a 32–40px circle reads as a larger icon, not as focus. */
+button[data-button-3d="flat"]:focus-visible,
+[role="button"][data-button-3d="flat"]:focus-visible {
+  outline: none;
+}
+
 body,
 button,
 input,

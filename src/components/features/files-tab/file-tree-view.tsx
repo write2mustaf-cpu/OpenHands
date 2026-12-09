@@ -23,6 +23,10 @@ import {
   workspaceDirname,
 } from "#/utils/workspace-absolute-path";
 import { cn } from "#/utils/utils";
+import {
+  ICON_GLYPH_SMALL_SIZE_CLASS,
+  iconButtonSmallClassName,
+} from "#/utils/icon-button-classes";
 import { TreeNode } from "./tree-node";
 
 interface FileTreeViewProps {
@@ -328,9 +332,16 @@ export function FileTreeView({
                 aria-label={t(I18nKey.FILES$EXPAND_ALL)}
                 title={t(I18nKey.FILES$EXPAND_ALL)}
                 data-testid="file-tree-expand-all"
-                className="inline-flex size-6 items-center justify-center rounded-sm text-muted hover:bg-interactive-hover hover:text-contrast focus-visible:outline-2 focus-visible:outline-focus"
+                data-button-3d="flat"
+                className={cn(
+                  iconButtonSmallClassName,
+                  "rounded-md hover:bg-interactive-hover hover:text-contrast",
+                )}
               >
-                <ChevronsUpDown className="size-3.5" aria-hidden />
+                <ChevronsUpDown
+                  className={ICON_GLYPH_SMALL_SIZE_CLASS}
+                  aria-hidden
+                />
               </button>
               <button
                 type="button"
@@ -338,9 +349,16 @@ export function FileTreeView({
                 aria-label={t(I18nKey.FILES$COLLAPSE_ALL)}
                 title={t(I18nKey.FILES$COLLAPSE_ALL)}
                 data-testid="file-tree-collapse-all"
-                className="inline-flex size-6 items-center justify-center rounded-sm text-muted hover:bg-interactive-hover hover:text-contrast focus-visible:outline-2 focus-visible:outline-focus"
+                data-button-3d="flat"
+                className={cn(
+                  iconButtonSmallClassName,
+                  "rounded-md hover:bg-interactive-hover hover:text-contrast",
+                )}
               >
-                <ChevronsDownUp className="size-3.5" aria-hidden />
+                <ChevronsDownUp
+                  className={ICON_GLYPH_SMALL_SIZE_CLASS}
+                  aria-hidden
+                />
               </button>
             </div>
           </div>

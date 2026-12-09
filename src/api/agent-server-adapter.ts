@@ -61,6 +61,10 @@ import {
 import type { StoredOpenHandsProfile } from "./agent-profiles-service/profile-behavior";
 import SettingsService from "./settings-service/settings-service.api";
 import { getStoredConversationMetadata } from "./conversation-metadata-store";
+import {
+  parseToolRepositoryTags,
+  TOOL_REPOSITORY_TAG_KEYS,
+} from "#/utils/tool-repositories";
 import LLMSubscriptionService from "./llm-subscription-service";
 import {
   LLM_AUTH_TYPE_SUBSCRIPTION,
@@ -452,6 +456,8 @@ export function toAppConversation(
     // browser, device, or after cleared site data (#17386).
     selected_workspace:
       metadata?.selected_workspace ?? info.tags?.[WORKSPACE_TAG_KEY] ?? null,
+    tool_repositories:
+      metadata?.tool_repositories ?? parseToolRepositoryTags(info.tags ?? null),
     active_profile: metadata?.active_profile ?? null,
     title: info.title?.trim()
       ? info.title
@@ -658,6 +664,7 @@ export const RESERVED_CONVERSATION_TAG_KEYS: ReadonlySet<string> = new Set([
   "repo",
   "repository",
   SELECTED_BRANCH_TAG_KEY,
+  ...TOOL_REPOSITORY_TAG_KEYS,
   "selected_branch",
   "branch",
   "archiveworkspacepath",
@@ -1151,8 +1158,12 @@ export interface StartConversationOptions {
    */
   automationSetupCapabilities?: DeploymentCapabilities | null;
   conversationInstructions?: string;
+  /** Extra system-prompt context, appended after the built-in launch suffixes. */
+  conversationSystemSuffix?: string;
   plugins?: PluginSpec[];
   conversationId?: string;
+  /** Prompt block built from the user's persistent Agent Memory. */
+  agentMemory?: string;
   // Links the new conversation to an existing one as its child. The
   // agent-server requires the parent to exist and to share this
   // conversation's requested `workspace.working_dir` (software-agent-sdk
@@ -1221,6 +1232,8 @@ export function buildStartConversationRequest(
   options: StartConversationOptions,
 ): ProfileStartConversationPayload {
   const launchSuffix = [
+    options.conversationSystemSuffix,
+    options.agentMemory,
     buildRuntimeServicesSystemSuffix(options.runtimeServicesInfo),
     // A home-page model pick made before the first message is an explicit
     // choice the router shouldn't override on turn 1 — suppress the suffix for
@@ -1697,9 +1710,12 @@ export async function buildStartConversationRequestWithEncryptedSettings(options
   automationSetupContext?: string;
   automationSetupCapabilities?: DeploymentCapabilities | null;
   conversationInstructions?: string;
+  /** Extra system-prompt context, appended after the built-in launch suffixes. */
+  conversationSystemSuffix?: string;
   plugins?: PluginSpec[];
   conversationId?: string;
   parentConversationId?: string;
+  agentMemory?: string;
   workingDir?: string;
   /** Workspace root for the hooks lookup, not the per-conversation `workingDir` (#16907). */
   hooksProjectDir?: string | null;

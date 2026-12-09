@@ -31,7 +31,7 @@ may show an unrecognized-app warning.
 > no Linux `chmod` commands are needed for this PowerShell quickstart.
 
 ```powershell
-docker pull ghcr.io/openhands/agent-canvas:1.47.2 # x-release-please-version
+docker pull ghcr.io/openhands/agent-canvas:1.48.1 # x-release-please-version
 
 $env:PROJECTS_PATH = Join-Path $HOME "projects"  # directory containing your project folders
 New-Item -ItemType Directory -Force -Path $env:PROJECTS_PATH, (Join-Path $env:USERPROFILE ".openhands") | Out-Null
@@ -41,7 +41,7 @@ docker run -it --rm `
   -e AGENT_CANVAS_ALLOW_LAN_SESSION_KEY=true `
   -v "$($env:USERPROFILE)\.openhands:/home/openhands/.openhands" `
   -v "$($env:PROJECTS_PATH):/projects" `
-  ghcr.io/openhands/agent-canvas:1.47.2 # x-release-please-version
+  ghcr.io/openhands/agent-canvas:1.48.1 # x-release-please-version
 ```
 
 Open [http://localhost:8000/canvas](http://localhost:8000/canvas) in your browser.

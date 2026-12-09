@@ -146,7 +146,7 @@ describe("ExtensionsNavigation", () => {
   });
 
   describe("cloud backend", () => {
-    it("renders the Skills item as an external link to {cloudHost}/settings/skills with the renamed label", () => {
+    it("renders the Skills item as an in-app manager link with the renamed label", () => {
       setRegisteredBackends([cloudBackend]);
       setActiveSelection({ backendId: cloudBackend.id });
 
@@ -155,12 +155,8 @@ describe("ExtensionsNavigation", () => {
       const nav = screen.getByTestId("extensions-navbar-desktop");
       const skillsItem = within(nav).getByTestId("sidebar-extensions-/skills");
       expect(skillsItem.tagName).toBe("A");
-      expect(skillsItem).toHaveAttribute(
-        "href",
-        "https://app.all-hands.dev/settings/skills",
-      );
-      expect(skillsItem).toHaveAttribute("target", "_blank");
-      expect(skillsItem).toHaveAttribute("rel", "noopener noreferrer");
+      expect(skillsItem).toHaveAttribute("href", "/skills?view=manager");
+      expect(skillsItem).not.toHaveAttribute("target");
       expect(skillsItem).toHaveTextContent(
         "SIDEBAR$SKILLS_AND_PLUGINS_CLOUD_LINK",
       );
@@ -252,13 +248,15 @@ describe("ExtensionsNavigation", () => {
         within(nav)
           .getAllByRole("link")
           .map((link) => link.getAttribute("href")),
-      ).toEqual(["/mcp", "/skills", "/plugins", "/apps"]);
+      ).toEqual(["/mcp", "/skills?view=manager", "/plugins", "/apps"]);
       expect(
         within(nav).getByRole("link", { name: "MCP Servers" }),
       ).toHaveAttribute("aria-current", "page");
       await user.click(within(nav).getByRole("link", { name: "Skills" }));
 
-      expect(navigate).toHaveBeenCalledWith("/skills", { replace: false });
+      expect(navigate).toHaveBeenCalledWith("/skills?view=manager", {
+        replace: false,
+      });
       expect(trigger).toHaveAttribute("aria-expanded", "false");
     });
 
@@ -277,7 +275,7 @@ describe("ExtensionsNavigation", () => {
       expect(trigger).toHaveAttribute("aria-expanded", "false");
     });
 
-    it("keeps Cloud filtering and the external Skills destination", async () => {
+    it("keeps Cloud filtering and the in-app Skills destination", async () => {
       setRegisteredBackends([cloudBackend]);
       setActiveSelection({ backendId: cloudBackend.id });
       renderExtensionsNavigation(<ExtensionsCompactNavigation />);
@@ -292,11 +290,8 @@ describe("ExtensionsNavigation", () => {
       const link = within(nav).getByRole("link", {
         name: "SIDEBAR$SKILLS_AND_PLUGINS_CLOUD_LINK",
       });
-      expect(link).toHaveAttribute(
-        "href",
-        "https://app.all-hands.dev/settings/skills",
-      );
-      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("href", "/skills?view=manager");
+      expect(link).not.toHaveAttribute("target");
     });
 
     it.each([767, 1024])(

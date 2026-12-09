@@ -24,6 +24,7 @@ import {
   type SkillFilterState,
 } from "#/components/features/skills/skill-filter";
 import { SkillsToolbar } from "#/components/features/skills/skills-toolbar";
+import { ManagedSkillsScreen } from "#/components/features/managed-skills/managed-skills-screen";
 import { useActiveBackend } from "#/contexts/active-backend-context";
 import { useSettings } from "#/hooks/query/use-settings";
 import { useSkillCatalog } from "#/hooks/query/use-skill-catalog";
@@ -42,7 +43,7 @@ import { cn } from "#/utils/utils";
 
 const SEARCH_URL_SYNC_DELAY_MS = 300;
 
-function SkillsSettingsScreen() {
+function SkillsCatalogScreen() {
   const { t } = useTranslation("openhands");
 
   const { backend } = useActiveBackend();
@@ -307,6 +308,14 @@ function SkillsSettingsScreen() {
       </main>
     </div>
   );
+}
+
+function SkillsSettingsScreen() {
+  const [searchParams] = useSearchParams();
+  if (searchParams.get("view") === "manager") {
+    return <ManagedSkillsScreen />;
+  }
+  return <SkillsCatalogScreen />;
 }
 
 export default SkillsSettingsScreen;

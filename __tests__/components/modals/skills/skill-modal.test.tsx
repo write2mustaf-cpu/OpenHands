@@ -8,6 +8,8 @@ import SettingsService from "#/api/settings-service/settings-service.api";
 import { MOCK_DEFAULT_USER_SETTINGS } from "#/mocks/handlers";
 import AgentProfilesService from "#/api/agent-profiles-service/agent-profiles-service.api";
 import { useActiveConversation } from "#/hooks/query/use-active-conversation";
+import { useManagedSkillsStore } from "#/stores/managed-skills-store";
+import { createManagedSkillFromInput } from "#/utils/managed-skills";
 
 vi.mock("#/hooks/query/use-active-conversation", () => ({
   useActiveConversation: vi.fn(() => ({ data: undefined })),
@@ -39,12 +41,14 @@ describe("SkillsModal", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    useManagedSkillsStore.setState({ skills: [] });
 
     vi.spyOn(SkillsService, "getSkills").mockResolvedValue(mockSkills);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    useManagedSkillsStore.setState({ skills: [] });
   });
 
   describe("Enabled skills only", () => {
@@ -170,6 +174,33 @@ describe("SkillsModal", () => {
       // Assert: the list renders instead of waiting for a runtime
       expect(await screen.findByText("Test Skill 1")).toBeInTheDocument();
       expect(screen.getByText("Test Skill 2")).toBeInTheDocument();
+    });
+
+    it("does not show the empty state when only managed skills are present", async () => {
+      vi.spyOn(SkillsService, "getSkills").mockResolvedValue([]);
+      useManagedSkillsStore.setState({
+        skills: [
+          createManagedSkillFromInput(
+            {
+              name: "Managed review",
+              description: "Reviews the diff",
+              version: "1.0.0",
+              triggers: ["review"],
+              instructions: "Review the diff.",
+              enabled: true,
+            },
+            "managed-1",
+            "2026-01-01T00:00:00.000Z",
+          ),
+        ],
+      });
+
+      renderWithProviders(<SkillsModal {...defaultProps} />);
+
+      expect(await screen.findByText("Managed review")).toBeInTheDocument();
+      expect(
+        screen.queryByText("CONVERSATION$NO_SKILLS"),
+      ).not.toBeInTheDocument();
     });
 
     it("surfaces a fetch error message when the skills catalog cannot be loaded", async () => {

@@ -16,6 +16,12 @@ import { HooksModal } from "../conversation-panel/hooks-modal";
 import { ConfirmDeleteModal } from "../conversation-panel/confirm-delete-modal";
 import { ConfirmStopModal } from "../conversation-panel/confirm-stop-modal";
 import { TranscriptExportModal } from "./transcript-export-modal";
+import { ConversationGitMenuSection } from "./conversation-git-menu-section";
+import { OpenRepositoryModal } from "../chat/open-repository-modal";
+import { useLaunchRepository } from "#/hooks/use-launch-repository";
+import { Provider } from "#/types/settings";
+import { PreviewToggle } from "../preview/preview-toggle";
+import { resolvePreviewProjectDir } from "#/utils/preview";
 
 export function ConversationName() {
   const { t } = useTranslation("openhands");
@@ -30,8 +36,10 @@ export function ConversationName() {
 
   const [titleMode, setTitleMode] = React.useState<"view" | "edit">("view");
   const [contextMenuOpen, setContextMenuOpen] = React.useState(false);
+  const [repositoryModalOpen, setRepositoryModalOpen] = React.useState(false);
   const [transcriptExportModalVisible, setTranscriptExportModalVisible] =
     React.useState(false);
+  const launchRepository = useLaunchRepository();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const ellipsisAnchorRef = React.useRef<HTMLButtonElement>(null);
   const cancelTitleBlurRef = React.useRef(false);
@@ -214,7 +222,7 @@ export function ConversationName() {
         ) : (
           <div
             dir="auto"
-            className="text-contrast leading-5 truncate"
+            className="min-w-0 truncate text-contrast leading-5"
             data-testid="conversation-name-title"
             onDoubleClick={handleDoubleClick}
             title={displayTitle}
@@ -233,6 +241,16 @@ export function ConversationName() {
               onClick={handleEllipsisClick}
               ariaLabel={t(I18nKey.COMMON$MORE_OPTIONS)}
             />
+            <PreviewToggle
+              conversationId={conversationId}
+              enabled={Boolean(
+                resolvePreviewProjectDir({
+                  workingDir: conversation.workspace?.working_dir,
+                  selectedWorkspace: conversation.selected_workspace,
+                  selectedRepository: conversation.selected_repository,
+                }),
+              )}
+            />
             {contextMenuOpen && (
               <ConversationNameContextMenu
                 onClose={() => setContextMenuOpen(false)}
@@ -250,6 +268,12 @@ export function ConversationName() {
                 onTogglePublic={handleTogglePublic}
                 onCopyShareLink={handleCopyShareLink}
                 shareUrl={shareUrl}
+                gitSection={
+                  <ConversationGitMenuSection
+                    onClose={() => setContextMenuOpen(false)}
+                    onConnectRepository={() => setRepositoryModalOpen(true)}
+                  />
+                }
                 onExportTranscript={handleExportTranscript}
                 onDownloadConversation={
                   shouldShowDownloadConversation
@@ -305,6 +329,16 @@ export function ConversationName() {
         <ConfirmStopModal
           onConfirm={handleConfirmStop}
           onCancel={() => setConfirmStopModalVisible(false)}
+        />
+      )}
+
+      {repositoryModalOpen && (
+        <OpenRepositoryModal
+          isOpen
+          onClose={() => setRepositoryModalOpen(false)}
+          onLaunch={launchRepository}
+          defaultProvider={(conversation.git_provider as Provider) ?? "github"}
+          defaultGitProviderId={conversation.git_provider_id}
         />
       )}
     </>

@@ -11,7 +11,10 @@ import type { PluginSpec } from "#/api/conversation-service/agent-server-convers
  * string (a raw `+` would otherwise be decoded as a space and break `atob`).
  */
 export function buildPluginLaunchPath(plugins: PluginSpec[]): string {
-  const encoded = btoa(JSON.stringify(plugins));
-  const params = new URLSearchParams({ plugins: encoded });
+  // `btoa` only accepts Latin-1, so encode the JSON as UTF-8 bytes first.
+  const bytes = new TextEncoder().encode(JSON.stringify(plugins));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  const params = new URLSearchParams({ plugins: btoa(binary) });
   return `/launch?${params.toString()}`;
 }

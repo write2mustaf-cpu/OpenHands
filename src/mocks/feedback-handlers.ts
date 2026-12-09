@@ -1,4 +1,5 @@
-import { http, delay, HttpResponse } from "msw";
+import { http, HttpResponse } from "msw";
+import { delay } from "./mock-delay";
 
 export const FEEDBACK_HANDLERS = [
   http.post("*/api/submit-feedback", async () => {

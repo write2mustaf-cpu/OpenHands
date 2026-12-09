@@ -1,4 +1,5 @@
-import { http, delay, HttpResponse, passthrough } from "msw";
+import { http, HttpResponse, passthrough } from "msw";
+import { delay } from "./mock-delay";
 import { SKILLS_CATALOG } from "@openhands/extensions/skills";
 import type { DirectConversationInfo } from "#/api/agent-server-adapter";
 import type { AppConversation } from "#/api/conversation-service/agent-server-conversation-service.types";

@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { brotliDecompressSync, gunzipSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -108,6 +109,31 @@ describe("static-server.mjs", () => {
           resolve({
             status: res.statusCode ?? 0,
             body,
+          });
+        });
+      });
+      req.on("error", reject);
+      req.end();
+    });
+  }
+
+  async function getRaw(
+    url: string,
+    headers: Record<string, string> = {},
+  ): Promise<{
+    status: number;
+    headers: import("node:http").IncomingHttpHeaders;
+    body: Buffer;
+  }> {
+    return new Promise((resolve, reject) => {
+      const req = request(url, { method: "GET", headers }, (res) => {
+        const chunks: Buffer[] = [];
+        res.on("data", (chunk: Buffer) => chunks.push(chunk));
+        res.on("end", () => {
+          resolve({
+            status: res.statusCode ?? 0,
+            headers: res.headers,
+            body: Buffer.concat(chunks),
           });
         });
       });
@@ -952,6 +978,63 @@ describe("static-server.mjs", () => {
       headers: { Accept: "text/html" },
     });
     await expect(navigation.text()).resolves.toContain("<main>app</main>");
+  });
+
+  it("gzip-compresses static text assets when the client accepts gzip", async () => {
+    const buildDir = mkdtempSync(path.join(tmpdir(), "agent-canvas-build-"));
+    tempDirs.push(buildDir);
+    mkdirSync(path.join(buildDir, "assets"));
+    writeFileSync(path.join(buildDir, "index.html"), "<main>app</main>");
+    const source = "export const payload = 'compress me';\n".repeat(200);
+    writeFileSync(path.join(buildDir, "assets", "app.js"), source);
+
+    const origin = await startServer(buildDir);
+    const response = await getRaw(`${origin}/assets/app.js`, {
+      "Accept-Encoding": "gzip",
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.headers["content-encoding"]).toBe("gzip");
+    expect(response.headers.vary).toContain("Accept-Encoding");
+    expect(response.headers["content-length"]).toBeUndefined();
+    expect(gunzipSync(response.body).toString("utf8")).toBe(source);
+  });
+
+  it("prefers brotli when the client supports it", async () => {
+    const buildDir = mkdtempSync(path.join(tmpdir(), "agent-canvas-build-"));
+    tempDirs.push(buildDir);
+    mkdirSync(path.join(buildDir, "assets"));
+    writeFileSync(path.join(buildDir, "index.html"), "<main>app</main>");
+    const source = "export const payload = 'compress me';\n".repeat(200);
+    writeFileSync(path.join(buildDir, "assets", "app.js"), source);
+
+    const origin = await startServer(buildDir);
+    const response = await getRaw(`${origin}/assets/app.js`, {
+      "Accept-Encoding": "gzip, deflate, br",
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.headers["content-encoding"]).toBe("br");
+    expect(response.headers.vary).toContain("Accept-Encoding");
+    expect(brotliDecompressSync(response.body).toString("utf8")).toBe(source);
+  });
+
+  it("serves range requests uncompressed", async () => {
+    const buildDir = mkdtempSync(path.join(tmpdir(), "agent-canvas-build-"));
+    tempDirs.push(buildDir);
+    mkdirSync(path.join(buildDir, "assets"));
+    writeFileSync(path.join(buildDir, "index.html"), "<main>app</main>");
+    writeFileSync(path.join(buildDir, "assets", "app.js"), "0123456789abcdef");
+
+    const origin = await startServer(buildDir);
+    const response = await getRaw(`${origin}/assets/app.js`, {
+      "Accept-Encoding": "gzip",
+      Range: "bytes=0-9",
+    });
+
+    expect(response.status).toBe(206);
+    expect(response.headers["content-encoding"]).toBeUndefined();
+    expect(response.body.toString("utf8")).toBe("0123456789");
   });
 
   describe("base path mounting", () => {

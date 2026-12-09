@@ -8,6 +8,10 @@ import {
 import AgentServerConversationService from "#/api/conversation-service/agent-server-conversation-service.api";
 import AutomationService from "#/api/automation-service/automation-service.api";
 import { SUBSCRIPTION_LOGIN_REQUIRED_ERROR } from "#/api/agent-server-adapter";
+import {
+  resetAgentMemoryStoreForTests,
+  useAgentMemoryStore,
+} from "#/stores/agent-memory-store";
 
 const {
   listAgentProfiles,
@@ -295,7 +299,10 @@ describe("resolveConversationLaunch", () => {
 });
 
 describe("launchConversation", () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    resetAgentMemoryStoreForTests();
+  });
 
   it("does not create in a different environment after awaiting profiles", async () => {
     const original = activeStore.getActiveBackend();
@@ -414,6 +421,40 @@ describe("launchConversation", () => {
 
       expect(create).toHaveBeenCalledWith(
         expect.objectContaining({ automationSetupCapabilities: null }),
+      );
+    });
+
+    it("sends active Agent Memory as a system suffix and marks the task", async () => {
+      const { create, context } = arrangeCloudDefaultLaunch();
+      create.mockResolvedValue({ id: "task-1" } as never);
+      useAgentMemoryStore.getState().addMemory({
+        title: "Package manager",
+        content: "Always use pnpm.",
+        category: "permanent",
+      });
+      const revision = useAgentMemoryStore.getState().revision;
+
+      await launchConversation(context, { initialUserMsg: "Fix the build" });
+
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          agentMemory: expect.stringContaining("Always use pnpm."),
+        }),
+      );
+      expect(
+        useAgentMemoryStore.getState().getConversationRevision("task-task-1"),
+      ).toBe(revision);
+    });
+
+    it("omits Agent Memory when the user turned it off", async () => {
+      const { create, context } = arrangeCloudDefaultLaunch();
+      useAgentMemoryStore.getState().addMemory({ content: "Use pnpm." });
+      useAgentMemoryStore.getState().setEnabled(false);
+
+      await launchConversation(context, { initialUserMsg: "Fix the build" });
+
+      expect(create).toHaveBeenCalledWith(
+        expect.not.objectContaining({ agentMemory: expect.anything() }),
       );
     });
 

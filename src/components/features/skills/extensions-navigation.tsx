@@ -16,16 +16,14 @@ import { useActiveBackendContext } from "#/contexts/active-backend-context";
 import { isNoBackend } from "#/api/backend-registry/active-store";
 import { useCloudMcpSettingsUrl } from "#/hooks/use-cloud-mcp-settings-url";
 
-/**
- * The Skills item points to a cloud-hosted page; so does the MCP Servers item
- * on an OpenHands Enterprise instance with organization MCP servers on.
- */
-const CLOUD_LINKED_EXTENSION_PATH = "/skills";
 /** Backend-installed artifacts are not available on Cloud backends yet. */
 const CLOUD_HIDDEN_EXTENSION_PATHS = new Set(["/plugins", "/apps"]);
 
 export interface ExtensionNavItem {
   to: string;
+  /** Path used for active-state matching when `to` carries a query string. */
+  path?: string;
+  testId?: string;
   label: string;
   labelKey: I18nKey;
   icon: React.ReactElement;
@@ -54,7 +52,9 @@ export const EXTENSIONS_NAV_ITEMS: ExtensionNavItem[] = [
     end: true,
   },
   {
-    to: "/skills",
+    to: "/skills?view=manager",
+    path: "/skills",
+    testId: "sidebar-extensions-/skills",
     label: "Skills",
     labelKey: I18nKey.SETTINGS$SKILLS_TITLE,
     icon: <SkillsIcon width={16} height={16} aria-hidden="true" />,
@@ -124,14 +124,8 @@ function ExtensionsNavigationLinks() {
         (item) =>
           !(CLOUD_HIDDEN_EXTENSION_PATHS.has(item.to) && isCloudBackend),
       ).map((item) => {
-        const isCloudSkillsLink =
-          item.to === CLOUD_LINKED_EXTENSION_PATH && isCloudBackend;
-        let externalUrl: string | null = null;
-        if (isCloudSkillsLink) {
-          externalUrl = `${backend.host.replace(/\/+$/, "")}/settings/skills`;
-        } else if (item.to === "/mcp") {
-          externalUrl = cloudMcpSettingsUrl;
-        }
+        const isCloudSkillsLink = item.path === "/skills" && isCloudBackend;
+        const externalUrl = item.to === "/mcp" ? cloudMcpSettingsUrl : null;
         const baseRow = (
           <span className="shrink-0 flex items-center justify-center">
             {item.icon}
@@ -154,7 +148,7 @@ function ExtensionsNavigationLinks() {
           return (
             <a
               key={item.to}
-              data-testid={`sidebar-extensions-${item.to}`}
+              data-testid={item.testId ?? `sidebar-extensions-${item.to}`}
               href={externalUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -179,7 +173,7 @@ function ExtensionsNavigationLinks() {
             key={item.to}
             to={item.to}
             end={item.end}
-            data-testid={`sidebar-extensions-${item.to}`}
+            data-testid={item.testId ?? `sidebar-extensions-${item.to}`}
             className={({ isActive }) =>
               cn(
                 sidebarNavRowClassName(),
@@ -203,9 +197,10 @@ function ExtensionsNavigationLinks() {
 export function ExtensionsCompactNavigation() {
   const { t } = useTranslation("openhands");
   const { currentPath } = useNavigation();
-  const currentItem = EXTENSIONS_NAV_ITEMS.find(
-    (item) => currentPath === item.to || currentPath.startsWith(`${item.to}/`),
-  );
+  const currentItem = EXTENSIONS_NAV_ITEMS.find((item) => {
+    const path = item.path ?? item.to;
+    return currentPath === path || currentPath.startsWith(`${path}/`);
+  });
 
   return (
     <CompactSectionNavigation

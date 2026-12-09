@@ -13,7 +13,6 @@ import {
 interface ChatInterfaceWrapperProps {
   isRightPanelShown: boolean;
   pendingContent?: ReactNode;
-  showGitControlBar?: boolean;
   showEmptyStateSuggestions?: boolean;
   composerDockTarget?: HTMLElement | null;
   onDockedComposerSubmit?: () => void;
@@ -22,11 +21,10 @@ interface ChatInterfaceWrapperProps {
 }
 
 const THREAD_CLASSNAME =
-  "w-full min-w-0 max-w-200 h-full flex flex-col min-h-0";
+  "w-full min-w-0 max-w-4xl h-full flex flex-col min-h-0";
 
 export function ChatInterfaceWrapper({
   isRightPanelShown: _isRightPanelShown,
-  showGitControlBar = true,
   showEmptyStateSuggestions = true,
   composerDockTarget = null,
   onDockedComposerSubmit,
@@ -57,7 +55,6 @@ export function ChatInterfaceWrapper({
         <div className={THREAD_CLASSNAME}>
           {pendingContent ?? (
             <ChatInterface
-              showGitControlBar={showGitControlBar}
               showEmptyStateSuggestions={showEmptyStateSuggestions}
               composerDockTarget={composerDockTarget}
               onDockedComposerSubmit={onDockedComposerSubmit}

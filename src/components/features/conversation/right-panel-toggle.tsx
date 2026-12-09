@@ -4,6 +4,10 @@ import { useConversationStore } from "#/stores/conversation-store";
 import { setConversationState } from "#/utils/conversation-local-storage";
 import { I18nKey } from "#/i18n/declaration";
 import { cn } from "#/utils/utils";
+import {
+  ICON_BUTTON_COMPACT_SIZE_CLASS,
+  ICON_GLYPH_COMPACT_SIZE_CLASS,
+} from "#/utils/icon-button-classes";
 import { mobileTopBarIconButtonClassName } from "#/utils/mobile-top-bar-icon-button-classes";
 import BlockDrawerLeftIcon from "#/icons/block-drawer-left.svg?react";
 import { ChatActionTooltip } from "../chat/chat-action-tooltip";
@@ -88,7 +92,8 @@ export function RightPanelToggle({ className }: RightPanelToggleProps) {
         disabled={isArchivedConversation}
         className={cn(
           mobileTopBarIconButtonClassName,
-          "size-7 self-center",
+          ICON_BUTTON_COMPACT_SIZE_CLASS,
+          "self-center",
           isArchivedConversation &&
             "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted",
           className,
@@ -98,7 +103,9 @@ export function RightPanelToggle({ className }: RightPanelToggleProps) {
         aria-disabled={isArchivedConversation}
         data-testid="right-panel-toggle"
       >
-        <BlockDrawerLeftIcon className="size-5 -scale-x-100" />
+        <BlockDrawerLeftIcon
+          className={cn(ICON_GLYPH_COMPACT_SIZE_CLASS, "-scale-x-100")}
+        />
       </button>
     </ChatActionTooltip>
   );

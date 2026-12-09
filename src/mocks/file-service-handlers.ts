@@ -1,4 +1,5 @@
-import { delay, http, HttpResponse } from "msw";
+import { http, HttpResponse } from "msw";
+import { delay } from "./mock-delay";
 import { MOCK_WORKSPACE_PATHS } from "./workspace-fixtures";
 
 export const FILE_VARIANTS_1 = ["file1.txt", "file2.txt", "file3.txt"];

@@ -169,6 +169,25 @@ describe("optimistic-user-message-store", () => {
     ).toHaveLength(1);
   });
 
+  it("ignores the injected Agent Memory block when matching an echo", () => {
+    const store = useOptimisticUserMessageStore.getState();
+    const id = store.enqueuePendingMessage({
+      conversationId: CONVO,
+      text: "continue",
+    });
+    const echoed = `continue\n\n<AGENT_MEMORY_CONTEXT revision="2">\n- Always use pnpm.\n</AGENT_MEMORY_CONTEXT>`;
+
+    const consumed = store.consumeMatchingPendingMessage(CONVO, echoed, {
+      id: "confirmation",
+      timestamp: new Date().toISOString(),
+    });
+
+    expect(consumed?.id).toBe(id);
+    expect(
+      useOptimisticUserMessageStore.getState().pendingMessages,
+    ).toHaveLength(0);
+  });
+
   it("consumeMatchingPendingMessage skips entries already in 'error' state", () => {
     const store = useOptimisticUserMessageStore.getState();
     const firstId = store.enqueuePendingMessage({

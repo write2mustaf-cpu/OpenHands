@@ -240,10 +240,12 @@ export function useSkillEnablement(): SkillEnablementController {
       pendingWrites.current += 1;
       updateDefaultAgentProfile(queryClient, withSkillSelection(enablement), {
         onError: reportFailure,
-      }).finally(() => {
-        pendingWrites.current -= 1;
-        if (pendingWrites.current === 0) setWritesSettled((n) => n + 1);
-      });
+      })
+        .catch(() => undefined)
+        .finally(() => {
+          pendingWrites.current -= 1;
+          if (pendingWrites.current === 0) setWritesSettled((n) => n + 1);
+        });
       return;
     }
     const disabledSkills = enablement.disabledSkills ?? [];
@@ -264,6 +266,7 @@ export function useSkillEnablement(): SkillEnablementController {
 
   const setEnabled = React.useCallback(
     (skillName: string, enabled: boolean) => {
+      if (defaultSkills.failed) return;
       setEnablement((previous) => {
         const allowListed = usesCatalogAllowList && isCatalogSkill(skillName);
         return {
@@ -284,7 +287,7 @@ export function useSkillEnablement(): SkillEnablementController {
         };
       });
     },
-    [usesCatalogAllowList],
+    [defaultSkills.failed, usesCatalogAllowList],
   );
 
   return { isEnabled, setEnabled, isUnavailable: defaultSkills.failed };

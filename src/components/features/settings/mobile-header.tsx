@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import SettingsIcon from "#/icons/settings-gear.svg?react";
 import { Typography } from "#/ui/typography";
 import { I18nKey } from "#/i18n/declaration";
+import { cn } from "#/utils/utils";
+import { iconButtonClassName } from "#/utils/icon-button-classes";
 
 interface MobileHeaderProps {
   isMobileMenuOpen: boolean;
@@ -23,7 +25,11 @@ export function MobileHeader({
       <button
         type="button"
         onClick={onToggleMenu}
-        className="p-2 rounded-md bg-tertiary hover:bg-tertiary transition-colors"
+        data-button-3d="flat"
+        className={cn(
+          iconButtonClassName,
+          "size-10 bg-tertiary hover:bg-tertiary",
+        )}
         aria-label={t(I18nKey.SETTINGS$TOGGLE_SETTINGS_MENU)}
       >
         <svg

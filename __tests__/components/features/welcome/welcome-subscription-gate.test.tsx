@@ -144,6 +144,17 @@ describe("WelcomeSubscriptionGate", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("can be disabled for demo builds that must open without the gate", async () => {
+    render(<WelcomeSubscriptionGate disabled />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(
+      screen.queryByTestId("welcome-subscription-gate"),
+    ).not.toBeInTheDocument();
+  });
+
   it("does not show to existing users who already finished onboarding", async () => {
     window.localStorage.setItem(ONBOARDING_COMPLETED_STORAGE_KEY, "1");
     await renderGate();

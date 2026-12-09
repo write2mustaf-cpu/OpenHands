@@ -69,7 +69,7 @@ export function SidebarMobileMenuBar() {
           <span className="pointer-events-none flex-1 truncate text-center text-sm font-semibold text-content">
             {t(titleKey)}
           </span>
-          <span aria-hidden className="w-12 shrink-0" />
+          <span aria-hidden className="w-10 shrink-0" />
         </>
       ) : null}
     </header>

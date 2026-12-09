@@ -46,7 +46,7 @@ export function AddPluginModal({ onClose, onInstalled }: AddPluginModalProps) {
 
   return (
     <ModalBackdrop
-      onClose={onClose}
+      onClose={installPlugin.isPending ? undefined : onClose}
       aria-label={t(I18nKey.SETTINGS$PLUGINS_ADD_MODAL_TITLE)}
     >
       <form
@@ -54,7 +54,11 @@ export function AddPluginModal({ onClose, onInstalled }: AddPluginModalProps) {
         data-testid="add-plugin-modal"
         className="relative flex w-130 extension-dialog-viewport flex-col rounded-xl border border-border bg-base-secondary"
       >
-        <ModalCloseButton onClose={onClose} testId="add-plugin-modal-close" />
+        <ModalCloseButton
+          onClose={onClose}
+          testId="add-plugin-modal-close"
+          disabled={installPlugin.isPending}
+        />
 
         <header className="flex-shrink-0 px-6 pb-4 pt-6">
           <h2 className={cn("pe-6", modalTitleLgClassName)}>
@@ -74,6 +78,8 @@ export function AddPluginModal({ onClose, onInstalled }: AddPluginModalProps) {
             onChange={setSource}
             placeholder={t(I18nKey.SETTINGS$PLUGINS_SOURCE_PLACEHOLDER)}
             showRequiredTag
+            isDisabled={installPlugin.isPending}
+            maxLength={2048}
           />
           <SettingsInput
             testId="add-plugin-ref-input"
@@ -82,6 +88,8 @@ export function AddPluginModal({ onClose, onInstalled }: AddPluginModalProps) {
             value={ref}
             onChange={setRef}
             showOptionalTag
+            isDisabled={installPlugin.isPending}
+            maxLength={256}
           />
           <SettingsInput
             testId="add-plugin-repo-path-input"
@@ -90,6 +98,8 @@ export function AddPluginModal({ onClose, onInstalled }: AddPluginModalProps) {
             value={repoPath}
             onChange={setRepoPath}
             showOptionalTag
+            isDisabled={installPlugin.isPending}
+            maxLength={1024}
           />
         </div>
 
@@ -98,6 +108,7 @@ export function AddPluginModal({ onClose, onInstalled }: AddPluginModalProps) {
             type="button"
             variant="secondary"
             onClick={onClose}
+            isDisabled={installPlugin.isPending}
             testId="add-plugin-modal-dismiss"
           >
             {t(I18nKey.BUTTON$CLOSE)}

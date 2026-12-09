@@ -106,7 +106,8 @@ export function SkillInstallRestartBanner({
       <button
         type="button"
         onClick={dismissAll}
-        className="shrink-0 cursor-pointer rounded-md p-1 text-muted hover:bg-interactive-hover hover:text-foreground"
+        data-button-3d="flat"
+        className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-interactive-hover hover:text-foreground"
         aria-label={t(I18nKey.BUTTON$CLOSE)}
         data-testid="skill-install-restart-dismiss"
       >

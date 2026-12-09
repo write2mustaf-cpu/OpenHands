@@ -1,5 +1,6 @@
 import { Provider } from "#/types/settings";
 import type { PluginSpec } from "#/api/conversation-service/agent-server-conversation-service.types";
+import type { ToolRepositorySpec } from "#/types/tool-repositories";
 
 const STORAGE_KEY = "openhands-agent-server-conversation-metadata";
 
@@ -52,6 +53,11 @@ export interface ConversationMetadata {
   stamped_at?: string | null;
   /** Store plugin coordinates only; parameters may contain secrets. */
   plugins?: PluginSpec[] | null;
+  /**
+   * Read-only reference repositories attached to the conversation. The full
+   * index lives here (localStorage); the server tag carries coordinates only.
+   */
+  tool_repositories?: ToolRepositorySpec[] | null;
   /**
    * Local-only client-managed planning conversation id. Cloud backends expose
    * real sub-conversations through `sub_conversation_ids`; local agent-server

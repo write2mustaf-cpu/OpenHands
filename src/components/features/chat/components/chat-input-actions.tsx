@@ -537,7 +537,8 @@ export function ChatInputActions({
               <button
                 ref={overflowTriggerRef}
                 type="button"
-                className={cn(chatInputIconButtonClassName, "size-6")}
+                data-button-3d="flat"
+                className={chatInputIconButtonClassName}
                 aria-label={t(I18nKey.CHAT_INTERFACE$MORE_INPUT_ACTIONS)}
                 aria-expanded={isOverflowOpen}
                 aria-haspopup="menu"

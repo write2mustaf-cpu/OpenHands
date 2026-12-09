@@ -46,6 +46,10 @@ vi.mock("#/hooks/mutation/sync-agent-profiles", async (importOriginal) => ({
   updateDefaultAgentProfile: updateDefaultAgentProfileMock,
 }));
 
+vi.mock("#/components/features/managed-skills/managed-skills-screen", () => ({
+  ManagedSkillsScreen: () => <div data-testid="managed-skills-screen" />,
+}));
+
 vi.mock("#/context/navigation-context", () => ({
   useNavigation: () => ({
     navigate: navigateMock,
@@ -132,6 +136,17 @@ describe("SkillsSettingsScreen", () => {
     vi.spyOn(AgentProfilesService, "getProfile").mockRejectedValue(
       new HttpError(404, "Not Found", {}, "missing"),
     );
+  });
+
+  it("renders the managed skills manager for ?view=manager", async () => {
+    renderSkillsSettingsScreen("/skills?view=manager");
+
+    expect(
+      await screen.findByTestId("managed-skills-screen"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("skills-settings-description"),
+    ).not.toBeInTheDocument();
   });
 
   it("renders the description text inside the description badge", async () => {

@@ -78,6 +78,14 @@ vi.mock("#/hooks/use-conversation-name-context-menu", () => ({
   }),
 }));
 
+vi.mock("#/hooks/use-launch-repository", () => ({
+  useLaunchRepository: () => vi.fn(),
+}));
+
+vi.mock("./conversation-git-menu-section", () => ({
+  ConversationGitMenuSection: () => null,
+}));
+
 vi.mock("#/hooks/use-breakpoint", () => ({
   useBreakpoint: () => false,
 }));

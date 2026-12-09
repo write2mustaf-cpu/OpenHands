@@ -163,6 +163,9 @@ export interface AppConversation {
   created_by_user_id: string | null;
   selected_repository: string | null;
   selected_branch: string | null;
+  /** Read-only reference repositories attached at launch (client metadata or server tags). */
+  tool_repositories?:
+    import("#/types/tool-repositories").ToolRepositorySpec[] | null;
   git_provider: Provider | null;
   git_provider_id?: number | null;
   title: string | null;

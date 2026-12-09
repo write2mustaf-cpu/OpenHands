@@ -40,9 +40,10 @@ export function ChatDictationButton({
   return (
     <button
       type="button"
+      data-button-3d="flat"
       className={cn(
         chatInputIconButtonClassName,
-        "shrink-0 size-8",
+        "shrink-0",
         isRecording && "text-danger",
         isDisabled && "cursor-not-allowed text-text-subtle",
       )}

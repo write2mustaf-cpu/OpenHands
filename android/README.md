@@ -14,14 +14,11 @@ support.
 ## Build a signed release APK
 
 ```bash
-npm run build:app
-npx cap sync android
-cd android
 ANDROID_KEYSTORE_PROPERTIES=/absolute/path/keystore.properties \
-  ./gradlew assembleRelease
+  npm run release:android -- --no-bump --release --publish dist/android
 ```
 
-`keystore.properties`:
+`ANDROID_KEYSTORE_PROPERTIES` must be absolute. `keystore.properties`:
 
 ```properties
 storeFile=/absolute/path/release.jks
@@ -30,10 +27,16 @@ keyAlias=...
 keyPassword=...
 ```
 
-Output: `android/app/build/outputs/apk/release/app-release.apk`.
+Gradle resolves a relative `storeFile` from `android/app`. The release task
+fails before building when signing is missing, then verifies the APK package,
+version code, version name, and signature with `apksigner` and `aapt`. Set
+`ANDROID_CERT_SHA256` to pin the signer certificate, and add `--require-clean`
+to reject a dirty worktree. It also writes the APK, `SHA256SUMS.txt`, and
+`release.json` to the publish directory; `release.json` includes the APK hash,
+signer fingerprint, git commit/dirty state, and tool versions.
 
-Without `ANDROID_KEYSTORE_PROPERTIES` the release build is unsigned. For a
-debug-signed installable APK, run `./gradlew assembleDebug` instead.
+Output without `--publish`: `android/app/build/outputs/apk/release/app-release.apk`.
+For a debug-signed installable APK, omit `--release`.
 
 ## Notes
 

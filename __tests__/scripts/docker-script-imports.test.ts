@@ -37,23 +37,27 @@ describe("Docker image extensions package", () => {
 // The image copies scripts/ one file at a time, so a new import in a script
 // the entrypoint runs must come with a COPY line, or the container crashes on
 // start with ERR_MODULE_NOT_FOUND (#18342).
-function imageScriptGraph(): { scripts: Set<string>; packages: Set<string> } {
-  const scripts = new Set<string>();
+function imageScriptGraph(): {
+  scripts: Set<string>;
+  localFiles: Set<string>;
+  packages: Set<string>;
+} {
+  const localFiles = new Set<string>();
   const packages = new Set<string>();
   const queue = [
     ...entrypoint.matchAll(/\bnode \/opt\/agent-canvas\/([\w.-]+\.mjs)/g),
-  ].map((match) => match[1]);
+  ].map((match) => `scripts/${match[1]}`);
 
   while (queue.length > 0) {
-    const script = queue.pop()!;
-    if (scripts.has(script)) continue;
-    scripts.add(script);
+    const file = queue.pop()!;
+    if (localFiles.has(file)) continue;
+    localFiles.add(file);
 
     // Drop block comments so JSDoc `import("electron")` types don't count.
-    const source = readFileSync(
-      path.join(repoRoot, "scripts", script),
-      "utf-8",
-    ).replace(/\/\*[\s\S]*?\*\//g, "");
+    const source = readFileSync(path.join(repoRoot, file), "utf-8").replace(
+      /\/\*[\s\S]*?\*\//g,
+      "",
+    );
     const specifiers = [
       ...source.matchAll(/^\s*(?:import|export)\b[^;]*?\bfrom\s+"([^"]+)"/gm),
       ...source.matchAll(/^\s*import\s+"([^"]+)"/gm),
@@ -61,8 +65,12 @@ function imageScriptGraph(): { scripts: Set<string>; packages: Set<string> } {
     ].map((match) => match[1]);
 
     for (const specifier of specifiers) {
-      if (specifier.startsWith("./")) {
-        queue.push(specifier.slice(2));
+      if (specifier.startsWith(".")) {
+        queue.push(
+          path.posix.normalize(
+            path.posix.join(path.posix.dirname(file), specifier),
+          ),
+        );
       } else if (!specifier.startsWith("node:")) {
         const [scope, name] = specifier.split("/");
         packages.add(scope.startsWith("@") ? `${scope}/${name}` : scope);
@@ -70,7 +78,12 @@ function imageScriptGraph(): { scripts: Set<string>; packages: Set<string> } {
     }
   }
 
-  return { scripts, packages };
+  const scripts = new Set(
+    [...localFiles]
+      .filter((file) => file.startsWith("scripts/"))
+      .map((file) => file.slice("scripts/".length)),
+  );
+  return { scripts, localFiles, packages };
 }
 
 describe("Docker image script imports", () => {
@@ -84,6 +97,12 @@ describe("Docker image script imports", () => {
   it.each([...scripts].sort())("copies %s into /opt/agent-canvas", (script) => {
     expect(dockerfile).toContain(
       `COPY scripts/${script} /opt/agent-canvas/${script}`,
+    );
+  });
+
+  it("copies preview modules mounted by the static server", () => {
+    expect(dockerfile).toContain(
+      "COPY preview/*.mjs /opt/agent-canvas/preview/",
     );
   });
 

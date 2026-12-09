@@ -57,6 +57,43 @@ describe("AddPluginModal", () => {
     );
   });
 
+  it("locks dismissal while the install is in flight", async () => {
+    const user = userEvent.setup();
+    let resolveInstall: (
+      value: Awaited<ReturnType<typeof PluginsManagementService.installPlugin>>,
+    ) => void = () => {};
+    vi.spyOn(PluginsManagementService, "installPlugin").mockReturnValue(
+      new Promise((resolve) => {
+        resolveInstall = resolve;
+      }),
+    );
+
+    const { onClose } = renderAddPluginModal();
+    await user.type(
+      screen.getByTestId("add-plugin-source-input"),
+      "github:acme/weather",
+    );
+    await user.click(screen.getByTestId("add-plugin-submit"));
+
+    expect(screen.getByTestId("add-plugin-submit")).toBeDisabled();
+    expect(screen.getByTestId("add-plugin-modal-dismiss")).toBeDisabled();
+    expect(screen.getByTestId("add-plugin-modal-close")).toBeDisabled();
+
+    resolveInstall({
+      name: "weather",
+      version: "1.0.0",
+      description: "",
+      enabled: true,
+      source: "github:acme/weather",
+      resolved_ref: null,
+      repo_path: null,
+      installed_at: "2026-06-01T00:00:00Z",
+      install_path: "/home/.openhands/plugins/installed/weather",
+    });
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+  });
+
   it("disables the submit button while the source field is empty", () => {
     renderAddPluginModal();
 

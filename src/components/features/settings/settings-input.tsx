@@ -53,6 +53,7 @@ interface SettingsInputProps {
   inputClassName?: string;
   /** Text direction for values that must stay LTR in an RTL interface. */
   inputDir?: "ltr" | "rtl" | "auto";
+  maxLength?: number;
 }
 
 export const SettingsInput = forwardRef<HTMLInputElement, SettingsInputProps>(
@@ -87,6 +88,7 @@ export const SettingsInput = forwardRef<HTMLInputElement, SettingsInputProps>(
       onBlur,
       inputClassName,
       inputDir,
+      maxLength,
     },
     ref,
   ) {
@@ -115,6 +117,7 @@ export const SettingsInput = forwardRef<HTMLInputElement, SettingsInputProps>(
           ref={ref}
           data-testid={testId}
           dir={inputDir}
+          maxLength={maxLength}
           onChange={(e) => onChange?.(e.target.value)}
           onKeyDown={onKeyDown}
           onBlur={onBlur}

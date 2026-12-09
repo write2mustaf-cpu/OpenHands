@@ -32,12 +32,39 @@ async function prepareApp() {
   // Must settle before render — the UI reads `window.marsBridge` synchronously.
   await Promise.all([waitForI18n(), installMarsWebBridge()]);
 
-  if (shouldStartMockWorker()) {
-    const { worker } = await import("./mocks/browser");
+  // Mock-mode service-worker activation is the slowest part of a cold load.
+  // Render immediately and make API calls wait for the worker instead of
+  // blocking hydration on it.
+  const mockWorker = shouldStartMockWorker()
+    ? new Promise<ServiceWorkerRegistration | undefined>((resolve, reject) => {
+        const start = () => {
+          void import("./mocks/browser")
+            .then(({ worker, handlersReady }) =>
+              Promise.all([
+                worker.start({
+                  onUnhandledFrame: "bypass",
+                }),
+                handlersReady,
+              ]).then(() => undefined),
+            )
+            .then(resolve, reject);
+        };
 
-    await worker.start({
-      onUnhandledFrame: "bypass",
-    });
+        if (typeof window.requestIdleCallback === "function") {
+          window.requestIdleCallback(start, { timeout: 500 });
+        } else {
+          window.setTimeout(start, 0);
+        }
+      })
+    : null;
+
+  if (mockWorker) {
+    void mockWorker.catch(() => undefined);
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      await mockWorker.catch(() => undefined);
+      return originalFetch(input, init);
+    };
   }
 
   if (import.meta.env.DEV) {

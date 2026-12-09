@@ -10,6 +10,7 @@ import { reactRouter } from "@react-router/dev/vite";
 import { configDefaults } from "vitest/config";
 import tailwindcss from "@tailwindcss/vite";
 import prefixer from "postcss-prefix-selector";
+import { previewPlugin } from "./preview/vite-plugin.mjs";
 import {
   AGENT_SERVER_UI_SCOPE_SELECTOR,
   transformAgentServerUISelector,
@@ -220,6 +221,7 @@ export default defineConfig(({ mode }) => {
       // Let this plugin own externalization so CJS requires become ESM
       // imports. Top-level external entries bypass its resolve hook.
       isLibraryBuild && esmExternalRequirePlugin({ external: LIB_EXTERNALS }),
+      !process.env.VITEST && !isLibraryBuild && previewPlugin(),
       !process.env.VITEST && !isLibraryBuild && reactRouter(),
       svgr(),
       tailwindcss(),

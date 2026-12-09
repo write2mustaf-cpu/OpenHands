@@ -2,9 +2,9 @@ import React from "react";
 import ThreeDotsVerticalIcon from "#/icons/three-dots-vertical.svg?react";
 import { cn } from "#/utils/utils";
 import {
-  formControlTransitionClassName,
-  formControlMutedHoverClassName,
-} from "#/utils/form-control-classes";
+  ICON_GLYPH_SMALL_SIZE_CLASS,
+  iconButtonSmallClassName,
+} from "#/utils/icon-button-classes";
 
 interface EllipsisButtonProps {
   onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
@@ -14,7 +14,7 @@ interface EllipsisButtonProps {
    * replace hover treatment which is intentionally shared.
    */
   className?: string;
-  /** Icon box; default `w-4 h-4` (use `mobileTopBarIconClassName` in mobile top bars). */
+  /** Optional icon size override; defaults to a 16px glyph inside a 32px shell. */
   iconClassName?: string;
   ariaLabel?: string;
   /**
@@ -52,16 +52,12 @@ export const EllipsisButton = React.forwardRef<
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
-      className={cn(
-        "p-1 rounded-md cursor-pointer",
-        formControlTransitionClassName,
-        "text-muted",
-        formControlMutedHoverClassName,
-        "flex items-center justify-center",
-        className,
-      )}
+      data-button-3d="flat"
+      className={cn(iconButtonSmallClassName, className)}
     >
-      <ThreeDotsVerticalIcon className={iconClassName ?? "w-4 h-4"} />
+      <ThreeDotsVerticalIcon
+        className={cn(ICON_GLYPH_SMALL_SIZE_CLASS, "shrink-0", iconClassName)}
+      />
     </button>
   );
 });

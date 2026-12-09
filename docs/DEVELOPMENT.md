@@ -302,6 +302,25 @@ npm run build
 npm run start
 ```
 
+### Android release builds
+
+```sh
+npm run release:android -- --no-bump --release --publish dist/android
+```
+
+The release task requires `ANDROID_KEYSTORE_PROPERTIES` (absolute path) or
+`android/keystore.properties` with `storeFile`, `storePassword`, `keyAlias`,
+and `keyPassword`; Gradle resolves `storeFile` relative to `android/app`.
+It fails before building when signing is missing, then
+verifies the APK package, version code, version name, and signature with
+`apksigner` and `aapt`. Set `ANDROID_CERT_SHA256` to pin the expected signer
+certificate; a mismatch fails before publishing. Add `--require-clean` to
+reject a dirty git worktree. Debug builds use the same command without
+`--release`. The published `release.json` records the APK hash, signer
+fingerprint, git commit/dirty state, Node version, and Android build-tools
+version. `npm run version:check` verifies all version sources without changing
+files.
+
 Useful targeted verification for the isolated dev launcher:
 
 ```sh
@@ -491,6 +510,8 @@ You can create a `.env` file in the project directory with these variables based
 | `VITE_ENABLE_BROWSER_TOOLS` | Set to `false` to start the agent-server with the browser tool set off                    | `true`                 |
 | `VITE_BASE_PATH`            | Build/serve the SPA under a subpath such as `/canvas`                                     | `/`                    |
 | `VITE_MOCK_API`             | Enable/disable API mocking with MSW                                                       | `false`                |
+| `VITE_DISABLE_WELCOME_GATE` | Skip the first-run Telegram gate, for demo builds                                         | `false`                |
+| `VITE_PREVIEW_URL`          | Absolute preview service URL for native builds (for example `https://host/preview`)       | `/preview`             |
 | `VITE_USE_TLS`              | Use HTTPS/WSS for the Vite proxy target                                                   | `false`                |
 | `VITE_FRONTEND_PORT`        | Port to run the frontend application                                                      | `3001`                 |
 | `VITE_INSECURE_SKIP_VERIFY` | Skip TLS certificate verification for proxied backend requests                            | `false`                |

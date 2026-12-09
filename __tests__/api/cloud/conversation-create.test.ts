@@ -126,6 +126,40 @@ describe("AgentServerConversationService cloud branch", () => {
     ).toContain("ROUTE_AT_CONVERSATION_START");
   });
 
+  it("forwards Agent Memory alongside the route-at-start suffix", async () => {
+    fetchMock.mockResolvedValue(
+      mockJsonResponse({
+        id: "task-127",
+        created_by_user_id: null,
+        status: "WORKING",
+        detail: null,
+        app_conversation_id: null,
+        agent_server_url: null,
+        request: {},
+        created_at: "2026-05-06T00:00:00Z",
+        updated_at: "2026-05-06T00:00:00Z",
+      }),
+    );
+
+    await AgentServerConversationService.createConversation({
+      initialUserMsg: "fix the bug",
+      agentMemory:
+        "<AGENT_MEMORY_CONTEXT>Always use pnpm.</AGENT_MEMORY_CONTEXT>",
+      runRouterAtConversationStart: true,
+      hasActiveMetaProfile: true,
+    });
+
+    const [, init] = getFetchCall(fetchMock);
+    const requestBody = getJsonBody(init) as {
+      agent_launch_additions?: { system_message_suffix_append?: string };
+    };
+    const appended =
+      requestBody.agent_launch_additions?.system_message_suffix_append ?? "";
+
+    expect(appended).toContain("<AGENT_MEMORY_CONTEXT>");
+    expect(appended).toContain("ROUTE_AT_CONVERSATION_START");
+  });
+
   it("createConversation omits agent_launch_additions on the cloud path when the toggle is off", async () => {
     fetchMock.mockResolvedValue(
       mockJsonResponse({

@@ -575,7 +575,7 @@ describe("HomeChatLauncher", () => {
       "HOME$AUTOMATE_PROMPT_PLACEHOLDER",
     );
     expect(
-      screen.getByTestId("recommended-automations-rail"),
+      await screen.findByTestId("recommended-automations-rail"),
     ).toBeInTheDocument();
   });
 
@@ -1359,7 +1359,7 @@ describe("HomeChatLauncher", () => {
     await user.click(screen.getByTestId("home-launcher-mode-automate"));
 
     expect(
-      screen.getByTestId("recommended-automations-rail"),
+      await screen.findByTestId("recommended-automations-rail"),
     ).toBeInTheDocument();
   });
 
@@ -1369,7 +1369,7 @@ describe("HomeChatLauncher", () => {
     renderLauncher();
 
     expect(
-      screen.getByTestId("recommended-automations-rail"),
+      await screen.findByTestId("recommended-automations-rail"),
     ).toBeInTheDocument();
 
     const dismissBtn = screen.getByTestId(
@@ -1452,7 +1452,9 @@ describe("HomeChatLauncher", () => {
     ).toBe(true);
 
     // Return to the composer from the failed-launch view and retry.
-    await user.click(await screen.findByRole("button", { name: "BUTTON$EDIT" }));
+    await user.click(
+      await screen.findByRole("button", { name: "BUTTON$EDIT" }),
+    );
     await user.click(screen.getByTestId("stub-chat-submit"));
     await waitFor(() => expect(createSpy).toHaveBeenCalledTimes(2));
     expect(createSpy.mock.lastCall?.[0]).toMatchObject({

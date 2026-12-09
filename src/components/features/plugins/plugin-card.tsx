@@ -33,6 +33,7 @@ export function PluginCard({
   const { t } = useTranslation("openhands");
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       onOpen();
@@ -49,6 +50,7 @@ export function PluginCard({
       data-testid={`plugin-card-${plugin.name}`}
       role="button"
       tabIndex={0}
+      aria-haspopup="dialog"
       onClick={onOpen}
       onKeyDown={handleKeyDown}
       className={cn(
@@ -98,7 +100,7 @@ export function PluginCard({
             type="button"
             variant="secondary"
             testId={`plugin-install-${plugin.name}`}
-            isDisabled={isDisabled || isBusy}
+            isDisabled={isDisabled || isBusy || !plugin.source}
             className="flex-shrink-0 whitespace-nowrap"
             onClick={handleInstall}
           >

@@ -68,7 +68,7 @@ export function CompactContextButton({
             type="button"
             data-testid="compact-context-info"
             aria-label={description}
-            className="flex size-5 shrink-0 items-center justify-center rounded-full text-muted hover:text-foreground transition-colors cursor-help"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted hover:text-foreground transition-colors cursor-help"
           >
             <Info className="size-3.5" aria-hidden />
           </button>

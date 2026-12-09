@@ -32,6 +32,11 @@ import { readFile } from "node:fs/promises";
 import { extname, resolve } from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
+import {
+  constants as zlibConstants,
+  createBrotliCompress,
+  createGzip,
+} from "node:zlib";
 import sirv from "sirv";
 
 import {
@@ -40,6 +45,7 @@ import {
   isForeignLoopbackRequest,
 } from "./bind-host.mjs";
 import { mountMarsWebBridge } from "./mars-web-bridge.mjs";
+import { createPreviewService } from "../preview/preview-service.mjs";
 import {
   createProxyHandlers,
   createRouter,
@@ -600,6 +606,166 @@ function setStaticHeaders(res, pathname) {
   res.setHeader("Cache-Control", "no-cache");
 }
 
+const COMPRESSIBLE_CONTENT_TYPE =
+  /^(?:text\/|application\/(?:javascript|json|manifest\+json|wasm|xml|x-javascript)|image\/svg\+xml)/i;
+const MIN_COMPRESSIBLE_BYTES = 1024;
+
+const COMPRESSION_PREFERENCE = ["br", "gzip"];
+
+function getEncodingQuality(entries, encoding) {
+  const explicit = entries.find(([name]) => name === encoding);
+  if (explicit) return explicit[1];
+  const wildcard = entries.find(([name]) => name === "*");
+  return wildcard ? wildcard[1] : 0;
+}
+
+function selectContentEncoding(req) {
+  const value = req.headers["accept-encoding"];
+  if (typeof value !== "string") return null;
+
+  const entries = value.split(",").map((entry) => {
+    const [encoding = "", ...params] = entry.trim().toLowerCase().split(";");
+    const qualityParam = params
+      .map((param) => param.trim())
+      .find((param) => param.startsWith("q="));
+    const quality =
+      qualityParam === undefined ? 1 : Number(qualityParam.slice(2));
+    return [encoding, Number.isFinite(quality) ? quality : 0];
+  });
+
+  let selected = null;
+  let selectedQuality = 0;
+  for (const encoding of COMPRESSION_PREFERENCE) {
+    const quality = getEncodingQuality(entries, encoding);
+    if (quality > selectedQuality) {
+      selected = encoding;
+      selectedQuality = quality;
+    }
+  }
+  return selected;
+}
+
+function createCompressor(encoding) {
+  if (encoding === "br") {
+    return createBrotliCompress({
+      params: {
+        [zlibConstants.BROTLI_PARAM_MODE]: zlibConstants.BROTLI_MODE_TEXT,
+        [zlibConstants.BROTLI_PARAM_QUALITY]: 5,
+      },
+    });
+  }
+  return createGzip({ level: 6 });
+}
+
+function getHeader(headers, name) {
+  if (!headers) return undefined;
+  const match = Object.keys(headers).find(
+    (key) => key.toLowerCase() === name.toLowerCase(),
+  );
+  return match === undefined ? undefined : headers[match];
+}
+
+function appendVary(headers, value) {
+  const current = getHeader(headers, "vary");
+  if (!current) return value;
+  if (
+    current
+      .split(",")
+      .some((part) => part.trim().toLowerCase() === value.toLowerCase())
+  ) {
+    return current;
+  }
+  return `${current}, ${value}`;
+}
+
+function shouldCompress(statusCode, contentType, contentLength) {
+  if (statusCode !== 200) return false;
+  if (!COMPRESSIBLE_CONTENT_TYPE.test(contentType)) return false;
+  return !contentLength || contentLength >= MIN_COMPRESSIBLE_BYTES;
+}
+
+function enableResponseCompression(req, res) {
+  const encoding = selectContentEncoding(req);
+  if (req.method === "HEAD" || !encoding) return;
+
+  const originalWriteHead = res.writeHead.bind(res);
+  const originalWrite = res.write.bind(res);
+  const originalEnd = res.end.bind(res);
+  let compressor = null;
+
+  res.writeHead = function writeHead(statusCode, statusMessage, headers) {
+    if (typeof statusMessage === "string") {
+      headers = headers ?? {};
+    } else {
+      headers = statusMessage ?? {};
+      statusMessage = undefined;
+    }
+
+    const nextHeaders = { ...headers };
+    const contentType = String(
+      res.getHeader("content-type") ??
+        getHeader(nextHeaders, "content-type") ??
+        "",
+    );
+    const rawLength =
+      res.getHeader("content-length") ??
+      getHeader(nextHeaders, "content-length");
+    const contentLength =
+      rawLength === undefined ? null : Number.parseInt(String(rawLength), 10);
+
+    const alreadyEncoded =
+      res.getHeader("content-encoding") ??
+      getHeader(nextHeaders, "content-encoding");
+
+    if (
+      !alreadyEncoded &&
+      shouldCompress(statusCode, contentType, contentLength)
+    ) {
+      compressor = createCompressor(encoding);
+      compressor.on("data", (chunk) => {
+        if (res.destroyed) return;
+        if (!originalWrite(chunk)) compressor.pause();
+      });
+      compressor.on("end", () => {
+        if (!res.writableEnded) originalEnd();
+      });
+      compressor.on("drain", () => {
+        if (!res.destroyed) res.emit("drain");
+      });
+      compressor.on("error", () => {
+        if (!res.destroyed) res.destroy();
+      });
+      res.on("drain", () => compressor?.resume());
+
+      for (const key of Object.keys(nextHeaders)) {
+        if (key.toLowerCase() === "content-length") delete nextHeaders[key];
+      }
+      nextHeaders["Content-Encoding"] = encoding;
+      nextHeaders.Vary = appendVary(nextHeaders, "Accept-Encoding");
+    }
+
+    return statusMessage === undefined
+      ? originalWriteHead(statusCode, nextHeaders)
+      : originalWriteHead(statusCode, statusMessage, nextHeaders);
+  };
+
+  res.write = function write(chunk, chunkEncoding, callback) {
+    if (compressor) return compressor.write(chunk, chunkEncoding, callback);
+    return originalWrite(chunk, chunkEncoding, callback);
+  };
+
+  res.end = function end(chunk, chunkEncoding, callback) {
+    if (!compressor) return originalEnd(chunk, chunkEncoding, callback);
+    if (typeof chunk === "function") {
+      callback = chunk;
+      chunk = undefined;
+    }
+    if (chunk) compressor.write(chunk, chunkEncoding);
+    compressor.end();
+    return res;
+  };
+}
+
 function createStaticMiddleware(dirAbs) {
   return sirv(dirAbs, {
     // Builds replace hashed assets while the local server is running.
@@ -695,6 +861,10 @@ export function startStaticServer(config) {
   const noReferrerPrefixes = config.noReferrerPrefixes ?? [];
   const staticMiddleware = createStaticMiddleware(dirAbs);
 
+  const previewService = createPreviewService({
+    basePath: "/preview",
+    logger: console,
+  });
   const uninstallDiagnostics = proxy.installDiagnostics();
   // DigitalOcean Managed Agents for the browser: with MARS_WEB=1, host the MARS
   // bridge and proxies to sessions' tunnel listeners, behind the session key
@@ -709,6 +879,22 @@ export function startStaticServer(config) {
   });
 
   const server = createServer((req, res) => {
+    void previewService
+      .handleHttp(req, res)
+      .then((handled) => {
+        if (handled) return;
+        handleStaticRequest(req, res);
+      })
+      .catch((error) => {
+        console.error(`Preview handler error for ${req.url}:`, error);
+        if (!res.headersSent) {
+          res.writeHead(500);
+          res.end("Internal Server Error");
+        }
+      });
+  });
+
+  const handleStaticRequest = (req, res) => {
     if (isForeignLoopbackRequest(req, host)) {
       res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("Forbidden");
@@ -736,6 +922,7 @@ export function startStaticServer(config) {
       proxy.proxyHttp(req, res, backend);
       return;
     }
+    enableResponseCompression(req, res);
     handleStatic(
       req,
       res,
@@ -751,13 +938,14 @@ export function startStaticServer(config) {
         res.end("Internal Server Error");
       }
     });
-  });
+  };
 
   server.on("upgrade", (req, socket, head) => {
     if (isForeignLoopbackRequest(req, host, { upgrade: true })) {
       socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
       return;
     }
+    if (previewService.handleUpgrade(req, socket, head)) return;
     if (marsWeb?.handleUpgrade(req, socket, head)) return;
     const backend = route(req.url ?? "/");
     if (backend) {
@@ -768,6 +956,7 @@ export function startStaticServer(config) {
   });
   server.on("close", uninstallDiagnostics);
   server.on("close", () => {
+    void previewService.dispose().catch(() => {});
     void marsWeb?.dispose().catch(() => {});
   });
 

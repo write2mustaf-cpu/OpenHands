@@ -29,7 +29,7 @@ import { useHandleBuildPlanClick } from "#/hooks/use-handle-build-plan-click";
 import { useAgentState, usePlanningAgentState } from "#/hooks/use-agent-state";
 import { AgentState } from "#/types/agent-state";
 import { Typography } from "#/ui/typography";
-import { mobileTopBarIconClassName } from "#/utils/mobile-top-bar-icon-button-classes";
+import { ICON_GLYPH_SMALL_SIZE_CLASS } from "#/utils/icon-button-classes";
 
 export function ConversationTabs({
   variant = "default",
@@ -437,7 +437,7 @@ export function ConversationTabs({
                   ariaLabel={t(I18nKey.CONVERSATION$CUSTOMIZE_TABS)}
                   iconClassName={
                     variant === "compact"
-                      ? mobileTopBarIconClassName
+                      ? ICON_GLYPH_SMALL_SIZE_CLASS
                       : undefined
                   }
                 />

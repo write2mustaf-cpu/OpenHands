@@ -28,6 +28,12 @@ import {
 } from "#/hooks/mutation/use-fork-conversation";
 import ConversationService from "#/api/conversation-service/conversation-service.api";
 import { useIsMutating } from "@tanstack/react-query";
+import { MemorySuggestionCard } from "#/components/features/settings/agent-memory/memory-suggestion-card";
+import {
+  extractAgentMemorySuggestions,
+  stripAgentMemoryContext,
+} from "#/utils/agent-memory-context";
+import { stripManagedSkillsContext } from "#/utils/managed-skills";
 
 interface UserAssistantEventMessageProps {
   event: MessageEvent;
@@ -76,13 +82,19 @@ function UserAssistantEventMessageComponent({
   const editedText = useMessageEdit(
     event.source === "agent" ? event.id : undefined,
   );
-  const parsed = editedText ?? parseMessageFromEvent(event);
+  const parsed = stripManagedSkillsContext(
+    stripAgentMemoryContext(editedText ?? parseMessageFromEvent(event)),
+  );
+  const memoryProposals =
+    event.source === "agent" && !isFromPlanningAgent
+      ? extractAgentMemorySuggestions(parsed)
+      : { text: parsed, suggestions: [] };
   // Route an inline <think> block (e.g. from a streamed reply) to the thinking
   // section so reloaded conversations match the live rendering.
   const { reasoning: inlineThink, message } =
     event.source === "agent"
-      ? splitInlineThink(parsed)
-      : { reasoning: "", message: parsed };
+      ? splitInlineThink(memoryProposals.text)
+      : { reasoning: "", message: memoryProposals.text };
   const displayMessage = message;
   // The finished message replaces its streaming slot outright, so reasoning the
   // model streamed must render from the message itself or it vanishes on
@@ -170,6 +182,16 @@ function UserAssistantEventMessageComponent({
         {editedText !== undefined && <MessageEditedMark />}
         {reactions.visible && <MessageReactions state={reactions} />}
       </ChatMessage>
+      {memoryProposals.suggestions.map((suggestion) => (
+        <MemorySuggestionCard
+          key={suggestion.key}
+          suggestion={{
+            ...suggestion,
+            sourceConversationId: conversationId ?? undefined,
+          }}
+          variant="inline"
+        />
+      ))}
       {event.source === "agent" && event.critic_result != null && (
         <CriticResultDisplay criticResult={event.critic_result} />
       )}

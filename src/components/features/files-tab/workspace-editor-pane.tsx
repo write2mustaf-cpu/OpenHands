@@ -311,7 +311,7 @@ export function WorkspaceEditorPane({
               aria-label={t(I18nKey.WORKSPACE$SAVE)}
               aria-keyshortcuts="Control+S Meta+S"
               data-testid={`workspace-editor-save-${path}`}
-              className="inline-flex size-6 items-center justify-center rounded-md text-muted hover:bg-interactive-hover hover:text-content disabled:opacity-35"
+              className="inline-flex size-8 items-center justify-center rounded-md text-muted hover:bg-interactive-hover hover:text-content disabled:opacity-35"
             >
               <Save className="size-3.5" aria-hidden />
             </button>
@@ -321,7 +321,7 @@ export function WorkspaceEditorPane({
                 onClick={onClose}
                 title={t(I18nKey.FILES$CLOSE_TAB, { path })}
                 aria-label={t(I18nKey.FILES$CLOSE_TAB, { path })}
-                className="inline-flex size-6 items-center justify-center rounded-md text-muted hover:bg-interactive-hover hover:text-content"
+                className="inline-flex size-8 items-center justify-center rounded-md text-muted hover:bg-interactive-hover hover:text-content"
               >
                 <X className="size-3.5" aria-hidden />
               </button>

@@ -32,6 +32,7 @@ import {
   toPluginCoordinates,
   type WorkspaceMode,
 } from "#/api/conversation-metadata-store";
+import type { ToolRepositorySpec } from "#/types/tool-repositories";
 
 export interface CreateConversationVariables {
   query?: string;
@@ -47,6 +48,10 @@ export interface CreateConversationVariables {
   };
   suggestedTask?: SuggestedTask;
   conversationInstructions?: string;
+  /** System-prompt context appended after the built-in launch suffixes. */
+  conversationSystemSuffix?: string;
+  /** Read-only reference repositories selected with the project repository. */
+  toolRepositories?: ToolRepositorySpec[];
   parentConversationId?: string;
   agentType?: "default" | "plan";
   plugins?: PluginSpec[];
@@ -122,6 +127,8 @@ export const useCreateConversation = ({
         automationSetupTags,
         automationSetupContext,
         conversationInstructions,
+        conversationSystemSuffix,
+        toolRepositories,
         plugins,
         repository,
         workingDir,
@@ -166,6 +173,8 @@ export const useCreateConversation = ({
             ...(automationSetupTags ? { automationSetupTags } : {}),
             automationSetupContext,
             conversationInstructions,
+            conversationSystemSuffix,
+            toolRepositories,
             plugins,
             metadata: repository
               ? {
@@ -257,6 +266,11 @@ export const useCreateConversation = ({
       if (localConversationId && attachedPlugins.length) {
         mergeStoredConversationMetadata(localConversationId, {
           plugins: attachedPlugins,
+        });
+      }
+      if (localConversationId && toolRepositories?.length) {
+        mergeStoredConversationMetadata(localConversationId, {
+          tool_repositories: toolRepositories,
         });
       }
 

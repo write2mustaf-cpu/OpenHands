@@ -17,12 +17,13 @@ export function RemoveButton({
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
+      data-button-3d="flat"
       className={cn(
-        "bg-muted rounded-full w-5 h-5 flex items-center justify-center cursor-pointer",
+        "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-muted",
         className,
       )}
     >
-      <CloseIcon width={18} height={18} className="text-white" />
+      <CloseIcon className="size-3.5 text-white" />
     </button>
   );
 }

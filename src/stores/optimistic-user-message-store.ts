@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { useEventStore } from "#/stores/use-event-store";
 import { parseDateAsUTC } from "#/utils/format-time-delta";
 import { matchesPendingConversationId } from "#/utils/pending-task-message-link";
+import { stripAgentMemoryContext } from "#/utils/agent-memory-context";
+import { stripManagedSkillsContext } from "#/utils/managed-skills";
 import type { BaseEvent } from "#/types/agent-server/core/base/event";
 
 export type PendingUserMessageStatus = "sending" | "error";
@@ -250,6 +252,9 @@ export const useOptimisticUserMessageStore = create<OptimisticUserMessageStore>(
       set((state) => {
         if (state.confirmedEventIds.has(confirmationId)) return state;
         // Browser clocks cannot establish ordering against server event history.
+        const echoedContent = stripManagedSkillsContext(
+          stripAgentMemoryContext(content),
+        ).trim();
         const matches = (message: PendingUserMessage) =>
           matchesPendingConversationId(
             conversationId,
@@ -257,7 +262,7 @@ export const useOptimisticUserMessageStore = create<OptimisticUserMessageStore>(
           ) &&
           (message.afterTimestamp === undefined ||
             confirmedAt > message.afterTimestamp) &&
-          message.content.trim() === content.trim();
+          message.content.trim() === echoedContent;
         let target = state.pendingMessages.findIndex(
           (message) => message.status === "sending" && matches(message),
         );
