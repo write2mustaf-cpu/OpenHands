@@ -38,6 +38,22 @@ signer fingerprint, git commit/dirty state, and tool versions.
 Output without `--publish`: `android/app/build/outputs/apk/release/app-release.apk`.
 For a debug-signed installable APK, omit `--release`.
 
+## CI release
+
+`.github/workflows/android-release.yml` builds a signed APK on manual dispatch or
+an `android-v*` tag. Configure these repository secrets:
+
+| Secret                      | Value                                   |
+| --------------------------- | --------------------------------------- |
+| `ANDROID_KEYSTORE_BASE64`   | Base64 of the release `.jks`            |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password                       |
+| `ANDROID_KEY_ALIAS`         | Release key alias                       |
+| `ANDROID_KEY_PASSWORD`      | Key password                            |
+| `ANDROID_CERT_SHA256`       | Expected signer certificate fingerprint |
+
+Tag runs also create a GitHub release with the APK, `SHA256SUMS.txt`, and
+`release.json` attached.
+
 ## Notes
 
 - `minSdkVersion` 23, `targetSdkVersion` 35.
