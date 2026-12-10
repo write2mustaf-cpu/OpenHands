@@ -5,8 +5,8 @@ import type { SandboxStatus } from "#/api/conversation-service/agent-server-conv
  * runtime while its sandbox is still provisioning (or while the app-server is
  * still registering it). Treating that window as terminal hides the new row and
  * replaces the composer with the read-only notice a few seconds after creation.
- * Wait out the same 1–2 minute startup the UI advertises before deciding the
- * runtime is really gone.
+ * Wait out the same 1–2 minute startup the UI advertises, with headroom,
+ * before deciding the runtime is really gone.
  */
 export const RUNTIME_STARTUP_GRACE_MS = 3 * 60 * 1000;
 

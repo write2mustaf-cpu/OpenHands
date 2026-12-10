@@ -271,11 +271,12 @@ export function ConversationPanel({
   } = useUpdateConversationTagFlags();
 
   // The one predicate every archived presentation reads: a row is effectively
-  // archived when the user archived it, or when its runtime is missing and
-  // non-resumable. List visibility, the "Archived" chip, the dimmed title, and
-  // the status dot all derive from this so they cannot disagree.
-  // (`sandbox_status: "ERROR"` is intentionally not archived.) Menu availability
-  // is a separate concern and does not read this predicate alone.
+  // archived when the user archived it, or when its runtime has been missing
+  // and non-resumable past the startup grace window. List visibility, the
+  // "Archived" chip, the dimmed title, and the status dot all derive from this
+  // so they cannot disagree. (`sandbox_status: "ERROR"` is intentionally not
+  // archived.) Menu availability is a separate concern and does not read this
+  // predicate alone.
   const isRowArchived = React.useCallback(
     (conversation: {
       id: string;
