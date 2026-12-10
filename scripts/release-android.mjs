@@ -52,6 +52,19 @@ function run(command, args, cwd) {
   }
 }
 
+function verifyZipAlignment(zipalign, apk) {
+  const result = spawnSync(zipalign, ["-c", "-P", "16", "-v", "4", apk], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(
+      `APK 16 KB zip alignment check failed:\n${result.stderr || result.stdout}`,
+    );
+  }
+}
+
 async function verifyApk(apk, state) {
   const tools = await resolveBuildTools();
   const signature = capture(
@@ -90,8 +103,10 @@ async function verifyApk(apk, state) {
     );
   }
 
+  verifyZipAlignment(tools.zipalign, apk);
+
   console.log(
-    `Verified ${badging.packageName} ${badging.versionName} (${badging.versionCode}) and its signature.`,
+    `Verified ${badging.packageName} ${badging.versionName} (${badging.versionCode}), its signature, and 16 KB zip alignment.`,
   );
   console.log(`Signer SHA-256: ${signerSha256}`);
 
@@ -274,8 +289,10 @@ async function verifyUniversalApk(aab, state, signing, tools, bundletool) {
       );
     }
 
+    verifyZipAlignment(tools.zipalign, universalApk);
+
     console.log(
-      "Generated a universal APK from the AAB and verified its package, version, and signature.",
+      "Generated a universal APK from the AAB and verified its package, version, signature, and 16 KB zip alignment.",
     );
   } finally {
     await rm(tempDir, { recursive: true, force: true });
@@ -300,11 +317,13 @@ async function resolveBuildTools() {
       await Promise.all([
         access(join(directory, "apksigner")),
         access(join(directory, "aapt")),
+        access(join(directory, "zipalign")),
       ]);
       return {
         version,
         apksigner: join(directory, "apksigner"),
         aapt: join(directory, "aapt"),
+        zipalign: join(directory, "zipalign"),
       };
     } catch {
       // Try the next installed build-tools version.
@@ -363,9 +382,28 @@ async function publishArtifact(
   await copyFile(artifact, latestPath);
 
   const digest = await sha256(versionedPath);
+  const sbomName = "sbom.cdx.json";
+  const sbomPath = join(outputDir, sbomName);
+  await writeFile(
+    sbomPath,
+    `${capture(
+      npm,
+      [
+        "sbom",
+        "--sbom-format",
+        "cyclonedx",
+        "--omit",
+        "dev",
+        "--package-lock-only",
+      ],
+      root,
+    )}\n`,
+  );
+  const sbomDigest = await sha256(sbomPath);
+
   await writeFile(
     join(outputDir, "SHA256SUMS.txt"),
-    `${digest}  ${versionedName}\n${digest}  ${latestName}\n`,
+    `${digest}  ${versionedName}\n${digest}  ${latestName}\n${sbomDigest}  ${sbomName}\n`,
   );
   await writeFile(
     join(outputDir, "release.json"),
@@ -378,6 +416,8 @@ async function publishArtifact(
         packageName: ANDROID_PACKAGE_NAME,
         [artifactType]: versionedName,
         sha256: digest,
+        sbom: sbomName,
+        sbomSha256: sbomDigest,
         signerSha256: verification.signerSha256,
         buildTools: verification.buildToolsVersion,
         gitCommit: provenance.gitCommit,

@@ -29,11 +29,14 @@ keyPassword=...
 
 Gradle resolves a relative `storeFile` from `android/app`. The release task
 fails before building when signing is missing, then verifies the APK package,
-version code, version name, and signature with `apksigner` and `aapt`. Set
+version code, version name, signature, and 16 KB zip alignment with
+`apksigner`, `aapt`, and `zipalign`. Set
 `ANDROID_CERT_SHA256` to pin the signer certificate, and add `--require-clean`
 to reject a dirty worktree. It also writes the APK, `SHA256SUMS.txt`, and
 `release.json` to the publish directory; `release.json` includes the APK hash,
-signer fingerprint, git commit/dirty state, and tool versions.
+signer fingerprint, git commit/dirty state, and tool versions. The publish
+directory also gets a CycloneDX SBOM (`sbom.cdx.json`) covering production npm
+dependencies, with its hash in `SHA256SUMS.txt` and `release.json`.
 
 Output without `--publish`: `android/app/build/outputs/apk/release/app-release.apk`.
 For a debug-signed installable APK, omit `--release`.
@@ -50,8 +53,9 @@ BUNDLETOOL_JAR=/absolute/path/bundletool-all-1.18.3.jar \
 `--aab` requires `--release`. The task runs `bundleRelease`, verifies the AAB
 with `jarsigner` and `keytool`, then uses `bundletool` to confirm the package,
 version code, and version name. It also generates a universal APK from the
-bundle and verifies that APK's package, version, and signature, which catches
-bundling errors before upload. Download the verifier once:
+bundle and verifies that APK's package, version, signature, and 16 KB zip
+alignment, which catches bundling errors before upload. Download the verifier
+once:
 
 ```bash
 curl -fsSLo bundletool.jar \

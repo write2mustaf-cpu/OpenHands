@@ -312,20 +312,21 @@ The release task requires `ANDROID_KEYSTORE_PROPERTIES` (absolute path) or
 `android/keystore.properties` with `storeFile`, `storePassword`, `keyAlias`,
 and `keyPassword`; Gradle resolves `storeFile` relative to `android/app`.
 It fails before building when signing is missing, then
-verifies the APK package, version code, version name, and signature with
-`apksigner` and `aapt`. Set `ANDROID_CERT_SHA256` to pin the expected signer
-certificate; a mismatch fails before publishing. Add `--require-clean` to
-reject a dirty git worktree. Debug builds use the same command without
-`--release`. The published `release.json` records the APK hash, signer
-fingerprint, git commit/dirty state, Node version, and Android build-tools
-version. `npm run version:check` verifies all version sources without changing
-files.
+verifies the APK package, version code, version name, signature, and 16 KB zip
+alignment with `apksigner`, `aapt`, and `zipalign`. Set `ANDROID_CERT_SHA256`
+to pin the expected signer certificate; a mismatch fails before publishing.
+Add `--require-clean` to reject a dirty git worktree. Debug builds use the same
+command without `--release`. The published `release.json` records the APK hash,
+signer fingerprint, SBOM hash, git commit/dirty state, Node version, and
+Android build-tools version. `npm run version:check` verifies all version
+sources without changing files.
 
 Add `--aab --release` with `BUNDLETOOL_JAR` set to build a Play Store bundle.
 The task runs `bundleRelease`, verifies the AAB signature with `jarsigner` and
 `keytool`, uses bundletool to check the package and version, and generates a
-universal APK from the bundle for a final installability smoke test. See
-`android/README.md` for the pinned bundletool download.
+universal APK from the bundle for a final package, signature, and 16 KB zip
+alignment smoke test. See `android/README.md` for the pinned bundletool
+download.
 
 Useful targeted verification for the isolated dev launcher:
 
