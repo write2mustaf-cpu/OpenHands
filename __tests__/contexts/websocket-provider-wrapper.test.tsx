@@ -165,6 +165,24 @@ describe("WebSocketProviderWrapper — conversationUrl gating", () => {
     },
   );
 
+  it.each(["MISSING", "ERROR"] as const)(
+    "passes conversation_url through for a recently created %s sandbox during startup",
+    (sandboxStatus) => {
+      mockUseActiveConversation.mockReturnValue({
+        data: makeConversation({
+          sandbox_status: sandboxStatus,
+          created_at: new Date().toISOString(),
+        }),
+      });
+
+      renderWrapper();
+
+      expect(capturedUrlPerRender.at(-1)).toBe(
+        "https://sandbox.example.com/api/conversations/conv-1",
+      );
+    },
+  );
+
   it("passes null through when conversation data has no url (sandbox still starting)", () => {
     mockUseActiveConversation.mockReturnValue({
       data: makeConversation({ sandbox_status: null, conversation_url: null }),
