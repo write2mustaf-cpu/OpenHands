@@ -76,13 +76,19 @@ runs download the pinned bundletool verifier. The signing alias, store
 password, and key password are preflighted with `keytool` before the build.
 Configure these repository secrets:
 
-| Secret                      | Value                                   |
-| --------------------------- | --------------------------------------- |
-| `ANDROID_KEYSTORE_BASE64`   | Base64 of the release `.jks`            |
-| `ANDROID_KEYSTORE_PASSWORD` | Keystore password                       |
-| `ANDROID_KEY_ALIAS`         | Release key alias                       |
-| `ANDROID_KEY_PASSWORD`      | Key password                            |
-| `ANDROID_CERT_SHA256`       | Expected signer certificate fingerprint |
+| Secret                             | Value                                             |
+| ---------------------------------- | ------------------------------------------------- |
+| `ANDROID_KEYSTORE_BASE64`          | Base64 of the release `.jks`                      |
+| `ANDROID_KEYSTORE_PASSWORD`        | Keystore password                                 |
+| `ANDROID_KEY_ALIAS`                | Release key alias                                 |
+| `ANDROID_KEY_PASSWORD`             | Key password                                      |
+| `ANDROID_CERT_SHA256`              | Expected signer certificate fingerprint           |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Optional: Play Developer API service account JSON |
+
+A manual run with `artifact=aab` and `publish_to_play=true` uploads the AAB to
+the **internal** Play track. The app must already exist in Play Console, and the
+service account needs release permissions. Omit `publish_to_play` to build
+without uploading.
 
 Tag runs also create a GitHub release with the artifact, `SHA256SUMS.txt`, and
 `release.json` attached. Every run attests build provenance; verify a download

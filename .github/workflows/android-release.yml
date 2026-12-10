@@ -12,6 +12,10 @@ on:
           - apk
           - aab
         default: apk
+      publish_to_play:
+        description: "Upload the AAB to the internal Google Play track"
+        type: boolean
+        default: false
   push:
     tags:
       - "android-v*"
@@ -27,13 +31,29 @@ concurrency:
 
 jobs:
   build-release:
-    name: Build signed release APK
+    name: Build signed Android release
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Validate Play upload request
+        if: ${{ inputs.publish_to_play }}
+        env:
+          ANDROID_ARTIFACT: ${{ inputs.artifact }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          if [ "$ANDROID_ARTIFACT" != "aab" ]; then
+            echo "::error::publish_to_play requires artifact=aab."
+            exit 1
+          fi
+          if [ -z "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::GOOGLE_PLAY_SERVICE_ACCOUNT_JSON is not configured."
+            exit 1
+          fi
 
       - name: Set up Node.js with npm cache
         uses: actions/setup-node@v7
@@ -147,6 +167,16 @@ jobs:
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: dist/android/*
+
+      - name: Upload AAB to Google Play internal track
+        if: ${{ inputs.publish_to_play }}
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: dev.openhands.agentcanvas
+          releaseFiles: dist/android/OpenHands-Agent-Canvas-*-release.aab
+          track: internal
+          status: completed
 
       - name: Publish GitHub release
         if: startsWith(github.ref, 'refs/tags/android-v')

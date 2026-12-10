@@ -328,6 +328,11 @@ universal APK from the bundle for a final package, signature, and 16 KB zip
 alignment smoke test. See `android/README.md` for the pinned bundletool
 download.
 
+The CI workflow also supports an optional manual upload of the AAB to the
+Google Play internal track (`publish_to_play=true` with `artifact=aab`). It
+requires the `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` repository secret and an app
+that already exists in Play Console.
+
 Useful targeted verification for the isolated dev launcher:
 
 ```sh
