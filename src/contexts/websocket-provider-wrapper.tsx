@@ -6,7 +6,7 @@ import type { AppConversation } from "#/api/conversation-service/agent-server-co
 import { useConversationStore } from "#/stores/conversation-store";
 import { useActiveBackend } from "#/contexts/active-backend-context";
 import { findPlannerConversationId } from "#/utils/plan-file";
-import { isRuntimeUnavailableSandboxStatus } from "#/utils/conversation-archive-status";
+import { isRuntimeUnavailableAfterStartup } from "#/utils/conversation-archive-status";
 
 interface WebSocketProviderWrapperProps {
   children: React.ReactNode;
@@ -101,7 +101,10 @@ export function WebSocketProviderWrapper({
   const conversationUrl =
     conversation?.sandbox_status === "PAUSED" ||
     conversation?.sandbox_status === "STARTING" ||
-    isRuntimeUnavailableSandboxStatus(conversation?.sandbox_status)
+    isRuntimeUnavailableAfterStartup(
+      conversation?.sandbox_status,
+      conversation?.created_at,
+    )
       ? null
       : conversation?.conversation_url;
 

@@ -164,6 +164,55 @@ describe("useActiveConversation — refetchInterval callback", () => {
     expect(intervalFn(makeQuery(undefined))).toBe(30000);
   });
 
+  it("returns 3000 while a recently created conversation reports a missing or errored sandbox", () => {
+    const intervalFn = renderAndCaptureIntervalFn();
+    const created_at = new Date().toISOString();
+
+    expect(
+      intervalFn(
+        makeQuery({
+          sandbox_status: "MISSING",
+          created_at,
+          conversation_url:
+            "https://sandbox.example.com/api/conversations/conv-1",
+        }),
+      ),
+    ).toBe(3000);
+    expect(
+      intervalFn(
+        makeQuery({
+          sandbox_status: "ERROR",
+          created_at,
+          conversation_url:
+            "https://sandbox.example.com/api/conversations/conv-1",
+        }),
+      ),
+    ).toBe(3000);
+  });
+
+  it("returns 30000 once a missing or errored sandbox outlives the startup grace window", () => {
+    const intervalFn = renderAndCaptureIntervalFn();
+
+    expect(
+      intervalFn(
+        makeQuery({
+          sandbox_status: "MISSING",
+          conversation_url:
+            "https://sandbox.example.com/api/conversations/conv-1",
+        }),
+      ),
+    ).toBe(30000);
+    expect(
+      intervalFn(
+        makeQuery({
+          sandbox_status: "ERROR",
+          conversation_url:
+            "https://sandbox.example.com/api/conversations/conv-1",
+        }),
+      ),
+    ).toBe(30000);
+  });
+
   // ── fast-poll until the title is set ───────────────────────────────────────
 
   it("returns 3000 when a new conversation has no title yet", () => {

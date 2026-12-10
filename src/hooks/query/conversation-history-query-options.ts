@@ -3,7 +3,7 @@ import EventService from "#/api/event-service/event-service.api";
 import { getActiveBackend } from "#/api/backend-registry/active-store";
 import type { ResolvedActiveBackend } from "#/api/backend-registry/types";
 import type { AppConversation } from "#/api/conversation-service/agent-server-conversation-service.types";
-import { isRuntimeUnavailableSandboxStatus } from "#/utils/conversation-archive-status";
+import { isRuntimeUnavailableAfterStartup } from "#/utils/conversation-archive-status";
 import { getUnreadableEventFileReason } from "#/utils/unreadable-event-file-error";
 import type { OpenHandsEvent } from "#/types/agent-server/core";
 
@@ -83,7 +83,10 @@ export function conversationHistoryQueryOptions(
   const runtimeUnavailable =
     isCloud &&
     (conversation?.sandbox_status === "PAUSED" ||
-      isRuntimeUnavailableSandboxStatus(conversation?.sandbox_status));
+      isRuntimeUnavailableAfterStartup(
+        conversation?.sandbox_status,
+        conversation?.created_at,
+      ));
 
   return queryOptions<ConversationHistoryPage>({
     queryKey: [

@@ -281,6 +281,7 @@ export function ConversationPanel({
       id: string;
       sandbox_status?: SandboxStatus | null;
       tags?: Record<string, string> | null;
+      created_at: string;
     }) =>
       isEffectivelyArchivedConversation(
         conversation.sandbox_status,
@@ -288,6 +289,7 @@ export function ConversationPanel({
           conversation.tags,
           ARCHIVED_CONVERSATION_TAG_KEY,
         ),
+        conversation.created_at,
       ),
     [],
   );

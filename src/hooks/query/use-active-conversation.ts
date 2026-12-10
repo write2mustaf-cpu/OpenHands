@@ -5,6 +5,10 @@ import { useUserConversation } from "./use-user-conversation";
 import ConversationService from "#/api/conversation-service/conversation-service.api";
 import { isExecutionErrored } from "#/utils/status";
 import { isPlaceholderConversationTitle } from "#/utils/conversation-title";
+import {
+  isRuntimeUnavailableAfterStartup,
+  isRuntimeUnavailableSandboxStatus,
+} from "#/utils/conversation-archive-status";
 
 const STARTUP_TITLE_POLL_WINDOW_MS = 60_000;
 
@@ -38,12 +42,17 @@ export const useActiveConversation = () => {
         !isExecutionErrored(data.execution_status) &&
         age >= 0 &&
         age < STARTUP_TITLE_POLL_WINDOW_MS;
+      const awaitingRuntime =
+        data &&
+        isRuntimeUnavailableSandboxStatus(data.sandbox_status) &&
+        !isRuntimeUnavailableAfterStartup(data.sandbox_status, data.created_at);
       if (
         data &&
         (!data.conversation_url ||
           data.sandbox_status === "PAUSED" ||
           data.sandbox_status === "STARTING" ||
-          awaitingTitle)
+          awaitingTitle ||
+          awaitingRuntime)
       ) {
         return 3000;
       }
