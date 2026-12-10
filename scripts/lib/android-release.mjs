@@ -11,6 +11,7 @@ export function parseReleaseArgs(argv) {
     dryRun: false,
     part: "patch",
     buildType: "debug",
+    artifact: "apk",
     publishDir: null,
     requireClean: false,
   };
@@ -21,6 +22,8 @@ export function parseReleaseArgs(argv) {
     else if (arg === "--dry-run") options.dryRun = true;
     else if (arg === "--release") options.buildType = "release";
     else if (arg === "--debug") options.buildType = "debug";
+    else if (arg === "--aab") options.artifact = "aab";
+    else if (arg === "--apk") options.artifact = "apk";
     else if (arg === "--version") {
       options.version = requireValue(argv, ++index, arg);
     } else if (arg === "--version-code") {
@@ -41,6 +44,10 @@ export function parseReleaseArgs(argv) {
     }
   }
 
+  if (options.artifact === "aab" && options.buildType !== "release") {
+    throw new Error("--aab requires --release.");
+  }
+
   return options;
 }
 
@@ -52,7 +59,8 @@ function requireValue(argv, index, flag) {
   return value;
 }
 
-export function androidBuildTask(buildType) {
+export function androidBuildTask(buildType, artifact = "apk") {
+  if (artifact === "aab") return "bundleRelease";
   return buildType === "release" ? "assembleRelease" : "assembleDebug";
 }
 
@@ -85,6 +93,35 @@ export async function findApk(androidDir, buildType) {
   }
   throw new Error(
     `No ${buildType} APK found. Checked:\n- ${candidates.join("\n- ")}`,
+  );
+}
+
+export function aabCandidates(androidDir) {
+  return [
+    join(
+      androidDir,
+      "app",
+      "build",
+      "outputs",
+      "bundle",
+      "release",
+      "app-release.aab",
+    ),
+  ];
+}
+
+export async function findAab(androidDir) {
+  const candidates = aabCandidates(androidDir);
+  for (const candidate of candidates) {
+    try {
+      await access(candidate);
+      return candidate;
+    } catch {
+      // There is only one release bundle path today.
+    }
+  }
+  throw new Error(
+    `No release AAB found. Checked:\n- ${candidates.join("\n- ")}`,
   );
 }
 
@@ -192,10 +229,18 @@ export function parseApkSignerSha256(output) {
   return normalizeCertificateFingerprint(match[1]);
 }
 
+export function parseKeytoolSha256(output) {
+  const match = output.match(/SHA256:\s*([0-9a-fA-F:]+)/);
+  if (!match) {
+    throw new Error("Could not parse the AAB signer certificate.");
+  }
+  return normalizeCertificateFingerprint(match[1]);
+}
+
 export function normalizeCertificateFingerprint(value) {
   const normalized = value.replace(/[^0-9a-fA-F]/g, "").toUpperCase();
   if (normalized.length !== 64) {
-    throw new Error("APK certificate SHA-256 must contain 64 hex characters.");
+    throw new Error("Certificate SHA-256 must contain 64 hex characters.");
   }
   return normalized;
 }

@@ -5,12 +5,15 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  aabCandidates,
   androidBuildTask,
   apkCandidates,
+  findAab,
   findApk,
   normalizeCertificateFingerprint,
   parseAaptBadging,
   parseApkSignerSha256,
+  parseKeytoolSha256,
   parseProperties,
   parseReleaseArgs,
   validateReleaseSigning,
@@ -35,10 +38,21 @@ describe("release argument parsing", () => {
   it("defaults to a debug build", () => {
     expect(parseReleaseArgs([])).toMatchObject({
       buildType: "debug",
+      artifact: "apk",
       bump: true,
       dryRun: false,
       publishDir: null,
     });
+  });
+
+  it("accepts a signed AAB release", () => {
+    expect(parseReleaseArgs(["--aab", "--release"])).toMatchObject({
+      artifact: "aab",
+      buildType: "release",
+    });
+    expect(() => parseReleaseArgs(["--aab"])).toThrow(
+      /--aab requires --release/,
+    );
   });
 
   it("accepts release, publish, and no-bump options", () => {
@@ -75,15 +89,19 @@ describe("release argument parsing", () => {
 });
 
 describe("Android release artifacts", () => {
-  it("maps build types to Gradle tasks and APK paths", () => {
+  it("maps build types to Gradle tasks and artifact paths", () => {
     expect(androidBuildTask("debug")).toBe("assembleDebug");
     expect(androidBuildTask("release")).toBe("assembleRelease");
+    expect(androidBuildTask("release", "aab")).toBe("bundleRelease");
     expect(apkCandidates("/repo/android", "debug")).toEqual([
       "/repo/android/app/build/outputs/apk/debug/app-debug.apk",
     ]);
     expect(apkCandidates("/repo/android", "release")).toEqual([
       "/repo/android/app/build/outputs/apk/release/app-release.apk",
       "/repo/android/app/build/outputs/apk/release/app-release-unsigned.apk",
+    ]);
+    expect(aabCandidates("/repo/android")).toEqual([
+      "/repo/android/app/build/outputs/bundle/release/app-release.aab",
     ]);
   });
 
@@ -95,6 +113,17 @@ describe("Android release artifacts", () => {
 
     await expect(findApk(join(root, "android"), "release")).resolves.toBe(
       join(releaseDir, "app-release.apk"),
+    );
+  });
+
+  it("finds the release AAB", async () => {
+    const root = await createRoot();
+    const bundleDir = join(root, "android/app/build/outputs/bundle/release");
+    await mkdir(bundleDir, { recursive: true });
+    await writeFile(join(bundleDir, "app-release.aab"), "bundle");
+
+    await expect(findAab(join(root, "android"))).resolves.toBe(
+      join(bundleDir, "app-release.aab"),
     );
   });
 });
@@ -171,11 +200,19 @@ describe("APK signer certificate", () => {
     expect(normalizeCertificateFingerprint(fingerprint)).toBe(
       fingerprint.replaceAll(":", ""),
     );
+    expect(
+      parseKeytoolSha256(
+        `Certificate fingerprints:\n\t SHA256: ${fingerprint}\n`,
+      ),
+    ).toBe(fingerprint.replaceAll(":", ""));
   });
 
   it("rejects malformed fingerprints", () => {
     expect(() => normalizeCertificateFingerprint("abc")).toThrow(/64 hex/);
     expect(() => parseApkSignerSha256("no signer")).toThrow(/Could not parse/);
+    expect(() => parseKeytoolSha256("no certificate")).toThrow(
+      /Could not parse/,
+    );
   });
 });
 

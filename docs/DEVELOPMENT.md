@@ -321,6 +321,11 @@ fingerprint, git commit/dirty state, Node version, and Android build-tools
 version. `npm run version:check` verifies all version sources without changing
 files.
 
+Add `--aab --release` with `BUNDLETOOL_JAR` set to build a Play Store bundle.
+The task runs `bundleRelease`, verifies the AAB signature with `jarsigner` and
+`keytool`, and uses bundletool to check the package and version. See
+`android/README.md` for the pinned bundletool download.
+
 Useful targeted verification for the isolated dev launcher:
 
 ```sh

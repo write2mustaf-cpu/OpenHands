@@ -22,10 +22,12 @@ import {
 import {
   ANDROID_PACKAGE_NAME,
   androidBuildTask,
+  findAab,
   findApk,
   normalizeCertificateFingerprint,
   parseAaptBadging,
   parseApkSignerSha256,
+  parseKeytoolSha256,
   parseReleaseArgs,
   validateReleaseSigning,
 } from "./lib/android-release.mjs";
@@ -93,6 +95,102 @@ async function verifyApk(apk, state) {
   return { ...badging, signerSha256, buildToolsVersion: tools.version };
 }
 
+function javaTool(name) {
+  return process.env.JAVA_HOME
+    ? join(process.env.JAVA_HOME, "bin", name)
+    : name;
+}
+
+async function resolveBundletoolJar() {
+  const configured = process.env.BUNDLETOOL_JAR;
+  if (!configured) {
+    throw new Error(
+      "AAB verification requires BUNDLETOOL_JAR pointing to bundletool-all-<version>.jar.",
+    );
+  }
+  const jar = resolve(configured);
+  try {
+    await access(jar);
+  } catch {
+    throw new Error(`BUNDLETOOL_JAR does not exist: ${jar}`);
+  }
+  return jar;
+}
+
+async function verifyAab(aab, state) {
+  const tools = await resolveBuildTools();
+  const jarsigner = spawnSync(javaTool("jarsigner"), ["-verify", aab], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  if (jarsigner.error) throw jarsigner.error;
+  if (jarsigner.status !== 0) {
+    throw new Error(
+      `AAB signature verification failed:\n${jarsigner.stderr || jarsigner.stdout}`,
+    );
+  }
+
+  const signerSha256 = parseKeytoolSha256(
+    capture(javaTool("keytool"), ["-printcert", "-jarfile", aab], root),
+  );
+  const pinnedFingerprint = process.env.ANDROID_CERT_SHA256;
+  if (
+    pinnedFingerprint &&
+    normalizeCertificateFingerprint(pinnedFingerprint) !== signerSha256
+  ) {
+    throw new Error(
+      `AAB signer ${signerSha256} does not match ANDROID_CERT_SHA256 ${pinnedFingerprint}.`,
+    );
+  }
+
+  const bundletool = await resolveBundletoolJar();
+  const dump = (xpath) =>
+    capture(
+      javaTool("java"),
+      [
+        "-jar",
+        bundletool,
+        "dump",
+        "manifest",
+        `--bundle=${aab}`,
+        `--xpath=${xpath}`,
+      ],
+      root,
+    );
+  const packageName = dump("/manifest/@package");
+  const versionName = dump("/manifest/@android:versionName");
+  const versionCode = Number(dump("/manifest/@android:versionCode"));
+
+  if (packageName !== ANDROID_PACKAGE_NAME) {
+    throw new Error(
+      `AAB package is ${packageName}, expected ${ANDROID_PACKAGE_NAME}`,
+    );
+  }
+  if (versionCode !== state.androidVersionCode) {
+    throw new Error(
+      `AAB versionCode is ${versionCode}, expected ${state.androidVersionCode}`,
+    );
+  }
+  if (versionName !== state.packageVersion) {
+    throw new Error(
+      `AAB versionName is ${versionName}, expected ${state.packageVersion}`,
+    );
+  }
+
+  console.log(
+    `Verified ${packageName} ${versionName} (${versionCode}) and its signature.`,
+  );
+  console.log(`Signer SHA-256: ${signerSha256}`);
+
+  return {
+    packageName,
+    versionName,
+    versionCode,
+    signerSha256,
+    buildToolsVersion: tools.version,
+  };
+}
+
 async function resolveBuildTools() {
   const sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   if (!sdk) {
@@ -154,10 +252,11 @@ async function sha256(path) {
     .digest("hex");
 }
 
-async function publishApk(
-  apk,
+async function publishArtifact(
+  artifact,
   state,
   buildType,
+  artifactType,
   publishDir,
   verification,
   provenance,
@@ -165,12 +264,12 @@ async function publishApk(
   const outputDir = resolve(publishDir);
   await mkdir(outputDir, { recursive: true });
 
-  const versionedName = `OpenHands-Agent-Canvas-${state.packageVersion}-${buildType}.apk`;
-  const latestName = `latest-${buildType}.apk`;
+  const versionedName = `OpenHands-Agent-Canvas-${state.packageVersion}-${buildType}.${artifactType}`;
+  const latestName = `latest-${buildType}.${artifactType}`;
   const versionedPath = join(outputDir, versionedName);
   const latestPath = join(outputDir, latestName);
-  await copyFile(apk, versionedPath);
-  await copyFile(apk, latestPath);
+  await copyFile(artifact, versionedPath);
+  await copyFile(artifact, latestPath);
 
   const digest = await sha256(versionedPath);
   await writeFile(
@@ -184,8 +283,9 @@ async function publishApk(
         version: state.packageVersion,
         versionCode: state.androidVersionCode,
         buildType,
+        artifactType,
         packageName: ANDROID_PACKAGE_NAME,
-        apk: versionedName,
+        [artifactType]: versionedName,
         sha256: digest,
         signerSha256: verification.signerSha256,
         buildTools: verification.buildToolsVersion,
@@ -225,22 +325,26 @@ async function main() {
     console.log(`Usage: node scripts/release-android.mjs [patch|minor|major] [options]
 
 Bumps the app version, verifies every version file, builds the web app, syncs
-Capacitor, assembles an APK, and verifies its package, version, and signature.
+Capacitor, builds an APK or AAB, and verifies its package, version, and
+signature.
 
 Options:
   --version <x.y.z>   Set an explicit stable version
   --version-code <n>  Override the computed Android versionCode
   --no-bump           Build the current version without bumping
   --debug             Build a debug APK (default)
-  --release           Build a signed release APK
-  --publish <dir>     Copy the APK, SHA256SUMS.txt, and release.json to <dir>
+  --release           Build a signed release artifact
+  --apk               Build an APK (default)
+  --aab               Build an Android App Bundle; requires --release
+  --publish <dir>     Copy the artifact, SHA256SUMS.txt, and release.json
   --require-clean     Fail before building when the git worktree is dirty
   --dry-run           Print the version change and stop
   -h, --help          Show this help
 
 Release signing reads ANDROID_KEYSTORE_PROPERTIES (absolute) or
 android/keystore.properties with storeFile, storePassword, keyAlias, and
-keyPassword. Set ANDROID_CERT_SHA256 to pin the signer certificate.`);
+keyPassword. Set ANDROID_CERT_SHA256 to pin the signer certificate. AAB
+verification additionally requires BUNDLETOOL_JAR.`);
     return;
   }
 
@@ -291,28 +395,39 @@ keyPassword. Set ANDROID_CERT_SHA256 to pin the signer certificate.`);
 
   run(npm, ["run", "build:app"], root);
   run(npx, ["cap", "sync", "android"], root);
-  run(gradle, [androidBuildTask(options.buildType), "--no-daemon"], androidDir);
-
-  const apk = await findApk(androidDir, options.buildType);
-  if (apk.endsWith("-unsigned.apk")) {
-    throw new Error("Release APK is unsigned; configure release signing.");
-  }
+  run(
+    gradle,
+    [androidBuildTask(options.buildType, options.artifact), "--no-daemon"],
+    androidDir,
+  );
 
   const state = await readVersionState(root);
-  const verification = await verifyApk(apk, state);
+  let artifact;
+  let verification;
+  if (options.artifact === "aab") {
+    artifact = await findAab(androidDir);
+    verification = await verifyAab(artifact, state);
+  } else {
+    artifact = await findApk(androidDir, options.buildType);
+    if (artifact.endsWith("-unsigned.apk")) {
+      throw new Error("Release APK is unsigned; configure release signing.");
+    }
+    verification = await verifyApk(artifact, state);
+  }
 
   if (options.publishDir) {
-    await publishApk(
-      apk,
+    await publishArtifact(
+      artifact,
       state,
       options.buildType,
+      options.artifact,
       options.publishDir,
       verification,
       provenance,
     );
   }
 
-  console.log(`\nAPK: ${apk}`);
+  console.log(`\n${options.artifact.toUpperCase()}: ${artifact}`);
   console.log(
     `Version: ${state.packageVersion} (versionCode ${state.androidVersionCode})`,
   );

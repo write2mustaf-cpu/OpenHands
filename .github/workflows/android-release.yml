@@ -1,9 +1,17 @@
 name: Android release
 
-# Builds and publishes a signed APK from a clean checkout. Requires the
+# Builds and publishes a signed APK or AAB from a clean checkout. Requires the
 # Android signing secrets documented in android/README.md.
 on:
   workflow_dispatch:
+    inputs:
+      artifact:
+        description: "Artifact to build"
+        type: choice
+        options:
+          - apk
+          - aab
+        default: apk
   push:
     tags:
       - "android-v*"
@@ -45,6 +53,16 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Download bundletool for AAB verification
+        if: ${{ github.event.inputs.artifact == 'aab' }}
+        env:
+          BUNDLETOOL_SHA256: a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29
+        run: |
+          set -euo pipefail
+          curl -fsSLo "$RUNNER_TEMP/bundletool.jar" \
+            https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          echo "$BUNDLETOOL_SHA256  $RUNNER_TEMP/bundletool.jar" | sha256sum -c -
 
       - name: Verify version sources
         run: npm run version:check
@@ -95,7 +113,15 @@ jobs:
         env:
           ANDROID_KEYSTORE_PROPERTIES: ${{ runner.temp }}/keystore.properties
           ANDROID_CERT_SHA256: ${{ secrets.ANDROID_CERT_SHA256 }}
-        run: npm run release:android -- --no-bump --require-clean --release --publish dist/android
+          ANDROID_ARTIFACT: ${{ github.event.inputs.artifact || 'apk' }}
+          BUNDLETOOL_JAR: ${{ runner.temp }}/bundletool.jar
+        run: |
+          set -euo pipefail
+          args=(--no-bump --require-clean --release --publish dist/android)
+          if [ "$ANDROID_ARTIFACT" = "aab" ]; then
+            args+=(--aab)
+          fi
+          npm run release:android -- "${args[@]}"
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4

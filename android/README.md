@@ -38,10 +38,35 @@ signer fingerprint, git commit/dirty state, and tool versions.
 Output without `--publish`: `android/app/build/outputs/apk/release/app-release.apk`.
 For a debug-signed installable APK, omit `--release`.
 
+## Build a signed AAB
+
+Google Play accepts an Android App Bundle instead of an APK:
+
+```bash
+BUNDLETOOL_JAR=/absolute/path/bundletool-all-1.18.3.jar \
+  npm run release:android -- --no-bump --release --aab --publish dist/android-aab
+```
+
+`--aab` requires `--release`. The task runs `bundleRelease`, verifies the AAB
+with `jarsigner` and `keytool`, then uses `bundletool` to confirm the package,
+version code, and version name. Download the verifier once:
+
+```bash
+curl -fsSLo bundletool.jar \
+  https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  bundletool.jar" \
+  | sha256sum -c -
+```
+
+The published `release.json` uses `"artifactType": "aab"` and an `aab` field.
+Output without `--publish`:
+`android/app/build/outputs/bundle/release/app-release.aab`.
+
 ## CI release
 
-`.github/workflows/android-release.yml` builds a signed APK on manual dispatch or
-an `android-v*` tag. Configure these repository secrets:
+`.github/workflows/android-release.yml` builds a signed APK on an `android-v*`
+tag, or a manually selected APK/AAB. AAB runs download the pinned bundletool
+verifier. Configure these repository secrets:
 
 | Secret                      | Value                                   |
 | --------------------------- | --------------------------------------- |
