@@ -840,6 +840,31 @@ describe("ConversationPanel conversation actions", () => {
     expect(screen.queryByTestId("archive-button")).not.toBeInTheDocument();
   });
 
+  it("keeps a freshly created missing-runtime conversation in the default list", async () => {
+    vi.spyOn(
+      AgentServerConversationService,
+      "searchConversations",
+    ).mockResolvedValue({
+      items: [
+        createMockConversation({
+          id: "starting",
+          title: "Starting Conversation",
+          sandbox_status: "MISSING",
+        }),
+      ],
+      next_page_id: null,
+    });
+
+    renderConversationPanel();
+
+    const cards = await screen.findAllByTestId("conversation-card");
+    expect(cards).toHaveLength(1);
+    expect(screen.getByText("Starting Conversation")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("conversation-card-archived-chip"),
+    ).not.toBeInTheDocument();
+  });
+
   it("keeps an ERROR runtime in the default list without the Archived chip", async () => {
     vi.spyOn(
       AgentServerConversationService,
