@@ -57,7 +57,7 @@ jobs:
         run: npm ci
 
       - name: Download bundletool for AAB verification
-        if: ${{ github.event.inputs.artifact == 'aab' }}
+        if: ${{ github.event.inputs.artifact == 'aab' || endsWith(github.ref_name, '-aab') }}
         env:
           BUNDLETOOL_SHA256: a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29
         run: |
@@ -110,12 +110,23 @@ jobs:
           } > "$PROPERTIES"
           chmod 600 "$KEYSTORE" "$PROPERTIES"
           test -s "$KEYSTORE"
+          keytool -list \
+            -keystore "$KEYSTORE" \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -alias "$ANDROID_KEY_ALIAS" > /dev/null
+          keytool -certreq \
+            -alias "$ANDROID_KEY_ALIAS" \
+            -keystore "$KEYSTORE" \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -keypass "$ANDROID_KEY_PASSWORD" \
+            -file "$RUNNER_TEMP/alias.csr" > /dev/null
+          rm -f "$RUNNER_TEMP/alias.csr"
 
       - name: Build signed release
         env:
           ANDROID_KEYSTORE_PROPERTIES: ${{ runner.temp }}/keystore.properties
           ANDROID_CERT_SHA256: ${{ secrets.ANDROID_CERT_SHA256 }}
-          ANDROID_ARTIFACT: ${{ github.event.inputs.artifact || 'apk' }}
+          ANDROID_ARTIFACT: ${{ github.event.inputs.artifact || (endsWith(github.ref_name, '-aab') && 'aab' || 'apk') }}
           BUNDLETOOL_JAR: ${{ runner.temp }}/bundletool.jar
         run: |
           set -euo pipefail

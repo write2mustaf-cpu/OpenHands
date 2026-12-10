@@ -71,8 +71,10 @@ Output without `--publish`:
 ## CI release
 
 `.github/workflows/android-release.yml` builds a signed APK on an `android-v*`
-tag, or a manually selected APK/AAB. AAB runs download the pinned bundletool
-verifier. Configure these repository secrets:
+tag, an AAB on an `android-v*-aab` tag, or a manually selected APK/AAB. AAB
+runs download the pinned bundletool verifier. The signing alias, store
+password, and key password are preflighted with `keytool` before the build.
+Configure these repository secrets:
 
 | Secret                      | Value                                   |
 | --------------------------- | --------------------------------------- |
