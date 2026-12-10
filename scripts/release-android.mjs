@@ -144,6 +144,18 @@ async function verifyAab(aab, state) {
   }
 
   const bundletool = await resolveBundletoolJar();
+  const validation = spawnSync(
+    javaTool("java"),
+    ["-jar", bundletool, "validate", `--bundle=${aab}`],
+    { cwd: root, encoding: "utf8" },
+  );
+  if (validation.error) throw validation.error;
+  if (validation.status !== 0) {
+    throw new Error(
+      `AAB validation failed:\n${validation.stderr || validation.stdout}`,
+    );
+  }
+
   const dump = (xpath) =>
     capture(
       javaTool("java"),

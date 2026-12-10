@@ -18,6 +18,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 concurrency:
   group: android-release-${{ github.ref }}
@@ -129,6 +131,11 @@ jobs:
           name: android-release
           path: dist/android
           if-no-files-found: error
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/android/*
 
       - name: Publish GitHub release
         if: startsWith(github.ref, 'refs/tags/android-v')

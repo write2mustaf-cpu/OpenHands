@@ -76,8 +76,14 @@ verifier. Configure these repository secrets:
 | `ANDROID_KEY_PASSWORD`      | Key password                            |
 | `ANDROID_CERT_SHA256`       | Expected signer certificate fingerprint |
 
-Tag runs also create a GitHub release with the APK, `SHA256SUMS.txt`, and
-`release.json` attached.
+Tag runs also create a GitHub release with the artifact, `SHA256SUMS.txt`, and
+`release.json` attached. Every run attests build provenance; verify a download
+with:
+
+```bash
+gh attestation verify OpenHands-Agent-Canvas-1.48.1-release.apk \
+  --repo OpenHands/OpenHands
+```
 
 ## Notes
 
