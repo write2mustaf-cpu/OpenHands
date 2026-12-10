@@ -192,10 +192,10 @@ export function ChatInterface({
   );
   const { handleBuildPlanClick, isBuildAvailable } = useHandleBuildPlanClick();
 
-  // Cloud conversations whose sandbox is MISSING or ERROR are read-only:
-  // the sandbox is gone and cannot be resumed, so we hide the chat input
-  // and show an explanatory banner. For local backends sandbox_status is
-  // always null, so this is effectively a no-op for non-cloud use.
+  // Conversations whose sandbox is MISSING or ERROR after the startup grace
+  // window are read-only: the runtime is gone and cannot be resumed, so we
+  // hide the chat input and show an explanatory banner. A freshly created
+  // conversation stays writable while its sandbox is still provisioning.
   const { data: activeConversation } = useActiveConversation();
   const previewProjectDir = resolvePreviewProjectDir({
     workingDir: activeConversation?.workspace?.working_dir,
