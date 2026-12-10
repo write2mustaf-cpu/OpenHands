@@ -49,7 +49,9 @@ BUNDLETOOL_JAR=/absolute/path/bundletool-all-1.18.3.jar \
 
 `--aab` requires `--release`. The task runs `bundleRelease`, verifies the AAB
 with `jarsigner` and `keytool`, then uses `bundletool` to confirm the package,
-version code, and version name. Download the verifier once:
+version code, and version name. It also generates a universal APK from the
+bundle and verifies that APK's package, version, and signature, which catches
+bundling errors before upload. Download the verifier once:
 
 ```bash
 curl -fsSLo bundletool.jar \

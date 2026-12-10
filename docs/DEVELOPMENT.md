@@ -323,7 +323,8 @@ files.
 
 Add `--aab --release` with `BUNDLETOOL_JAR` set to build a Play Store bundle.
 The task runs `bundleRelease`, verifies the AAB signature with `jarsigner` and
-`keytool`, and uses bundletool to check the package and version. See
+`keytool`, uses bundletool to check the package and version, and generates a
+universal APK from the bundle for a final installability smoke test. See
 `android/README.md` for the pinned bundletool download.
 
 Useful targeted verification for the isolated dev launcher:

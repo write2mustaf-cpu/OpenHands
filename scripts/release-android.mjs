@@ -5,10 +5,13 @@ import {
   access,
   copyFile,
   mkdir,
+  mkdtemp,
   readFile,
   readdir,
+  rm,
   writeFile,
 } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -117,7 +120,7 @@ async function resolveBundletoolJar() {
   return jar;
 }
 
-async function verifyAab(aab, state) {
+async function verifyAab(aab, state, signing) {
   const tools = await resolveBuildTools();
   const jarsigner = spawnSync(javaTool("jarsigner"), ["-verify", aab], {
     cwd: root,
@@ -194,6 +197,8 @@ async function verifyAab(aab, state) {
   );
   console.log(`Signer SHA-256: ${signerSha256}`);
 
+  await verifyUniversalApk(aab, state, signing, tools, bundletool);
+
   return {
     packageName,
     versionName,
@@ -201,6 +206,80 @@ async function verifyAab(aab, state) {
     signerSha256,
     buildToolsVersion: tools.version,
   };
+}
+
+async function verifyUniversalApk(aab, state, signing, tools, bundletool) {
+  if (!signing?.ok) {
+    throw new Error("AAB universal APK verification requires release signing.");
+  }
+
+  const tempDir = await mkdtemp(join(tmpdir(), "agent-canvas-aab-"));
+  try {
+    const apks = join(tempDir, "bundle.apks");
+    const storePass = join(tempDir, "storepass");
+    const keyPass = join(tempDir, "keypass");
+    await writeFile(storePass, signing.properties.storePassword, {
+      mode: 0o600,
+    });
+    await writeFile(keyPass, signing.properties.keyPassword, { mode: 0o600 });
+
+    run(
+      javaTool("java"),
+      [
+        "-jar",
+        bundletool,
+        "build-apks",
+        `--bundle=${aab}`,
+        `--output=${apks}`,
+        "--mode=universal",
+        `--ks=${signing.storeFilePath}`,
+        `--ks-key-alias=${signing.properties.keyAlias}`,
+        `--ks-pass=file:${storePass}`,
+        `--key-pass=file:${keyPass}`,
+      ],
+      root,
+    );
+    run(javaTool("jar"), ["xf", apks, "universal.apk"], tempDir);
+
+    const universalApk = join(tempDir, "universal.apk");
+    const badging = parseAaptBadging(
+      capture(tools.aapt, ["dump", "badging", universalApk], root),
+    );
+    const signerSha256 = parseApkSignerSha256(
+      capture(tools.apksigner, ["verify", "--print-certs", universalApk], root),
+    );
+
+    if (badging.packageName !== ANDROID_PACKAGE_NAME) {
+      throw new Error(
+        `Universal APK package is ${badging.packageName}, expected ${ANDROID_PACKAGE_NAME}`,
+      );
+    }
+    if (badging.versionCode !== state.androidVersionCode) {
+      throw new Error(
+        `Universal APK versionCode is ${badging.versionCode}, expected ${state.androidVersionCode}`,
+      );
+    }
+    if (badging.versionName !== state.packageVersion) {
+      throw new Error(
+        `Universal APK versionName is ${badging.versionName}, expected ${state.packageVersion}`,
+      );
+    }
+    const pinnedFingerprint = process.env.ANDROID_CERT_SHA256;
+    if (
+      pinnedFingerprint &&
+      normalizeCertificateFingerprint(pinnedFingerprint) !== signerSha256
+    ) {
+      throw new Error(
+        `Universal APK signer ${signerSha256} does not match ANDROID_CERT_SHA256 ${pinnedFingerprint}.`,
+      );
+    }
+
+    console.log(
+      "Generated a universal APK from the AAB and verified its package, version, and signature.",
+    );
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
 }
 
 async function resolveBuildTools() {
@@ -393,8 +472,9 @@ verification additionally requires BUNDLETOOL_JAR.`);
     }
   }
 
+  let signing;
   if (options.buildType === "release") {
-    const signing = await validateReleaseSigning(root);
+    signing = await validateReleaseSigning(root);
     if (!signing.ok) {
       throw new Error(
         `Release signing is not configured:\n- ${signing.errors.join("\n- ")}`,
@@ -418,7 +498,7 @@ verification additionally requires BUNDLETOOL_JAR.`);
   let verification;
   if (options.artifact === "aab") {
     artifact = await findAab(androidDir);
-    verification = await verifyAab(artifact, state);
+    verification = await verifyAab(artifact, state, signing);
   } else {
     artifact = await findApk(androidDir, options.buildType);
     if (artifact.endsWith("-unsigned.apk")) {
