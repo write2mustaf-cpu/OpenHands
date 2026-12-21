@@ -237,3 +237,11 @@ The Agent Server API is implemented by the SDK and consumed through the TypeScri
 - [Architecture overview](./docs/architecture.md)
 - [Development guide](./docs/DEVELOPMENT.md), including [embedding Canvas components in a host app](./docs/DEVELOPMENT.md#css-isolation-and-host-app-customization) (load `@openhands/agent-canvas/styles.css` once next to the component imports)
 - [Self-hosting guide](./docs/SELF_HOSTING.md)
+
+---
+
+## حقوق الملكية والاستناد / Copyright & Attribution
+
+© 2026 **مصطفى أبو محمد** — التعديلات في هذا المستودع. الشيفرة الأصلية حقوقها لمؤلفيها وفق
+ترخيص المشروع. يُمنع انتحال هوية المؤلفين الأصليين أو إزالة إشعارات حقوقهم.
+التفاصيل في [COPYRIGHT.md](COPYRIGHT.md).
